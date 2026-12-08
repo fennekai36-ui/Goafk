@@ -90,13 +90,13 @@ const itemDetails = document.getElementById("item-details");
 const dismantleAll = document.getElementById("dismantle-all");
 const inventoryStatus = document.getElementById("inventory-status");
 const equipmentStatus = document.getElementById("equipment-status");
+const itemStatus = document.getElementById("item-status");
 const itemAction = document.getElementById("item-action");
 const equipmentSlots = document.querySelectorAll("[data-equipment-slot]");
 let selectedItem = null;
 
 function openInventory() {
   inventoryStatus.textContent = "";
-  inventorySlots.after(itemDetails);
   renderInventory();
 }
 
@@ -104,8 +104,6 @@ function renderInventory() {
   inventoryCount.textContent = `${inventory.items.length}/${inventoryCapacity}`;
   document.getElementById("hero-metal").textContent = inventory.metal;
   dismantleAll.disabled = inventory.items.length === 0;
-  itemDetails.hidden = true;
-  selectedItem = null;
   inventorySlots.replaceChildren();
 
   for (const button of equipmentSlots) {
@@ -147,8 +145,9 @@ function showItem(item) {
   const title = document.getElementById("item-name");
   title.textContent = itemName(item);
   title.style.color = rarity.color;
-  document.getElementById("item-meta").textContent =
-    `${rarity.name} · Сет «${set.name}» · Ур. ${set.level} · Разбор: +${set.metal} металла`;
+  document.getElementById("item-rarity").textContent = `Редкость: ${rarity.name}`;
+  document.getElementById("item-level").textContent = `Доступно: Ур. ${set.level}`;
+  itemStatus.textContent = "";
   const stats = document.getElementById("item-stats");
   stats.replaceChildren();
   for (const [index, name] of itemStatNames.entries()) {
@@ -161,7 +160,7 @@ function showItem(item) {
     row.append(label, value);
     stats.append(row);
   }
-  itemDetails.hidden = false;
+  itemDetails.showModal();
   title.focus();
 }
 
@@ -205,15 +204,16 @@ for (const button of equipmentSlots) {
     const item = inventory.equipped[button.dataset.equipmentSlot];
     equipmentStatus.textContent = "";
     if (item) {
-      equipmentStatus.after(itemDetails);
       showItem(item);
     } else {
-      selectedItem = null;
-      itemDetails.hidden = true;
       equipmentStatus.textContent = `${button.querySelector("span").textContent}: слот пуст.`;
     }
   });
 }
+
+itemDetails.addEventListener("close", () => {
+  if (!itemDetails.open) selectedItem = null;
+});
 
 itemAction.addEventListener("click", () => {
   const item = selectedItem;
@@ -223,8 +223,8 @@ itemAction.addEventListener("click", () => {
   const status = equipped === item ? equipmentStatus : inventoryStatus;
   if (equipped === item) {
     if (inventory.items.length >= inventoryCapacity) {
-      status.textContent = "Инвентарь заполнен. Освободите ячейку, чтобы снять предмет.";
-      status.focus();
+      itemStatus.textContent = "Инвентарь заполнен. Освободите ячейку, чтобы снять предмет.";
+      itemStatus.focus();
       return;
     }
     inventory.equipped[item.type] = null;
@@ -241,6 +241,7 @@ itemAction.addEventListener("click", () => {
   }
 
   const saved = saveInventory();
+  itemDetails.close();
   renderInventory();
   refreshHeroStats();
   status.textContent = equipped === item

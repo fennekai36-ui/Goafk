@@ -520,14 +520,47 @@ button:active .nav-icon {
 }
 
 .item-details {
+  position: fixed;
+  width: min(24rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  padding: 1rem;
+  color: var(--text);
   border: 1px solid var(--line);
   border-radius: 0.35rem;
   background: #151310;
-  padding: 0.75rem;
+}
+
+.item-details::backdrop {
+  background: #000a;
+}
+
+.item-dialog-close {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+}
+
+.item-dialog-close button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.5rem;
+}
+
+.item-meta span {
+  display: block;
+}
+
+#item-status:empty {
+  display: none;
 }
 
 .item-details h2 {
   margin: 0;
+  padding-right: 2.25rem;
   font: 1.2rem Georgia, serif;
 }
 
