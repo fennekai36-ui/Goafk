@@ -391,3 +391,15 @@ button:active .nav-icon {
   font-size: 0.75rem;
   color: var(--gold);
 }
+
+.battlefield-menu {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 22rem;
+  margin: 1.25rem auto;
+}
+
+.battlefield-menu button {
+  min-height: 3rem;
+  color: var(--gold);
+}

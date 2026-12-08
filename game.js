@@ -53,6 +53,9 @@ const navigation = document.querySelectorAll(".navigation button");
 const parentSections = {
   arena: "home",
   battlefield: "home",
+  "green-zone": "home",
+  battlefields: "home",
+  "silent-mountains": "home",
   inventory: "hero",
   mail: "hero",
   skills: "hero",

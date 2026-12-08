@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101110">
   <title>Goafk</title>
-  <link rel="stylesheet" href="./game.css?v=43b53f3657d9">
-  <script src="./game.js?v=a7bce003ba58" defer></script>
+  <link rel="stylesheet" href="./game.css?v=77f155d5c3c0">
+  <script src="./game.js?v=8a83b67c9ec0" defer></script>
 </head>
 <body>
   <div class="game">
@@ -39,8 +39,30 @@
 
       <section id="battlefield" class="screen detail" aria-labelledby="battlefield-title" hidden>
         <h1 id="battlefield-title" tabindex="-1">Боевое поле</h1>
-        <p>Сражения пока недоступны.</p>
+        <nav class="battlefield-menu" aria-label="Локации">
+          <button class="back" type="button" data-screen="green-zone" aria-controls="green-zone">Зелёная зона</button>
+          <button class="back" type="button" data-screen="battlefields" aria-controls="battlefields">Поля сражений</button>
+          <button class="back" type="button" data-screen="silent-mountains" aria-controls="silent-mountains">Горы тишины</button>
+        </nav>
         <button class="back" type="button" data-screen="home">На главную</button>
+      </section>
+
+      <section id="green-zone" class="screen detail" aria-labelledby="green-zone-title" hidden>
+        <h1 id="green-zone-title" tabindex="-1">Зелёная зона</h1>
+        <p>Сражения пока недоступны.</p>
+        <button class="back" type="button" data-screen="battlefield">К выбору локации</button>
+      </section>
+
+      <section id="battlefields" class="screen detail" aria-labelledby="battlefields-title" hidden>
+        <h1 id="battlefields-title" tabindex="-1">Поля сражений</h1>
+        <p>Сражения пока недоступны.</p>
+        <button class="back" type="button" data-screen="battlefield">К выбору локации</button>
+      </section>
+
+      <section id="silent-mountains" class="screen detail" aria-labelledby="silent-mountains-title" hidden>
+        <h1 id="silent-mountains-title" tabindex="-1">Горы тишины</h1>
+        <p>Сражения пока недоступны.</p>
+        <button class="back" type="button" data-screen="battlefield">К выбору локации</button>
       </section>
 
       <section id="hero" class="screen profile" aria-labelledby="hero-title" hidden>
