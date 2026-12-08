@@ -61,17 +61,24 @@ const parentSections = {
   skills: "hero",
 };
 
+const enemyTitle = document.getElementById("enemy-title");
 const enemyHealthBar = document.getElementById("enemy-health");
 const enemyHealthText = document.getElementById("enemy-health-text");
 const attackButton = document.getElementById("attack");
 const battleLog = document.getElementById("battle-log");
+let enemyNumber = 1;
 
 function updateEnemyHealth(health) {
   enemyHealthBar.value = health;
   const text = `${health} / ${enemyHealthBar.max} HP`;
   enemyHealthBar.setAttribute("aria-valuetext", text);
   enemyHealthText.textContent = text;
-  attackButton.disabled = health === 0;
+}
+
+function showEnemy(number) {
+  enemyNumber = number;
+  enemyTitle.textContent = `Противник №${enemyNumber}`;
+  updateEnemyHealth(enemyHealthBar.max);
 }
 
 function logBattleMessage(message) {
@@ -87,11 +94,14 @@ attackButton.addEventListener("click", () => {
 
   const damage = Math.min(combatStats.damage, health);
   const remainingHealth = health - damage;
-  updateEnemyHealth(remainingHealth);
   logBattleMessage(`Вы нанесли ${damage} ед. урона.`);
 
   if (remainingHealth === 0) {
-    logBattleMessage("Противник повержен.");
+    logBattleMessage(`Противник №${enemyNumber} повержен.`);
+    showEnemy(enemyNumber + 1);
+    logBattleMessage(`Появился противник №${enemyNumber}.`);
+  } else {
+    updateEnemyHealth(remainingHealth);
   }
 });
 
@@ -116,7 +126,7 @@ document.querySelector(".game").addEventListener("click", (event) => {
   }
 
   if (screenId === "green-zone") {
-    updateEnemyHealth(enemyHealthBar.max);
+    showEnemy(1);
     battleLog.replaceChildren();
     logBattleMessage("Бой начался.");
   }
