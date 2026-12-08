@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101110">
   <title>Goafk</title>
-  <link rel="stylesheet" href="./game.css?v=53f2be23933b">
-  <script src="./game.js?v=f317f0e41519" defer></script>
+  <link rel="stylesheet" href="./game.css?v=ce9907a9c041">
+  <script src="./items.js?v=e1b116642473" defer></script>
+  <script src="./game.js?v=8efc7d416a66" defer></script>
 </head>
 <body>
   <div class="game">
@@ -132,7 +133,7 @@
         <dl class="profile-values" aria-label="Ресурсы">
           <div><dt>Серебро</dt><dd>0</dd></div>
           <div><dt>Алмазы</dt><dd>0</dd></div>
-          <div><dt>Металл</dt><dd>0</dd></div>
+          <div><dt>Металл</dt><dd id="hero-metal">0</dd></div>
         </dl>
 
         <div class="progress-bar hero-experience">
@@ -141,10 +142,20 @@
         </div>
       </section>
 
-      <section id="inventory" class="screen detail" aria-labelledby="inventory-title" hidden>
+      <section id="inventory" class="screen detail inventory" aria-labelledby="inventory-title" hidden>
         <h1 id="inventory-title" tabindex="-1">Инвентарь</h1>
-        <p>Инвентарь пуст.</p>
+        <p class="inventory-count"><span id="inventory-count">0/25</span> ячеек занято</p>
+        <ul id="inventory-slots" class="inventory-slots" aria-label="Ячейки инвентаря"></ul>
+
+        <section id="item-details" class="item-details" aria-labelledby="item-name" hidden>
+          <h2 id="item-name" tabindex="-1"></h2>
+          <p id="item-meta"></p>
+          <dl id="item-stats" class="profile-values"></dl>
+        </section>
+
+        <p id="inventory-status" role="status" tabindex="-1"></p>
         <button class="back" type="button" data-screen="hero">К герою</button>
+        <button id="dismantle-all" class="back" type="button" disabled>Разобрать всё</button>
       </section>
 
       <section id="mail" class="screen detail" aria-labelledby="mail-title" hidden>

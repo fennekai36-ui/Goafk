@@ -1,3 +1,4 @@
+const heroLevel = Number(document.querySelector(".player-level strong").textContent);
 const heroStats = {
   strength: 5,
   endurance: 5,
@@ -98,6 +99,7 @@ attackButton.addEventListener("click", () => {
 
   if (remainingHealth === 0) {
     logBattleMessage(`Противник №${enemyNumber} повержен.`);
+    logBattleMessage(awardBattleLoot(heroLevel));
     showEnemy(enemyNumber + 1);
     logBattleMessage(`Появился противник №${enemyNumber}.`);
   } else {
