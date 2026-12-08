@@ -138,7 +138,7 @@ document.querySelector(".game").addEventListener("click", (event) => {
   }
 
   if (screenId === "inventory") {
-    openInventory(button.dataset.equipmentSlot);
+    openInventory();
   }
 
   if (screenId === "green-zone") {

@@ -89,16 +89,14 @@ const inventoryCount = document.getElementById("inventory-count");
 const itemDetails = document.getElementById("item-details");
 const dismantleAll = document.getElementById("dismantle-all");
 const inventoryStatus = document.getElementById("inventory-status");
-const equipmentFilter = document.getElementById("equipment-filter");
-const equippedItemButton = document.getElementById("equipped-item");
+const equipmentStatus = document.getElementById("equipment-status");
 const itemAction = document.getElementById("item-action");
 const equipmentSlots = document.querySelectorAll("[data-equipment-slot]");
-let filteredSlot = null;
 let selectedItem = null;
 
-function openInventory(slot) {
-  filteredSlot = slot === undefined ? null : Number(slot);
+function openInventory() {
   inventoryStatus.textContent = "";
+  inventorySlots.after(itemDetails);
   renderInventory();
 }
 
@@ -110,17 +108,6 @@ function renderInventory() {
   selectedItem = null;
   inventorySlots.replaceChildren();
 
-  const filtered = filteredSlot !== null;
-  const items = filtered ? inventory.items.filter((item) => item.type === filteredSlot) : inventory.items;
-  const equipped = inventory.equipped[filteredSlot];
-  equipmentFilter.hidden = !filtered;
-  equippedItemButton.hidden = !equipped;
-  if (filtered) {
-    const slotName = itemTypes[filteredSlot]?.name ?? "Питомец";
-    equipmentFilter.textContent = items.length ? slotName : `${slotName} · подходящих предметов в сумке нет`;
-  }
-  if (equipped) equippedItemButton.textContent = `Надето: ${itemName(equipped)}`;
-
   for (const button of equipmentSlots) {
     const item = inventory.equipped[button.dataset.equipmentSlot];
     const slotName = button.querySelector("span").textContent;
@@ -129,10 +116,9 @@ function renderInventory() {
     button.setAttribute("aria-label", `${slotName}: ${item ? itemName(item) : "пусто"}`);
   }
 
-  const slotCount = filtered ? items.length : inventoryCapacity;
-  for (let index = 0; index < slotCount; index++) {
+  for (let index = 0; index < inventoryCapacity; index++) {
     const slot = document.createElement("li");
-    const item = items[index];
+    const item = inventory.items[index];
     if (item) {
       const button = document.createElement("button");
       const rarity = itemRarities[item.rarity];
@@ -214,20 +200,31 @@ function awardBattleLoot(level) {
   return saved ? message : `${message} Предмет доступен до закрытия страницы.`;
 }
 
-equippedItemButton.addEventListener("click", () => {
-  const item = inventory.equipped[filteredSlot];
-  if (item) showItem(item);
-});
+for (const button of equipmentSlots) {
+  button.addEventListener("click", () => {
+    const item = inventory.equipped[button.dataset.equipmentSlot];
+    equipmentStatus.textContent = "";
+    if (item) {
+      equipmentStatus.after(itemDetails);
+      showItem(item);
+    } else {
+      selectedItem = null;
+      itemDetails.hidden = true;
+      equipmentStatus.textContent = `${button.querySelector("span").textContent}: слот пуст.`;
+    }
+  });
+}
 
 itemAction.addEventListener("click", () => {
   const item = selectedItem;
   if (!item) return;
 
   const equipped = inventory.equipped[item.type];
+  const status = equipped === item ? equipmentStatus : inventoryStatus;
   if (equipped === item) {
     if (inventory.items.length >= inventoryCapacity) {
-      inventoryStatus.textContent = "Инвентарь заполнен. Освободите ячейку, чтобы снять предмет.";
-      inventoryStatus.focus();
+      status.textContent = "Инвентарь заполнен. Освободите ячейку, чтобы снять предмет.";
+      status.focus();
       return;
     }
     inventory.equipped[item.type] = null;
@@ -246,11 +243,11 @@ itemAction.addEventListener("click", () => {
   const saved = saveInventory();
   renderInventory();
   refreshHeroStats();
-  inventoryStatus.textContent = equipped === item
+  status.textContent = equipped === item
     ? `Снято: ${itemName(item)}.`
     : `Надето: ${itemName(item)}.`;
-  if (!saved) inventoryStatus.textContent += " Изменение доступно до закрытия страницы.";
-  inventoryStatus.focus();
+  if (!saved) status.textContent += " Изменение доступно до закрытия страницы.";
+  status.focus();
 });
 
 dismantleAll.addEventListener("click", () => {

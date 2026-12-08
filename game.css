@@ -479,11 +479,13 @@ button:active .nav-icon {
 }
 
 .inventory-count,
-#inventory-status {
+#inventory-status,
+#equipment-status {
   margin: 0;
 }
 
-#inventory-status:empty {
+#inventory-status:empty,
+#equipment-status:empty {
   display: none;
 }
 
@@ -554,8 +556,4 @@ button:active .nav-icon {
 #item-action {
   margin-top: 0.75rem;
   width: 100%;
-}
-
-#equipment-filter {
-  margin: 0;
 }

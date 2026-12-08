@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101110">
   <title>Goafk</title>
-  <link rel="stylesheet" href="./game.css?v=65b57fcaabe8">
-  <script src="./items.js?v=db0b6888ef63" defer></script>
-  <script src="./game.js?v=024ebf652841" defer></script>
+  <link rel="stylesheet" href="./game.css?v=eda17a4dfd3a">
+  <script src="./items.js?v=245bf4650d32" defer></script>
+  <script src="./game.js?v=35a76e3d35dd" defer></script>
 </head>
 <body>
   <div class="game">
@@ -91,11 +91,11 @@
 
         <div class="equipment" aria-label="Экипировка">
           <ul class="equipment-list" aria-label="Доспехи">
-            <li><button type="button" data-screen="inventory" data-equipment-slot="0" aria-controls="inventory"><b aria-hidden="true">♜</b><span>Шлем</span></button></li>
-            <li><button type="button" data-screen="inventory" data-equipment-slot="1" aria-controls="inventory"><b aria-hidden="true">⬟</b><span>Нагрудник</span></button></li>
-            <li><button type="button" data-screen="inventory" data-equipment-slot="2" aria-controls="inventory"><b aria-hidden="true">═</b><span>Пояс</span></button></li>
-            <li><button type="button" data-screen="inventory" data-equipment-slot="3" aria-controls="inventory"><b aria-hidden="true">Ⅱ</b><span>Штаны</span></button></li>
-            <li><button type="button" data-screen="inventory" data-equipment-slot="4" aria-controls="inventory"><b aria-hidden="true">⌞</b><span>Обувь</span></button></li>
+            <li><button type="button" data-equipment-slot="0" aria-controls="item-details equipment-status"><b aria-hidden="true">♜</b><span>Шлем</span></button></li>
+            <li><button type="button" data-equipment-slot="1" aria-controls="item-details equipment-status"><b aria-hidden="true">⬟</b><span>Нагрудник</span></button></li>
+            <li><button type="button" data-equipment-slot="2" aria-controls="item-details equipment-status"><b aria-hidden="true">═</b><span>Пояс</span></button></li>
+            <li><button type="button" data-equipment-slot="3" aria-controls="item-details equipment-status"><b aria-hidden="true">Ⅱ</b><span>Штаны</span></button></li>
+            <li><button type="button" data-equipment-slot="4" aria-controls="item-details equipment-status"><b aria-hidden="true">⌞</b><span>Обувь</span></button></li>
           </ul>
 
           <div class="portrait" role="img" aria-label="Силуэт Странника в капюшоне">
@@ -103,14 +103,15 @@
           </div>
 
           <ul class="equipment-list" aria-label="Снаряжение и питомец">
-            <li><button type="button" data-screen="inventory" data-equipment-slot="5" aria-controls="inventory"><b aria-hidden="true">◈</b><span>Плащ</span></button></li>
-            <li><button type="button" data-screen="inventory" data-equipment-slot="6" aria-controls="inventory"><b aria-hidden="true">◇</b><span>Амулет</span></button></li>
-            <li><button type="button" data-screen="inventory" data-equipment-slot="7" aria-controls="inventory"><b aria-hidden="true">○</b><span>Кольцо</span></button></li>
-            <li><button type="button" data-screen="inventory" data-equipment-slot="8" aria-controls="inventory"><b aria-hidden="true">⚔</b><span>Оружие</span></button></li>
-            <li><button type="button" data-screen="inventory" data-equipment-slot="9" aria-controls="inventory"><b aria-hidden="true">♞</b><span>Питомец</span></button></li>
+            <li><button type="button" data-equipment-slot="5" aria-controls="item-details equipment-status"><b aria-hidden="true">◈</b><span>Плащ</span></button></li>
+            <li><button type="button" data-equipment-slot="6" aria-controls="item-details equipment-status"><b aria-hidden="true">◇</b><span>Амулет</span></button></li>
+            <li><button type="button" data-equipment-slot="7" aria-controls="item-details equipment-status"><b aria-hidden="true">○</b><span>Кольцо</span></button></li>
+            <li><button type="button" data-equipment-slot="8" aria-controls="item-details equipment-status"><b aria-hidden="true">⚔</b><span>Оружие</span></button></li>
+            <li><button type="button" data-equipment-slot="9" aria-controls="item-details equipment-status"><b aria-hidden="true">♞</b><span>Питомец</span></button></li>
           </ul>
         </div>
 
+        <p id="equipment-status" role="status" tabindex="-1"></p>
         <dl class="profile-values" aria-label="Характеристики">
           <div><dt>Сила</dt><dd data-hero-stat="strength">—</dd></div>
           <div><dt>Выносливость</dt><dd data-hero-stat="endurance">—</dd></div>
@@ -145,8 +146,6 @@
       <section id="inventory" class="screen detail inventory" aria-labelledby="inventory-title" hidden>
         <h1 id="inventory-title" tabindex="-1">Инвентарь</h1>
         <p class="inventory-count"><span id="inventory-count">0/25</span> ячеек занято</p>
-        <p id="equipment-filter" hidden></p>
-        <button id="equipped-item" class="back" type="button" hidden></button>
         <ul id="inventory-slots" class="inventory-slots" aria-label="Ячейки инвентаря"></ul>
 
         <section id="item-details" class="item-details" aria-labelledby="item-name" hidden>
