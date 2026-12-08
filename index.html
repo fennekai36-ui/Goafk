@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101110">
   <title>Goafk</title>
-  <link rel="stylesheet" href="./game.css?v=1d7402f9912b">
-  <script src="./game.js?v=9dcea557e637" defer></script>
+  <link rel="stylesheet" href="./game.css?v=1a41d1a8607f">
+  <script src="./game.js?v=a7bce003ba58" defer></script>
 </head>
 <body>
   <div class="game">
     <header class="player">
       <span class="player-name"><span class="player-mark" aria-hidden="true">◆</span> Странник</span>
-      <div class="player-health">
+      <div class="progress-bar player-health">
         <progress id="hero-health" aria-label="Здоровье героя" max="1" value="0"></progress>
         <span id="hero-health-text" aria-hidden="true">— HP</span>
       </div>
@@ -92,6 +92,11 @@
           <div><dt>Алмазы</dt><dd>0</dd></div>
           <div><dt>Металл</dt><dd>0</dd></div>
         </dl>
+
+        <div class="progress-bar hero-experience">
+          <progress id="hero-experience" aria-label="Опыт до следующего уровня" max="100" value="25"></progress>
+          <span id="hero-experience-text" aria-hidden="true"></span>
+        </div>
       </section>
 
       <section id="inventory" class="screen detail" aria-labelledby="inventory-title" hidden>

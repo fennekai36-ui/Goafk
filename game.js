@@ -25,6 +25,12 @@ const healthText = `${maxHealth} / ${maxHealth} HP`;
 healthBar.setAttribute("aria-valuetext", healthText);
 document.getElementById("hero-health-text").textContent = healthText;
 
+const experienceBar = document.getElementById("hero-experience");
+const experiencePercent = Math.floor(experienceBar.position * 100);
+const experienceText = `${experienceBar.value}/${experienceBar.max} (${experiencePercent}%)`;
+experienceBar.setAttribute("aria-valuetext", experienceText);
+document.getElementById("hero-experience-text").textContent = `Опыт ${experienceText}`;
+
 const armorPercent = new Intl.NumberFormat("ru-RU", {
   style: "percent",
   maximumFractionDigits: 2,
