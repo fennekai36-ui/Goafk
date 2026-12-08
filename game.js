@@ -17,6 +17,14 @@ function calculateCombatStats({ strength, endurance, defense }) {
 }
 
 const combatStats = calculateCombatStats(heroStats);
+const maxHealth = combatStats.health;
+const healthBar = document.getElementById("hero-health");
+healthBar.max = Math.max(1, maxHealth);
+healthBar.value = maxHealth;
+const healthText = `${maxHealth} / ${maxHealth} HP`;
+healthBar.setAttribute("aria-valuetext", healthText);
+document.getElementById("hero-health-text").textContent = healthText;
+
 const armorPercent = new Intl.NumberFormat("ru-RU", {
   style: "percent",
   maximumFractionDigits: 2,
