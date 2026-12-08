@@ -39,9 +39,67 @@
         <button class="back" type="button" data-screen="home">На главную</button>
       </section>
 
-      <section id="hero" class="screen detail" aria-labelledby="hero-title" hidden>
-        <h1 id="hero-title" tabindex="-1">Герой</h1>
-        <p>Странник · Уровень 1</p>
+      <section id="hero" class="screen profile" aria-labelledby="hero-title" hidden>
+        <h1 id="hero-title" tabindex="-1">Странник <span>Уровень 1</span></h1>
+
+        <div class="equipment" aria-label="Экипировка">
+          <ul class="equipment-list" aria-label="Доспехи">
+            <li><span><b aria-hidden="true">♜</b>Шлем</span></li>
+            <li><span><b aria-hidden="true">⬟</b>Нагрудник</span></li>
+            <li><span><b aria-hidden="true">═</b>Пояс</span></li>
+            <li><span><b aria-hidden="true">Ⅱ</b>Штаны</span></li>
+            <li><span><b aria-hidden="true">⌞</b>Обувь</span></li>
+          </ul>
+
+          <div class="portrait" role="img" aria-label="Силуэт Странника в капюшоне">
+            <span class="portrait-silhouette" aria-hidden="true"></span>
+          </div>
+
+          <ul class="equipment-list" aria-label="Снаряжение и питомец">
+            <li><span><b aria-hidden="true">◈</b>Плащ</span></li>
+            <li><span><b aria-hidden="true">◇</b>Амулет</span></li>
+            <li><span><b aria-hidden="true">○</b>Кольцо</span></li>
+            <li><span><b aria-hidden="true">⚔</b>Оружие</span></li>
+            <li><span><b aria-hidden="true">♞</b>Питомец</span></li>
+          </ul>
+        </div>
+
+        <dl class="profile-values" aria-label="Характеристики">
+          <div><dt>Сила</dt><dd>5</dd></div>
+          <div><dt>Выносливость</dt><dd>5</dd></div>
+          <div><dt>Защита</dt><dd>5</dd></div>
+          <div><dt>Ловкость</dt><dd>5</dd></div>
+        </dl>
+
+        <nav class="profile-actions" aria-label="Разделы профиля">
+          <button type="button" class="back" data-screen="inventory" aria-controls="inventory">Инвентарь</button>
+          <button type="button" class="back" data-screen="mail" aria-controls="mail">Почта</button>
+          <button type="button" class="back" data-screen="skills" aria-controls="skills">Умения</button>
+        </nav>
+
+        <dl class="profile-values" aria-label="Ресурсы">
+          <div><dt>Серебро</dt><dd>0</dd></div>
+          <div><dt>Алмазы</dt><dd>0</dd></div>
+          <div><dt>Металл</dt><dd>0</dd></div>
+        </dl>
+      </section>
+
+      <section id="inventory" class="screen detail" aria-labelledby="inventory-title" hidden>
+        <h1 id="inventory-title" tabindex="-1">Инвентарь</h1>
+        <p>Инвентарь пуст.</p>
+        <button class="back" type="button" data-screen="hero">К герою</button>
+      </section>
+
+      <section id="mail" class="screen detail" aria-labelledby="mail-title" hidden>
+        <h1 id="mail-title" tabindex="-1">Почта</h1>
+        <p>Писем пока нет.</p>
+        <button class="back" type="button" data-screen="hero">К герою</button>
+      </section>
+
+      <section id="skills" class="screen detail" aria-labelledby="skills-title" hidden>
+        <h1 id="skills-title" tabindex="-1">Умения</h1>
+        <p>Изученных умений пока нет.</p>
+        <button class="back" type="button" data-screen="hero">К герою</button>
       </section>
 
       <section id="clan" class="screen detail" aria-labelledby="clan-title" hidden>

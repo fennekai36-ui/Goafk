@@ -1,13 +1,20 @@
 const field = document.querySelector(".field");
 const screens = document.querySelectorAll(".screen");
 const navigation = document.querySelectorAll(".navigation button");
+const parentSections = {
+  arena: "home",
+  battlefield: "home",
+  inventory: "hero",
+  mail: "hero",
+  skills: "hero",
+};
 
 document.querySelector(".game").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-screen]");
   if (!button) return;
 
   const screenId = button.dataset.screen;
-  const activeSection = ["arena", "battlefield"].includes(screenId) ? "home" : screenId;
+  const activeSection = parentSections[screenId] ?? screenId;
   const currentScreen = document.getElementById(screenId);
 
   for (const screen of screens) {
