@@ -238,10 +238,11 @@ button:active .nav-icon {
 .equipment-list li {
   display: grid;
   place-items: center;
-  min-height: 2.65rem;
+  justify-self: center;
+  inline-size: 3.5rem;
+  aspect-ratio: 1;
   padding: 0.15rem;
   border: 1px solid var(--line);
-  border-radius: 0.25rem;
   background: #171410;
   color: var(--muted);
   text-align: center;
