@@ -61,6 +61,40 @@ const parentSections = {
   skills: "hero",
 };
 
+const enemyHealthBar = document.getElementById("enemy-health");
+const enemyHealthText = document.getElementById("enemy-health-text");
+const attackButton = document.getElementById("attack");
+const battleLog = document.getElementById("battle-log");
+
+function updateEnemyHealth(health) {
+  enemyHealthBar.value = health;
+  const text = `${health} / ${enemyHealthBar.max} HP`;
+  enemyHealthBar.setAttribute("aria-valuetext", text);
+  enemyHealthText.textContent = text;
+  attackButton.disabled = health === 0;
+}
+
+function logBattleMessage(message) {
+  const entry = document.createElement("p");
+  entry.textContent = message;
+  battleLog.append(entry);
+  battleLog.scrollTop = battleLog.scrollHeight;
+}
+
+attackButton.addEventListener("click", () => {
+  const health = enemyHealthBar.value;
+  if (health === 0) return;
+
+  const damage = Math.min(combatStats.damage, health);
+  const remainingHealth = health - damage;
+  updateEnemyHealth(remainingHealth);
+  logBattleMessage(`Вы нанесли ${damage} ед. урона.`);
+
+  if (remainingHealth === 0) {
+    logBattleMessage("Противник повержен.");
+  }
+});
+
 document.querySelector(".game").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-screen]");
   if (!button) return;
@@ -79,6 +113,12 @@ document.querySelector(".game").addEventListener("click", (event) => {
     } else {
       item.removeAttribute("aria-current");
     }
+  }
+
+  if (screenId === "green-zone") {
+    updateEnemyHealth(enemyHealthBar.max);
+    battleLog.replaceChildren();
+    logBattleMessage("Бой начался.");
   }
 
   field.scrollTop = 0;

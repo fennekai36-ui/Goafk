@@ -403,3 +403,66 @@ button:active .nav-icon {
   min-height: 3rem;
   color: var(--gold);
 }
+
+.encounter {
+  max-width: 24rem;
+  margin-inline: auto;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.encounter h2 {
+  margin: 0 0 0.5rem;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.enemy-health {
+  --progress-track: #291719;
+  --progress-fill: linear-gradient(#9b373d, #711e26);
+  --progress-border: #94484d;
+}
+
+.encounter-skills {
+  display: flex;
+  justify-content: space-between;
+}
+
+.encounter-skills button {
+  width: 3rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 0.25rem;
+}
+
+.encounter button:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.65;
+}
+
+.encounter .encounter-attack {
+  color: var(--gold);
+  background: #352518;
+  font-weight: 700;
+}
+
+.encounter-log {
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: #151310;
+  text-align: left;
+}
+
+.encounter-log [role="log"] {
+  min-height: 7rem;
+  max-height: 11rem;
+  overflow: auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.encounter-log p {
+  margin: 0 0 0.35rem;
+}
