@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101110">
   <title>Goafk</title>
-  <link rel="stylesheet" href="./game.css?v=ce9907a9c041">
-  <script src="./items.js?v=e1b116642473" defer></script>
-  <script src="./game.js?v=8efc7d416a66" defer></script>
+  <link rel="stylesheet" href="./game.css?v=65b57fcaabe8">
+  <script src="./items.js?v=db0b6888ef63" defer></script>
+  <script src="./game.js?v=024ebf652841" defer></script>
 </head>
 <body>
   <div class="game">
@@ -91,11 +91,11 @@
 
         <div class="equipment" aria-label="Экипировка">
           <ul class="equipment-list" aria-label="Доспехи">
-            <li><span><b aria-hidden="true">♜</b>Шлем</span></li>
-            <li><span><b aria-hidden="true">⬟</b>Нагрудник</span></li>
-            <li><span><b aria-hidden="true">═</b>Пояс</span></li>
-            <li><span><b aria-hidden="true">Ⅱ</b>Штаны</span></li>
-            <li><span><b aria-hidden="true">⌞</b>Обувь</span></li>
+            <li><button type="button" data-screen="inventory" data-equipment-slot="0" aria-controls="inventory"><b aria-hidden="true">♜</b><span>Шлем</span></button></li>
+            <li><button type="button" data-screen="inventory" data-equipment-slot="1" aria-controls="inventory"><b aria-hidden="true">⬟</b><span>Нагрудник</span></button></li>
+            <li><button type="button" data-screen="inventory" data-equipment-slot="2" aria-controls="inventory"><b aria-hidden="true">═</b><span>Пояс</span></button></li>
+            <li><button type="button" data-screen="inventory" data-equipment-slot="3" aria-controls="inventory"><b aria-hidden="true">Ⅱ</b><span>Штаны</span></button></li>
+            <li><button type="button" data-screen="inventory" data-equipment-slot="4" aria-controls="inventory"><b aria-hidden="true">⌞</b><span>Обувь</span></button></li>
           </ul>
 
           <div class="portrait" role="img" aria-label="Силуэт Странника в капюшоне">
@@ -103,11 +103,11 @@
           </div>
 
           <ul class="equipment-list" aria-label="Снаряжение и питомец">
-            <li><span><b aria-hidden="true">◈</b>Плащ</span></li>
-            <li><span><b aria-hidden="true">◇</b>Амулет</span></li>
-            <li><span><b aria-hidden="true">○</b>Кольцо</span></li>
-            <li><span><b aria-hidden="true">⚔</b>Оружие</span></li>
-            <li><span><b aria-hidden="true">♞</b>Питомец</span></li>
+            <li><button type="button" data-screen="inventory" data-equipment-slot="5" aria-controls="inventory"><b aria-hidden="true">◈</b><span>Плащ</span></button></li>
+            <li><button type="button" data-screen="inventory" data-equipment-slot="6" aria-controls="inventory"><b aria-hidden="true">◇</b><span>Амулет</span></button></li>
+            <li><button type="button" data-screen="inventory" data-equipment-slot="7" aria-controls="inventory"><b aria-hidden="true">○</b><span>Кольцо</span></button></li>
+            <li><button type="button" data-screen="inventory" data-equipment-slot="8" aria-controls="inventory"><b aria-hidden="true">⚔</b><span>Оружие</span></button></li>
+            <li><button type="button" data-screen="inventory" data-equipment-slot="9" aria-controls="inventory"><b aria-hidden="true">♞</b><span>Питомец</span></button></li>
           </ul>
         </div>
 
@@ -145,12 +145,15 @@
       <section id="inventory" class="screen detail inventory" aria-labelledby="inventory-title" hidden>
         <h1 id="inventory-title" tabindex="-1">Инвентарь</h1>
         <p class="inventory-count"><span id="inventory-count">0/25</span> ячеек занято</p>
+        <p id="equipment-filter" hidden></p>
+        <button id="equipped-item" class="back" type="button" hidden></button>
         <ul id="inventory-slots" class="inventory-slots" aria-label="Ячейки инвентаря"></ul>
 
         <section id="item-details" class="item-details" aria-labelledby="item-name" hidden>
           <h2 id="item-name" tabindex="-1"></h2>
           <p id="item-meta"></p>
           <dl id="item-stats" class="profile-values"></dl>
+          <button id="item-action" class="back" type="button">Надеть</button>
         </section>
 
         <p id="inventory-status" role="status" tabindex="-1"></p>

@@ -1,10 +1,14 @@
 const heroLevel = Number(document.querySelector(".player-level strong").textContent);
-const heroStats = {
-  strength: 5,
-  endurance: 5,
-  defense: 5,
-  agility: 5,
-};
+const heroStatKeys = ["strength", "endurance", "defense", "agility"];
+
+function calculateHeroStats(level, equippedItems) {
+  const baseStat = 5 + (level - 1) * 10;
+  return Object.fromEntries(heroStatKeys.map((key, index) => {
+    const bonus = equippedItems.reduce((sum, item) =>
+      item ? sum + itemStatValue(item, item.rolls[index]) : sum, 0);
+    return [key, baseStat + bonus];
+  }));
+}
 
 function calculateCombatStats({ strength, endurance, defense }) {
   const maxDamageReduction = 0.75;
@@ -17,36 +21,42 @@ function calculateCombatStats({ strength, endurance, defense }) {
   };
 }
 
-const combatStats = calculateCombatStats(heroStats);
-const maxHealth = combatStats.health;
-const healthBar = document.getElementById("hero-health");
-healthBar.max = Math.max(1, maxHealth);
-healthBar.value = maxHealth;
-const healthText = `${maxHealth} / ${maxHealth} HP`;
-healthBar.setAttribute("aria-valuetext", healthText);
-document.getElementById("hero-health-text").textContent = healthText;
-
 const experienceBar = document.getElementById("hero-experience");
 const experiencePercent = Math.floor(experienceBar.position * 100);
 const experienceText = `${experienceBar.value}/${experienceBar.max} (${experiencePercent}%)`;
 experienceBar.setAttribute("aria-valuetext", experienceText);
 document.getElementById("hero-experience-text").textContent = `Опыт ${experienceText}`;
 
-const armorPercent = new Intl.NumberFormat("ru-RU", {
+const armorFormatter = new Intl.NumberFormat("ru-RU", {
   style: "percent",
   maximumFractionDigits: 2,
-}).format(combatStats.damageReduction);
+});
+let combatStats;
 
-const profileValues = {
-  ...heroStats,
-  damage: combatStats.damage,
-  health: combatStats.health,
-  armor: armorPercent,
-};
+function refreshHeroStats() {
+  const heroStats = calculateHeroStats(heroLevel, inventory.equipped);
+  combatStats = calculateCombatStats(heroStats);
+  const maxHealth = combatStats.health;
+  const healthBar = document.getElementById("hero-health");
+  healthBar.max = Math.max(1, maxHealth);
+  healthBar.value = maxHealth;
+  const healthText = `${maxHealth} / ${maxHealth} HP`;
+  healthBar.setAttribute("aria-valuetext", healthText);
+  document.getElementById("hero-health-text").textContent = healthText;
 
-for (const value of document.querySelectorAll("[data-hero-stat]")) {
-  value.textContent = profileValues[value.dataset.heroStat];
+  const profileValues = {
+    ...heroStats,
+    damage: combatStats.damage,
+    health: combatStats.health,
+    armor: armorFormatter.format(combatStats.damageReduction),
+  };
+
+  for (const value of document.querySelectorAll("[data-hero-stat]")) {
+    value.textContent = profileValues[value.dataset.heroStat];
+  }
 }
+
+refreshHeroStats();
 
 const field = document.querySelector(".field");
 const screens = document.querySelectorAll(".screen");
@@ -125,6 +135,10 @@ document.querySelector(".game").addEventListener("click", (event) => {
     } else {
       item.removeAttribute("aria-current");
     }
+  }
+
+  if (screenId === "inventory") {
+    openInventory(button.dataset.equipmentSlot);
   }
 
   if (screenId === "green-zone") {

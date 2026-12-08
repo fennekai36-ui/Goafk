@@ -2,14 +2,14 @@ const inventoryCapacity = 25;
 const inventorySaveKey = "goafk.inventory.v1";
 
 const itemRarities = [
-  { name: "Хлам", min: 1, max: 49, weight: 5, color: "#b1a99e" },
-  { name: "Обычная", min: 50, max: 99, weight: 35, color: "#eee5d6" },
-  { name: "Необычная", min: 100, max: 149, weight: 30, color: "#91d18c" },
-  { name: "Редкая", min: 150, max: 199, weight: 20, color: "#91baf4" },
-  { name: "Эпическая", min: 200, max: 249, weight: 6, color: "#c5a0f4" },
-  { name: "Легендарная", min: 250, max: 299, weight: 3, color: "#f4b46a" },
-  { name: "Мифическая", min: 300, max: 349, weight: 1.5, color: "#f18f9d" },
-  { name: "Божественная", min: 350, max: 400, weight: 0.5, color: "#ffe590" },
+  { name: "Хлам", min: 1, max: 49, chance: 5, color: "#b1a99e" },
+  { name: "Обычная", min: 50, max: 99, chance: 35, color: "#eee5d6" },
+  { name: "Необычная", min: 100, max: 149, chance: 30, color: "#91d18c" },
+  { name: "Редкая", min: 150, max: 199, chance: 20, color: "#91baf4" },
+  { name: "Эпическая", min: 200, max: 249, chance: 5, color: "#c5a0f4" },
+  { name: "Легендарная", min: 250, max: 299, chance: 3, color: "#f4b46a" },
+  { name: "Мифическая", min: 300, max: 349, chance: 1.5, color: "#f18f9d" },
+  { name: "Божественная", min: 350, max: 400, chance: 0.5, color: "#ffe590" },
 ];
 
 const itemSets = [
@@ -34,16 +34,14 @@ const itemTypes = [
 ];
 
 const itemStatNames = ["Сила", "Выносливость", "Защита", "Ловкость"];
-const totalRarityWeight = itemRarities.reduce((sum, rarity) => sum + rarity.weight, 0);
-const formatItemStat = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
 
 function generateItem(level, random = Math.random) {
   const set = itemSets.findLastIndex((entry) => entry.level <= level);
   const type = Math.floor(random() * itemTypes.length);
-  const roll = random() * totalRarityWeight;
+  const roll = random() * 100;
   let threshold = 0;
   const rarity = itemRarities.findIndex((entry) => {
-    threshold += entry.weight;
+    threshold += entry.chance;
     return roll < threshold;
   });
   const { min, max } = itemRarities[rarity];
@@ -55,24 +53,34 @@ function itemName(item) {
   return `${itemTypes[item.type].name} ${itemSets[item.set].suffix}`;
 }
 
+function itemStatValue(item, roll) {
+  return Math.ceil(itemSets[item.set].base * roll / 100);
+}
+
+function isValidItem(item) {
+  const rarity = itemRarities[item?.rarity];
+  return itemSets[item?.set] && itemTypes[item?.type] && rarity
+    && Array.isArray(item.rolls) && item.rolls.length === itemStatNames.length
+    && item.rolls.every((roll) => Number.isInteger(roll) && roll >= rarity.min && roll <= rarity.max);
+}
+
 function loadInventory() {
   try {
     const saved = JSON.parse(localStorage.getItem(inventorySaveKey));
     if (Array.isArray(saved?.items) && Number.isSafeInteger(saved.metal) && saved.metal >= 0) {
       return {
         metal: saved.metal,
-        items: saved.items.filter((item) => {
-          const rarity = itemRarities[item?.rarity];
-          return itemSets[item?.set] && itemTypes[item?.type] && rarity
-            && Array.isArray(item.rolls) && item.rolls.length === itemStatNames.length
-            && item.rolls.every((roll) => Number.isInteger(roll) && roll >= rarity.min && roll <= rarity.max);
-        }).slice(0, inventoryCapacity),
+        items: saved.items.filter(isValidItem).slice(0, inventoryCapacity),
+        equipped: itemTypes.map((_, slot) => {
+          const item = saved.equipped?.[slot];
+          return isValidItem(item) && item.type === slot ? item : null;
+        }),
       };
     }
   } catch {
     // The inventory remains usable for this visit if storage is unavailable.
   }
-  return { items: [], metal: 0 };
+  return { items: [], equipped: itemTypes.map(() => null), metal: 0 };
 }
 
 const inventory = loadInventory();
@@ -81,17 +89,50 @@ const inventoryCount = document.getElementById("inventory-count");
 const itemDetails = document.getElementById("item-details");
 const dismantleAll = document.getElementById("dismantle-all");
 const inventoryStatus = document.getElementById("inventory-status");
+const equipmentFilter = document.getElementById("equipment-filter");
+const equippedItemButton = document.getElementById("equipped-item");
+const itemAction = document.getElementById("item-action");
+const equipmentSlots = document.querySelectorAll("[data-equipment-slot]");
+let filteredSlot = null;
+let selectedItem = null;
+
+function openInventory(slot) {
+  filteredSlot = slot === undefined ? null : Number(slot);
+  inventoryStatus.textContent = "";
+  renderInventory();
+}
 
 function renderInventory() {
   inventoryCount.textContent = `${inventory.items.length}/${inventoryCapacity}`;
   document.getElementById("hero-metal").textContent = inventory.metal;
   dismantleAll.disabled = inventory.items.length === 0;
   itemDetails.hidden = true;
+  selectedItem = null;
   inventorySlots.replaceChildren();
 
-  for (let index = 0; index < inventoryCapacity; index++) {
+  const filtered = filteredSlot !== null;
+  const items = filtered ? inventory.items.filter((item) => item.type === filteredSlot) : inventory.items;
+  const equipped = inventory.equipped[filteredSlot];
+  equipmentFilter.hidden = !filtered;
+  equippedItemButton.hidden = !equipped;
+  if (filtered) {
+    const slotName = itemTypes[filteredSlot]?.name ?? "Питомец";
+    equipmentFilter.textContent = items.length ? slotName : `${slotName} · подходящих предметов в сумке нет`;
+  }
+  if (equipped) equippedItemButton.textContent = `Надето: ${itemName(equipped)}`;
+
+  for (const button of equipmentSlots) {
+    const item = inventory.equipped[button.dataset.equipmentSlot];
+    const slotName = button.querySelector("span").textContent;
+    button.toggleAttribute("data-equipped", Boolean(item));
+    button.style.setProperty("--rarity-color", item ? itemRarities[item.rarity].color : "");
+    button.setAttribute("aria-label", `${slotName}: ${item ? itemName(item) : "пусто"}`);
+  }
+
+  const slotCount = filtered ? items.length : inventoryCapacity;
+  for (let index = 0; index < slotCount; index++) {
     const slot = document.createElement("li");
-    const item = inventory.items[index];
+    const item = items[index];
     if (item) {
       const button = document.createElement("button");
       const rarity = itemRarities[item.rarity];
@@ -111,6 +152,10 @@ function renderInventory() {
 }
 
 function showItem(item) {
+  selectedItem = item;
+  const isEquipped = inventory.equipped[item.type] === item;
+  itemAction.textContent = isEquipped ? "Снять" : "Надеть";
+  itemAction.disabled = !isEquipped && itemSets[item.set].level > heroLevel;
   const set = itemSets[item.set];
   const rarity = itemRarities[item.rarity];
   const title = document.getElementById("item-name");
@@ -126,7 +171,7 @@ function showItem(item) {
     const label = document.createElement("dt");
     const value = document.createElement("dd");
     label.textContent = name;
-    value.textContent = `${formatItemStat.format(set.base * roll / 100)} (${roll}%)`;
+    value.textContent = `${itemStatValue(item, roll)} (${roll}%)`;
     row.append(label, value);
     stats.append(row);
   }
@@ -150,7 +195,7 @@ function awardBattleLoot(level) {
   let item;
   for (let attempt = 0; attempt < 32; attempt++) {
     const candidate = generateItem(level);
-    const duplicate = inventory.items.some((existing) =>
+    const duplicate = [...inventory.items, ...inventory.equipped.filter(Boolean)].some((existing) =>
       existing.set === candidate.set
       && existing.type === candidate.type
       && existing.rarity === candidate.rarity
@@ -168,6 +213,45 @@ function awardBattleLoot(level) {
   const message = `Добыча: ${itemName(item)} (${itemRarities[item.rarity].name}).`;
   return saved ? message : `${message} Предмет доступен до закрытия страницы.`;
 }
+
+equippedItemButton.addEventListener("click", () => {
+  const item = inventory.equipped[filteredSlot];
+  if (item) showItem(item);
+});
+
+itemAction.addEventListener("click", () => {
+  const item = selectedItem;
+  if (!item) return;
+
+  const equipped = inventory.equipped[item.type];
+  if (equipped === item) {
+    if (inventory.items.length >= inventoryCapacity) {
+      inventoryStatus.textContent = "Инвентарь заполнен. Освободите ячейку, чтобы снять предмет.";
+      inventoryStatus.focus();
+      return;
+    }
+    inventory.equipped[item.type] = null;
+    inventory.items.push(item);
+  } else {
+    const index = inventory.items.indexOf(item);
+    if (index === -1 || itemSets[item.set].level > heroLevel) return;
+    if (equipped) {
+      inventory.items[index] = equipped;
+    } else {
+      inventory.items.splice(index, 1);
+    }
+    inventory.equipped[item.type] = item;
+  }
+
+  const saved = saveInventory();
+  renderInventory();
+  refreshHeroStats();
+  inventoryStatus.textContent = equipped === item
+    ? `Снято: ${itemName(item)}.`
+    : `Надето: ${itemName(item)}.`;
+  if (!saved) inventoryStatus.textContent += " Изменение доступно до закрытия страницы.";
+  inventoryStatus.focus();
+});
 
 dismantleAll.addEventListener("click", () => {
   const count = inventory.items.length;

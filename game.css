@@ -300,9 +300,13 @@ button:active .nav-icon {
 }
 
 .equipment-list li {
+  justify-self: center;
+}
+
+.equipment-list button {
   display: grid;
   place-items: center;
-  justify-self: center;
+  align-content: center;
   inline-size: 3.5rem;
   aspect-ratio: 1;
   padding: 0.15rem;
@@ -537,4 +541,21 @@ button:active .nav-icon {
 #dismantle-all:disabled {
   opacity: 0.55;
   cursor: default;
+}
+
+.equipment-list button[data-equipped] {
+  border-color: var(--rarity-color);
+}
+
+.equipment-list button[data-equipped] b {
+  color: var(--rarity-color);
+}
+
+#item-action {
+  margin-top: 0.75rem;
+  width: 100%;
+}
+
+#equipment-filter {
+  margin: 0;
 }
