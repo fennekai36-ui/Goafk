@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101110">
   <title>Goafk</title>
   <link rel="stylesheet" href="./game.css?v=7a59d84149be">
-  <script src="./game.js?v=4c73b35eb851" defer></script>
+  <script src="./game.js?v=e5c52f2a131b" defer></script>
 </head>
 <body>
   <div class="game">
@@ -65,10 +65,16 @@
         </div>
 
         <dl class="profile-values" aria-label="Характеристики">
-          <div><dt>Сила</dt><dd>5</dd></div>
-          <div><dt>Выносливость</dt><dd>5</dd></div>
-          <div><dt>Защита</dt><dd>5</dd></div>
-          <div><dt>Ловкость</dt><dd>5</dd></div>
+          <div><dt>Сила</dt><dd data-hero-stat="strength">—</dd></div>
+          <div><dt>Выносливость</dt><dd data-hero-stat="endurance">—</dd></div>
+          <div><dt>Защита</dt><dd data-hero-stat="defense">—</dd></div>
+          <div><dt>Ловкость</dt><dd data-hero-stat="agility">—</dd></div>
+        </dl>
+
+        <dl class="profile-values" aria-label="Боевые показатели">
+          <div><dt>Урон</dt><dd data-hero-stat="damage">—</dd></div>
+          <div><dt>Здоровье</dt><dd data-hero-stat="health">—</dd></div>
+          <div><dt>Снижение урона</dt><dd data-hero-stat="armor">—</dd></div>
         </dl>
 
         <nav class="profile-actions" aria-label="Разделы профиля">

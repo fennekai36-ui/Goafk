@@ -1,3 +1,38 @@
+const heroStats = {
+  strength: 5,
+  endurance: 5,
+  defense: 5,
+  agility: 5,
+};
+
+function calculateCombatStats({ strength, endurance, defense }) {
+  const maxDamageReduction = 0.75;
+  const defenseScale = 2000;
+
+  return {
+    damage: Math.ceil(strength / 2),
+    health: endurance * 2,
+    damageReduction: maxDamageReduction * (1 - Math.exp(-defense / defenseScale)),
+  };
+}
+
+const combatStats = calculateCombatStats(heroStats);
+const armorPercent = new Intl.NumberFormat("ru-RU", {
+  style: "percent",
+  maximumFractionDigits: 2,
+}).format(combatStats.damageReduction);
+
+const profileValues = {
+  ...heroStats,
+  damage: combatStats.damage,
+  health: combatStats.health,
+  armor: armorPercent,
+};
+
+for (const value of document.querySelectorAll("[data-hero-stat]")) {
+  value.textContent = profileValues[value.dataset.heroStat];
+}
+
 const field = document.querySelector(".field");
 const screens = document.querySelectorAll(".screen");
 const navigation = document.querySelectorAll(".navigation button");
