@@ -1,8 +1,8 @@
 :root {
   color-scheme: dark;
   --page: #070808;
-  --panel: #101110;
-  --line: #383027;
+  --panel: #131211;
+  --line: #4a3b2b;
   --gold: #e8bf7b;
   --text: #f0e9da;
   --muted: #bbb0a0;
@@ -45,11 +45,12 @@ button:focus-visible {
   grid-template-rows: auto minmax(0, 1fr) auto;
   background: var(--panel);
   border-inline: 1px solid var(--line);
+  box-shadow: 0 0 4rem #000b;
 }
 
 .player,
 .navigation {
-  background: var(--panel);
+  background: linear-gradient(180deg, #211a15, #121211);
   padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
 }
 
@@ -59,7 +60,8 @@ button:focus-visible {
   align-items: center;
   gap: clamp(0.4rem, 2vw, 1rem);
   padding-block: calc(0.85rem + env(safe-area-inset-top)) 0.85rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #6b4e31;
+  box-shadow: inset 0 -3px #14110e;
 }
 
 .player-name {
@@ -156,9 +158,31 @@ button:focus-visible {
 }
 
 .home {
+  min-height: 100%;
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   gap: 0.75rem;
+  padding-top: clamp(1.25rem, 5vh, 3rem);
+  background:
+    linear-gradient(180deg, #100c0ad9 0%, #17110b38 32%, #0c0a08a6 100%),
+    url("./art/fortress-dusk.webp") center 48% / cover no-repeat,
+    #18120e;
+}
+
+.home .destination {
+  grid-template-rows: auto auto;
+  width: min(8.5rem, 45%);
+  padding: 0.65rem 0.35rem 0.6rem;
+  border: 1px solid #917147;
+  border-radius: 0.35rem;
+  background: linear-gradient(160deg, #35291dec, #120f0de8);
+  color: #f9e9cc;
+  box-shadow: inset 0 0 0 2px #1a130e, 0 0.45rem 1rem #0008;
+}
+
+.home .destination:active {
+  border-color: var(--gold);
 }
 
 .destination,
@@ -183,7 +207,7 @@ button:focus-visible {
   border-radius: 50%;
   border: 1px solid #6e5334;
   color: var(--gold);
-  background: linear-gradient(155deg, #30251a, #171411);
+  background: radial-gradient(circle at 42% 28%, #44311e, #1a1510 74%);
   font-family: Georgia, serif;
 }
 
@@ -206,7 +230,8 @@ button:active .nav-icon {
   justify-items: center;
   gap: 0.25rem;
   padding-block: 0.35rem calc(0.4rem + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
+  border-top: 1px solid #6b4e31;
+  box-shadow: inset 0 3px #14110e;
 }
 
 .navigation button {
@@ -231,7 +256,8 @@ button:active .nav-icon {
 
 .navigation [aria-current="page"] .nav-icon {
   border-color: var(--gold);
-  background: #3a2a19;
+  background: radial-gradient(circle at 42% 30%, #714c24, #342418 72%);
+  box-shadow: inset 0 0 0 2px #2b1d13, 0 0 0.65rem #bc834455;
 }
 
 .detail {
@@ -254,7 +280,12 @@ button:active .nav-icon {
   padding-inline: 1rem;
   border-radius: 0.5rem;
   border: 1px solid #6e5334;
-  background: var(--panel);
+  background: linear-gradient(180deg, #271d16, #14110e);
+  box-shadow: inset 0 1px #b58b5426;
+}
+
+.back:active {
+  border-color: var(--gold);
 }
 
 @media (max-width: 34rem) {
@@ -310,7 +341,8 @@ button:active .nav-icon {
   aspect-ratio: 1;
   padding: 0.3rem;
   border: 1px solid var(--line);
-  background: #171410;
+  background: radial-gradient(ellipse at 50% 35%, #2f251a, #15120f 80%);
+  box-shadow: inset 0 0 0 2px #14110e;
 }
 
 .portrait {
@@ -446,10 +478,29 @@ button:active .nav-icon {
 }
 
 .encounter {
-  max-width: 24rem;
-  margin-inline: auto;
+  min-height: 100%;
   display: grid;
+  align-content: start;
   gap: 0.9rem;
+  padding-inline: max(clamp(0.875rem, 4vw, 1.5rem), calc((100% - 22rem) / 2));
+  background:
+    linear-gradient(180deg, #101a12ad, #09100b4f 28%, #0c110ee8 72%, #101110 100%),
+    url("./art/green-gate.webp") center 25% / cover no-repeat,
+    #141b13;
+}
+
+.encounter h1 {
+  margin-bottom: clamp(1rem, 6vh, 3.25rem);
+  color: #f7e6bd;
+  text-shadow: 0 2px 6px #000, 0 1px 14px #000;
+}
+
+.encounter-enemy {
+  padding: 0.75rem;
+  border: 1px solid #746044;
+  border-radius: 0.45rem;
+  background: linear-gradient(145deg, #251e16f5, #151913f0);
+  box-shadow: 0 0.4rem 1.2rem #0007;
 }
 
 .encounter h2 {
@@ -495,7 +546,7 @@ button:active .nav-icon {
   padding: 0.75rem;
   border: 1px solid var(--line);
   border-radius: 0.35rem;
-  background: #151310;
+  background: #151710ed;
   text-align: left;
 }
 
