@@ -325,6 +325,7 @@ button:active .nav-icon {
 
 .portrait {
   position: relative;
+  min-height: 0;
   overflow: hidden;
   border: 1px solid #6e5334;
   border-radius: 0.3rem;
@@ -333,29 +334,46 @@ button:active .nav-icon {
   box-shadow: inset 0 0 0 3px #15110dbf;
 }
 
-.portrait-silhouette {
+.portrait canvas {
   position: absolute;
-  inset: 12% 9% 0;
-  filter: drop-shadow(0 0 1px #e8bf7b);
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
-.portrait-silhouette::before,
-.portrait-silhouette::after {
-  content: "";
-  position: absolute;
+.mannequin-select {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--muted);
+  font-size: 0.8rem;
 }
 
-.portrait-silhouette::before {
-  z-index: 1;
-  inset: 0 22% 30%;
-  clip-path: polygon(50% 0, 76% 18%, 94% 48%, 100% 74%, 71% 98%, 29% 98%, 0 74%, 6% 48%, 24% 18%);
-  background: radial-gradient(ellipse at 50% 59%, #0b0a09 34%, #25201c 37%, #443225 76%);
+.mannequin-select select {
+  min-height: 44px;
+  padding-inline: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  color: var(--text);
+  background: var(--panel);
+  font: inherit;
 }
 
-.portrait-silhouette::after {
-  inset: 42% 0 0;
-  clip-path: polygon(36% 0, 64% 0, 88% 26%, 100% 100%, 0 100%, 12% 26%);
-  background: linear-gradient(115deg, #34271e, #0d0d0d 65%);
+.equipment-list canvas,
+.inventory-slots canvas {
+  display: block;
+  margin-inline: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.equipment-list canvas {
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 .profile-values {
@@ -580,10 +598,6 @@ button:active .nav-icon {
 
 .equipment-list button[data-equipped] {
   border-color: var(--rarity-color);
-}
-
-.equipment-list button[data-equipped] b {
-  color: var(--rarity-color);
 }
 
 #item-action {

@@ -22,15 +22,16 @@ const itemSets = [
 ];
 
 const itemTypes = [
-  { name: "Шлем", icon: "♜" },
-  { name: "Нагрудник", icon: "⬟" },
-  { name: "Пояс", icon: "═" },
-  { name: "Штаны", icon: "Ⅱ" },
-  { name: "Обувь", icon: "⌞" },
-  { name: "Плащ", icon: "◈" },
-  { name: "Амулет", icon: "◇" },
-  { name: "Кольцо", icon: "○" },
-  { name: "Оружие", icon: "⚔" },
+  { name: "Шлем" },
+  { name: "Нагрудник" },
+  { name: "Пояс" },
+  { name: "Штаны" },
+  { name: "Обувь" },
+  { name: "Плащ" },
+  { name: "Амулет" },
+  { name: "Кольцо" },
+  { name: "Оружие" },
+  { name: "Питомец" },
 ];
 
 const itemStatNames = ["Сила", "Выносливость", "Защита", "Ловкость"];
@@ -101,6 +102,7 @@ function openInventory() {
 }
 
 function renderInventory() {
+  renderMannequin(inventory.equipped);
   inventoryCount.textContent = `${inventory.items.length}/${inventoryCapacity}`;
   document.getElementById("hero-metal").textContent = inventory.metal;
   dismantleAll.disabled = inventory.items.length === 0;
@@ -109,6 +111,11 @@ function renderInventory() {
   for (const button of equipmentSlots) {
     const item = inventory.equipped[button.dataset.equipmentSlot];
     const slotName = button.querySelector("span").textContent;
+    const oldIcon = button.querySelector("canvas");
+    if (oldIcon) oldIcon.remove();
+    const placeholder = button.querySelector("b");
+    placeholder.hidden = Boolean(item);
+    if (item) placeholder.after(createItemIcon(item));
     button.toggleAttribute("data-equipped", Boolean(item));
     button.style.setProperty("--rarity-color", item ? itemRarities[item.rarity].color : "");
     button.setAttribute("aria-label", `${slotName}: ${item ? itemName(item) : "пусто"}`);
@@ -121,7 +128,7 @@ function renderInventory() {
       const button = document.createElement("button");
       const rarity = itemRarities[item.rarity];
       button.type = "button";
-      button.textContent = itemTypes[item.type].icon;
+      button.append(createItemIcon(item));
       button.style.setProperty("--rarity-color", rarity.color);
       button.setAttribute("aria-label", `${itemName(item)}, ${rarity.name}`);
       button.setAttribute("aria-controls", "item-details");
@@ -265,6 +272,15 @@ dismantleAll.addEventListener("click", () => {
   inventoryStatus.textContent = `Разобрано предметов: ${count}. Получено металла: ${metal}.`;
   if (!saved) inventoryStatus.textContent += " Результат доступен до закрытия страницы.";
   inventoryStatus.focus();
+});
+
+mannequinGender.addEventListener("change", () => {
+  renderMannequin(inventory.equipped);
+  try {
+    localStorage.setItem(mannequinSaveKey, mannequinGender.value);
+  } catch {
+    // The selection remains active for this visit.
+  }
 });
 
 renderInventory();
