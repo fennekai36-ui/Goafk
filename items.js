@@ -102,7 +102,6 @@ function openInventory() {
 }
 
 function renderInventory() {
-  renderMannequin(inventory.equipped);
   inventoryCount.textContent = `${inventory.items.length}/${inventoryCapacity}`;
   document.getElementById("hero-metal").textContent = inventory.metal;
   dismantleAll.disabled = inventory.items.length === 0;
@@ -272,15 +271,6 @@ dismantleAll.addEventListener("click", () => {
   inventoryStatus.textContent = `Разобрано предметов: ${count}. Получено металла: ${metal}.`;
   if (!saved) inventoryStatus.textContent += " Результат доступен до закрытия страницы.";
   inventoryStatus.focus();
-});
-
-mannequinGender.addEventListener("change", () => {
-  renderMannequin(inventory.equipped);
-  try {
-    localStorage.setItem(mannequinSaveKey, mannequinGender.value);
-  } catch {
-    // The selection remains active for this visit.
-  }
 });
 
 renderInventory();

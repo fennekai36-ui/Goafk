@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101110">
   <title>Goafk</title>
-  <link rel="stylesheet" href="./game.css?v=369943aa1f0e">
-  <script src="./avatar.js?v=fabba2539d32" defer></script>
-  <script src="./items.js?v=3c8318338a69" defer></script>
+  <link rel="stylesheet" href="./game.css?v=365651f5963a">
+  <script src="./avatar.js?v=1ab670387c58" defer></script>
+  <script src="./items.js?v=ca3a1c8ca7c1" defer></script>
   <script src="./game.js?v=35a76e3d35dd" defer></script>
 </head>
 <body>
@@ -100,7 +100,7 @@
           </ul>
 
           <div class="portrait">
-            <canvas id="mannequin" width="336" height="528" role="img" aria-label="Мужской манекен"></canvas>
+            <img id="hero-portrait" src="./art/portrait-0.webp" width="640" height="640" alt="Портрет Странника">
           </div>
 
           <ul class="equipment-list" aria-label="Снаряжение и питомец">
@@ -112,9 +112,9 @@
           </ul>
         </div>
 
-        <label class="mannequin-select">
-          Манекен
-          <select id="mannequin-gender">
+        <label class="portrait-select">
+          Аватар
+          <select id="portrait-select">
             <option value="male">Мужской</option>
             <option value="female">Женский</option>
           </select>
