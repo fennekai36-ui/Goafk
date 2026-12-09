@@ -164,10 +164,6 @@ button:focus-visible {
   align-items: flex-start;
   gap: 0.75rem;
   padding-top: clamp(1.25rem, 5vh, 3rem);
-  background:
-    linear-gradient(180deg, #100c0ad9 0%, #17110b38 32%, #0c0a08a6 100%),
-    url("./art/fortress-dusk.webp") center 48% / cover no-repeat,
-    #18120e;
 }
 
 .home .destination {
@@ -483,10 +479,6 @@ button:active .nav-icon {
   align-content: start;
   gap: 0.9rem;
   padding-inline: max(clamp(0.875rem, 4vw, 1.5rem), calc((100% - 22rem) / 2));
-  background:
-    linear-gradient(180deg, #101a12ad, #09100b4f 28%, #0c110ee8 72%, #101110 100%),
-    url("./art/green-gate.webp") center 25% / cover no-repeat,
-    #141b13;
 }
 
 .encounter h1 {
