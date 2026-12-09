@@ -140,7 +140,7 @@ attackButton.addEventListener("click", () => {
   const remainingHealth = (healthHundredths - damageHundredths) / 100;
   const damage = combatNumberFormat.format(damageHundredths / 100);
   startAttackCharge(now);
-  logBattleMessage(`Вы нанесли ${damage} ед. урона (${percent}% силы удара).`);
+  logBattleMessage(`Вы нанесли ${damage} ед. урона.`);
 
   if (remainingHealth === 0) {
     logBattleMessage(`Противник №${enemyNumber} повержен.`);
