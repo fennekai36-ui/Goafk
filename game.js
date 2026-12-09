@@ -127,16 +127,15 @@ function logBattleMessage(message) {
 }
 
 attackButton.addEventListener("click", () => {
-  const healthHundredths = Math.round(enemyHealthBar.value * 100);
-  if (healthHundredths === 0 || document.getElementById("green-zone").hidden) return;
+  const health = enemyHealthBar.value;
+  if (health === 0 || document.getElementById("green-zone").hidden) return;
 
   const now = performance.now();
   const percent = chargePercent(now - attackChargeStart);
-  const damageHundredths = Math.min(combatStats.damage * percent, healthHundredths);
-  const remainingHealth = (healthHundredths - damageHundredths) / 100;
-  const damage = combatNumberFormat.format(damageHundredths / 100);
+  const damage = Math.min(Math.ceil(combatStats.damage * percent / 100), health);
+  const remainingHealth = health - damage;
   startAttackCharge(now);
-  logBattleMessage(`Вы нанесли ${damage} ед. урона.`);
+  logBattleMessage(`Вы нанесли ${combatNumberFormat.format(damage)} ед. урона.`);
 
   if (remainingHealth === 0) {
     logBattleMessage(`Противник №${enemyNumber} повержен.`);
