@@ -111,7 +111,7 @@ function renderInventory() {
   for (const button of equipmentSlots) {
     const item = inventory.equipped[button.dataset.equipmentSlot];
     const slotName = button.querySelector("span").textContent;
-    const oldIcon = button.querySelector("canvas");
+    const oldIcon = button.querySelector(".item-art");
     if (oldIcon) oldIcon.remove();
     const placeholder = button.querySelector("b");
     placeholder.hidden = Boolean(item);

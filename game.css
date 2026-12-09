@@ -362,8 +362,8 @@ button:active .nav-icon {
   font: inherit;
 }
 
-.equipment-list canvas,
-.inventory-slots canvas {
+.equipment-list .item-art,
+.inventory-slots .item-art {
   display: block;
   margin-inline: auto;
   width: 100%;
@@ -371,7 +371,7 @@ button:active .nav-icon {
   object-fit: contain;
 }
 
-.equipment-list canvas {
+.equipment-list .item-art {
   width: 1.75rem;
   height: 1.75rem;
 }
