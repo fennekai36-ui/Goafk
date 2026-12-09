@@ -483,8 +483,11 @@ button:active .nav-icon {
 }
 
 .encounter .encounter-attack {
-  color: var(--gold);
-  background: linear-gradient(90deg, #5b3e22 var(--attack-charge, 1%), #241b14 var(--attack-charge, 1%));
+  color: #fff3ef;
+  border-color: #9c393b;
+  background:
+    linear-gradient(180deg, #b83e44, #7a1723) left center / var(--attack-charge, 1%) 100% no-repeat,
+    linear-gradient(180deg, #67242b, #38121b);
   font-weight: 700;
 }
 

@@ -77,7 +77,6 @@ const enemyTitle = document.getElementById("enemy-title");
 const enemyHealthBar = document.getElementById("enemy-health");
 const enemyHealthText = document.getElementById("enemy-health-text");
 const attackButton = document.getElementById("attack");
-const attackPower = document.getElementById("attack-power");
 const attackChargeDuration = 3000;
 const combatNumberFormat = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
 let attackChargeStart = 0;
@@ -90,12 +89,9 @@ function chargePercent(elapsed) {
 }
 
 function renderAttackCharge(now) {
-  const percent = chargePercent(now - attackChargeStart);
-  const label = `${percent}%`;
-  if (attackPower.textContent !== label) {
-    attackPower.textContent = label;
-    attackButton.style.setProperty("--attack-charge", label);
-  }
+  const elapsed = Math.max(0, now - attackChargeStart);
+  const percent = Math.min(100, 1 + 99 * elapsed / attackChargeDuration);
+  attackButton.style.setProperty("--attack-charge", `${percent}%`);
   chargeFrame = percent < 100 ? requestAnimationFrame(renderAttackCharge) : 0;
 }
 
