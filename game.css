@@ -595,12 +595,33 @@ button:active .nav-icon {
 }
 
 .inventory-slots button {
+  position: relative;
   width: 100%;
   height: 100%;
   padding: 0;
   border-color: var(--rarity-color);
   color: var(--rarity-color);
   font: 1.35rem Georgia, serif;
+}
+
+.item-comparison {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  padding: 1px 3px;
+  border-radius: 0.2rem;
+  background: #100e0ded;
+  font: 700 0.65rem/1.2 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.item-comparison.better {
+  color: #a7e58d;
+}
+
+.item-comparison.worse {
+  color: #ff9a9e;
 }
 
 .item-details {

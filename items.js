@@ -57,6 +57,10 @@ function itemStatValue(item, roll) {
   return Math.ceil(itemSets[item.set].base * roll / 100);
 }
 
+function totalItemStats(item) {
+  return item.rolls.reduce((sum, roll) => sum + itemStatValue(item, roll), 0);
+}
+
 function isValidItem(item) {
   const rarity = itemRarities[item?.rarity];
   return itemSets[item?.set] && itemTypes[item?.type] && rarity
@@ -129,7 +133,20 @@ function renderInventory() {
       button.type = "button";
       button.append(createItemIcon(item));
       button.style.setProperty("--rarity-color", rarity.color);
-      button.setAttribute("aria-label", `${itemName(item)}, ${rarity.name}`);
+      let label = `${itemName(item)}, ${rarity.name}`;
+      const equipped = inventory.equipped[item.type];
+      const difference = equipped ? totalItemStats(item) - totalItemStats(equipped) : 0;
+      if (difference !== 0) {
+        const better = difference > 0;
+        const amount = Math.abs(difference);
+        const comparison = document.createElement("span");
+        comparison.className = better ? "item-comparison better" : "item-comparison worse";
+        comparison.textContent = better ? `↑+${amount}` : `↓−${amount}`;
+        comparison.setAttribute("aria-hidden", "true");
+        button.append(comparison);
+        label += `, сумма характеристик ${better ? "выше" : "ниже"} на ${amount}`;
+      }
+      button.setAttribute("aria-label", label);
       button.setAttribute("aria-controls", "item-details");
       button.addEventListener("click", () => showItem(item));
       slot.append(button);
