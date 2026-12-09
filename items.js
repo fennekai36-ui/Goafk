@@ -31,7 +31,6 @@ const itemTypes = [
   { name: "Амулет" },
   { name: "Кольцо" },
   { name: "Оружие" },
-  { name: "Питомец" },
 ];
 
 const itemStatNames = ["Сила", "Выносливость", "Защита", "Ловкость"];
@@ -69,7 +68,7 @@ function loadInventory() {
   try {
     const saved = JSON.parse(localStorage.getItem(inventorySaveKey));
     if (Array.isArray(saved?.items) && Number.isSafeInteger(saved.metal) && saved.metal >= 0) {
-      return {
+      const cleaned = {
         metal: saved.metal,
         items: saved.items.filter(isValidItem).slice(0, inventoryCapacity),
         equipped: itemTypes.map((_, slot) => {
@@ -77,6 +76,10 @@ function loadInventory() {
           return isValidItem(item) && item.type === slot ? item : null;
         }),
       };
+      if (saved.items.some((item) => item?.type === 9) || saved.equipped?.length > itemTypes.length) {
+        saveInventory(cleaned);
+      }
+      return cleaned;
     }
   } catch {
     // The inventory remains usable for this visit if storage is unavailable.
@@ -167,9 +170,9 @@ function showItem(item) {
   title.focus();
 }
 
-function saveInventory() {
+function saveInventory(state = inventory) {
   try {
-    localStorage.setItem(inventorySaveKey, JSON.stringify(inventory));
+    localStorage.setItem(inventorySaveKey, JSON.stringify(state));
   } catch {
     return false;
   }

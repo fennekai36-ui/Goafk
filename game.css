@@ -623,3 +623,10 @@ button:active .nav-icon {
   margin-top: 0.75rem;
   width: 100%;
 }
+
+.equipment-list .pet-slot {
+  cursor: default;
+  filter: grayscale(1);
+  opacity: 0.6;
+  font-size: 1.55rem;
+}
