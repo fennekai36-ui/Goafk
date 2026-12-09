@@ -68,6 +68,7 @@ const parentSections = {
   battlefields: "home",
   "silent-mountains": "home",
   inventory: "hero",
+  settings: "hero",
   mail: "hero",
   skills: "hero",
 };
@@ -136,6 +137,8 @@ document.querySelector(".game").addEventListener("click", (event) => {
       item.removeAttribute("aria-current");
     }
   }
+
+  if (screenId === "settings") openPlayerSettings();
 
   if (screenId === "inventory") {
     openInventory();
