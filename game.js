@@ -77,12 +77,42 @@ const enemyTitle = document.getElementById("enemy-title");
 const enemyHealthBar = document.getElementById("enemy-health");
 const enemyHealthText = document.getElementById("enemy-health-text");
 const attackButton = document.getElementById("attack");
+const attackPower = document.getElementById("attack-power");
+const attackChargeDuration = 3000;
+const combatNumberFormat = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
+let attackChargeStart = 0;
+let chargeFrame = 0;
 const battleLog = document.getElementById("battle-log");
 let enemyNumber = 1;
 
+function chargePercent(elapsed) {
+  return Math.min(100, 1 + Math.floor(99 * Math.max(0, elapsed) / attackChargeDuration));
+}
+
+function renderAttackCharge(now) {
+  const percent = chargePercent(now - attackChargeStart);
+  const label = `${percent}%`;
+  if (attackPower.textContent !== label) {
+    attackPower.textContent = label;
+    attackButton.style.setProperty("--attack-charge", label);
+  }
+  chargeFrame = percent < 100 ? requestAnimationFrame(renderAttackCharge) : 0;
+}
+
+function stopAttackCharge() {
+  cancelAnimationFrame(chargeFrame);
+  chargeFrame = 0;
+}
+
+function startAttackCharge(now) {
+  stopAttackCharge();
+  attackChargeStart = now;
+  renderAttackCharge(now);
+}
+
 function updateEnemyHealth(health) {
   enemyHealthBar.value = health;
-  const text = `${health} / ${enemyHealthBar.max} HP`;
+  const text = `${combatNumberFormat.format(health)} / ${enemyHealthBar.max} HP`;
   enemyHealthBar.setAttribute("aria-valuetext", text);
   enemyHealthText.textContent = text;
 }
@@ -101,12 +131,16 @@ function logBattleMessage(message) {
 }
 
 attackButton.addEventListener("click", () => {
-  const health = enemyHealthBar.value;
-  if (health === 0) return;
+  const healthHundredths = Math.round(enemyHealthBar.value * 100);
+  if (healthHundredths === 0 || document.getElementById("green-zone").hidden) return;
 
-  const damage = Math.min(combatStats.damage, health);
-  const remainingHealth = health - damage;
-  logBattleMessage(`Вы нанесли ${damage} ед. урона.`);
+  const now = performance.now();
+  const percent = chargePercent(now - attackChargeStart);
+  const damageHundredths = Math.min(combatStats.damage * percent, healthHundredths);
+  const remainingHealth = (healthHundredths - damageHundredths) / 100;
+  const damage = combatNumberFormat.format(damageHundredths / 100);
+  startAttackCharge(now);
+  logBattleMessage(`Вы нанесли ${damage} ед. урона (${percent}% силы удара).`);
 
   if (remainingHealth === 0) {
     logBattleMessage(`Противник №${enemyNumber} повержен.`);
@@ -148,6 +182,9 @@ document.querySelector(".game").addEventListener("click", (event) => {
     showEnemy(1);
     battleLog.replaceChildren();
     logBattleMessage("Бой начался.");
+    startAttackCharge(performance.now());
+  } else {
+    stopAttackCharge();
   }
 
   field.scrollTop = 0;

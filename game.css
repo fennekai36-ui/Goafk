@@ -484,7 +484,7 @@ button:active .nav-icon {
 
 .encounter .encounter-attack {
   color: var(--gold);
-  background: #352518;
+  background: linear-gradient(90deg, #5b3e22 var(--attack-charge, 1%), #241b14 var(--attack-charge, 1%));
   font-weight: 700;
 }
 
