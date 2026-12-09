@@ -108,13 +108,10 @@ function renderInventory() {
   inventorySlots.replaceChildren();
 
   for (const button of equipmentSlots) {
-    const item = inventory.equipped[button.dataset.equipmentSlot];
-    const slotName = button.querySelector("span").textContent;
-    const oldIcon = button.querySelector(".item-art");
-    if (oldIcon) oldIcon.remove();
-    const placeholder = button.querySelector("b");
-    placeholder.hidden = Boolean(item);
-    if (item) placeholder.after(createItemIcon(item));
+    const type = Number(button.dataset.equipmentSlot);
+    const item = inventory.equipped[type];
+    const slotName = itemTypes[type].name;
+    button.replaceChildren(createItemIcon(item ?? { set: 0, type }));
     button.toggleAttribute("data-equipped", Boolean(item));
     button.style.setProperty("--rarity-color", item ? itemRarities[item.rarity].color : "");
     button.setAttribute("aria-label", `${slotName}: ${item ? itemName(item) : "пусто"}`);
@@ -212,7 +209,7 @@ for (const button of equipmentSlots) {
     if (item) {
       showItem(item);
     } else {
-      equipmentStatus.textContent = `${button.querySelector("span").textContent}: слот пуст.`;
+      equipmentStatus.textContent = `${itemTypes[button.dataset.equipmentSlot].name}: слот пуст.`;
     }
   });
 }

@@ -306,21 +306,11 @@ button:active .nav-icon {
 .equipment-list button {
   display: grid;
   place-items: center;
-  align-content: center;
   inline-size: 3.5rem;
   aspect-ratio: 1;
-  padding: 0.15rem;
+  padding: 0.3rem;
   border: 1px solid var(--line);
   background: #171410;
-  color: var(--muted);
-  text-align: center;
-  font-size: 0.625rem;
-}
-
-.equipment-list b {
-  display: block;
-  color: #b08a55;
-  font: 1.05rem Georgia, serif;
 }
 
 .portrait {
@@ -396,8 +386,13 @@ button:active .nav-icon {
 }
 
 .equipment-list .item-art {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.equipment-list button:not([data-equipped]) .item-art {
+  filter: grayscale(1) brightness(1.3);
+  opacity: 0.48;
 }
 
 .profile-values {
