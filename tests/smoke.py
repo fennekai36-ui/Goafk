@@ -220,5 +220,55 @@ with sync_playwright() as pw:
     }""")
     click('assign:2')
     check('s.north.duty===2 && idleReward({...s,idle:0},60000).xp===7')
+    click('close')
+    p.evaluate('Object.assign(s,newGame());home()')
+    click('company')
+    for _ in range(3):
+        click('summon')
+    click('close')
+    p.reload()
+    check('s.company.copies.filter(Boolean).length===3 && s.company.team.length===2')
+    check('parseSave(JSON.stringify(s)).company.team.length===2')
+    p.evaluate("""() => {
+      const old = {...s}
+      delete old.company
+      if(parseSave(JSON.stringify(old)).company.seals!==3) throw Error('Legacy cards')
+      s.idle=0
+      collectIdle(s,119*60000)
+      if(s.company.seals || collectIdle(s,120*60000).seals!==1) throw Error('Seal')
+      grantSeals(s.company,100)
+      for(let j=0;j<24;j++) summon()
+      if(s.company.copies.some(n=>n!==3) || s.company.seals) throw Error('Pool')
+      const setup = (...team) => {
+        s.auto=false
+        s.company.team=team
+        start(0)
+        clearInterval(loop)
+        fight.enemy=fight.e.health=10000
+        fight.a.attack=100
+        fight.a.crit=0
+        fight.e.attack=10
+        fight.hp=fight.a.health=200
+      }
+      setup(0,3)
+      playAlly(0);playAlly(3);playAlly(3)
+      if(fight.enemy!==9550 || !fight.mark) throw Error('Mark')
+      setup(1,2)
+      playAlly(2);playAlly(1);tick()
+      if(fight.barrier!==60 || fight.hp!==200 || fight.enemy!==9890) throw Error('Reflect')
+      setup(5,6)
+      s.auto=true;tick()
+      if(fight.enemy!==9340 || fight.freeze!==1 || fight.hp!==200) throw Error('Ice')
+      setup(7,8)
+      playAlly(7);playAlly(8)
+      if(fight.hp!==100 || fight.barrier!==100) throw Error('Blood')
+      fight.e.attack=900;tick()
+      if(fight.hp!==50 || fight.used.has(8) || !fight.used.has(7)) throw Error('Revive')
+      setup(4)
+      fight.enemy=2000
+      playAlly(4)
+      if(!fight.done || fight.enemy) throw Error('Execute')
+      leave()
+    }""")
     assert not errors,errors
     print('OK')

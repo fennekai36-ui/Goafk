@@ -53,7 +53,7 @@ function northLink() {
 }
 
 function receipt(r) {
-  return `Добыча AFK · ${r.gold} золота, ${r.xp} опыта` + (r.metal ? `, ${r.metal} металла` : "");
+  return `Добыча AFK · ${r.seals ? "+" + r.seals + " печ. · " : ""}${r.gold} золота, ${r.xp} опыта` + (r.metal ? `, ${r.metal} металла` : "");
 }
 
 function project(i) {

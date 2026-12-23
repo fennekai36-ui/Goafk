@@ -2151,3 +2151,127 @@ dialog.wide {
   .north, .northTabs button { font-size: 13px }
   .northView h3 { font-size: 16px }
 }
+
+/* Спутники */
+.allyFace {
+  display:block;
+  aspect-ratio:1;
+  background-image:url(art/company.webp);
+  background-size:303%;
+  border-radius:inherit;
+}
+.companyLink {
+  position:absolute;
+  top:4%;
+  left:0;
+  background:linear-gradient(100deg,#081019ed,#182332d9);
+  border:1px solid #c79959;
+  display:grid;
+  gap:2px 10px;
+  padding:8px 14px;
+  font:700 16px Book;
+  text-align:left;
+  color:#ffe1a0;
+  box-shadow:0 6px 22px #0007;
+}
+.companyLink span {grid-row:span 2;display:flex;padding-left:14px}
+.companyLink small {font:600 12px Manrope,sans-serif;color:#c4e6f4}
+.companyLink i {width:50px;border-radius:50%;border:1px solid #ffdc8a;margin-left:-14px}
+.sealBar,.swap,.hand {display:flex;align-items:center;justify-content:center;gap:8px}
+.sealBar {justify-content:space-between;color:#ffde9e}
+.allyGrid {display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.allyCard {
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  padding:0 0 7px;
+  background:#101f29;
+  border:1px solid #867355;
+  overflow:hidden;
+}
+.allyCard .allyFace {width:100%;margin-bottom:3px;border-radius:0}
+.allyCard b {font: bold 15px Book;color:#ffe1aa}
+.allyCard small,.playCard small {font-size:11px;color:#b9d1da;display:block}
+.allyCard.fog .allyFace {filter:grayscale(.85) brightness(.65)}
+.allyCard.chosen {border-color:#ffce71;background:#543616;box-shadow:0 0 12px #f4ac3738}
+.allyCard.awake b:before {content:"✦ ";color:#f6cb65}
+.roster summary {color:#ffd787;cursor:pointer}
+.roster p,.allyDetail p {font-size:14px}
+.allyDetail {text-align:center}
+.allyDetail .allyFace {
+  width:min(240px,55vw,31svh);
+  margin:auto;
+  border:2px solid #ecbb69;
+  border-radius:48% 48% 6px 6px;
+  box-shadow:0 0 38px #dc9a4338;
+}
+.allyDetail .lit {color:#fec871}
+.allyDetail .primary {width:100%;margin-top:12px}
+.swap button {flex:1;padding:10px 4px;font-size:13px}
+@media (prefers-reduced-motion:no-preference) {
+ .revealed .allyFace {animation:revealAlly .65s ease-out}
+ @keyframes revealAlly {
+   from {transform:perspective(650px) rotateY(-100deg) scale(.8);filter:brightness(3)}
+   65% {filter:brightness(1.45)}
+ }
+}
+.effects {min-height:21px;text-align:center;color:#ffcf80;font-size:13px}
+.hand {margin:4px 0 12px}
+.playCard {gap:8px;padding:4px 12px 4px 4px;flex:1;max-width:205px;color:#ffde94}
+.playCard i {width:46px;border-radius:5px}
+.playCard:disabled {filter:grayscale(.9);opacity:.55}
+@media(max-width:760px),(max-height:680px){
+  .companyLink {top:3%;padding:5px 8px;gap:3px;font-size:13px}
+  .companyLink span {grid-row:auto;grid-column:span 2;justify-content:center}
+  .companyLink i {width:35px}
+  .companyLink small {font-size:10px}
+  .companyLink b {font-size:12px}
+  .playCard {padding:3px;gap:4px;font-size:13px}
+  .playCard i {width:38px}
+  .allyGrid {gap:6px}
+  .allyCard b {font-size:13px}
+  .allyCard small {font-size:10px}
+  .sealBar .primary {padding:9px;font-size:14px}
+  .sealBar b {font-size:13px}
+}
+@media(max-height:700px){
+ .battle:has(.hand) .photo {width:88px;height:88px}
+ .battle:has(.hand) .duel {margin:6px auto}
+ .battle:has(.hand) .trait {margin:3px auto}
+}
+@media (max-width:380px) {
+  .companyLink {width:39%;grid-template-columns:1fr;padding:4px}
+  .companyLink span {grid-column:1;justify-self:center}
+  .companyLink b,.companyLink small {text-align:center}
+  .northLink {max-width:58%;padding:8px 4px;font-size:12px}
+  .northLink small {font-size:10px}
+  .sealBar .primary {min-width:0;width:auto;padding:8px}
+}
+.battle .duel {position:relative}
+.castFlash {
+  position:absolute;
+  top:40%;
+  left:50%;
+  width:clamp(62px,13vw,100px);
+  border:2px solid #ffdc84;
+  border-radius:50%;
+  pointer-events:none;
+  box-shadow:0 0 25px #ffd476ac;
+  transform:translate(-50%,-50%);
+  z-index:1;
+}
+@media (prefers-reduced-motion:no-preference) {
+ .castFlash {animation:castFlash .78s ease both}
+ @keyframes castFlash {
+   from {opacity:0;transform:translate(-50%,40%) scale(.6)}
+   35%,65% {opacity:1;transform:translate(-50%,-50%) scale(1)}
+   to {opacity:0;transform:translate(-50%,-70%) scale(1.15)}
+ }
+}
+@media(min-width:761px) {
+  .companyLink {left:auto;right:0;top:calc(5% + 76px)}
+}
+@media(min-width:381px) and (max-width:760px) {
+  .companyLink {grid-template-columns:1fr;justify-items:center}
+  .companyLink span {grid-column:1}
+}

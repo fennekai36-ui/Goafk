@@ -82,6 +82,7 @@ function newGame() {
   return {
     profile: profile || { gender: "male", nickname: "Странник", diamonds: 0 },
     bag: loadInventory(),
+    company: newCompany(),
     north: newNorth(),
     gold: 120,
     level: 1,
@@ -119,6 +120,7 @@ function loadGame() {
   );
 }
 function migrate(state) {
+  state.company ??= newCompany();
   state.north ??= newNorth();
   state.kills ??= Array(18).fill(0);
   if (!state.progression) {
@@ -247,6 +249,9 @@ function collectIdle(s, now = Date.now()) {
     s.gold += reward.gold;
     s.bag.metal += reward.metal;
     s.north.ore = reward.ore;
+    s.company.minutes += reward.minutes;
+    reward.seals = grantSeals(s.company, Math.floor(s.company.minutes / 120));
+    s.company.minutes %= 120;
     addXP(s, reward.xp);
   }
   return reward;
@@ -277,6 +282,7 @@ function victory(s, stage, arena) {
   let gold = 30 + stage * 5,
     xp = battleXP(s, stage, arena),
     diamonds = 0;
+  const seals = !arena && stage === s.stage && (stage+1)%3 === 0 ? grantSeals(s.company,1) : 0;
   s.wins++;
   if (arena) {
     s.arena = arena;
@@ -301,6 +307,7 @@ function victory(s, stage, arena) {
     gold,
     xp,
     diamonds,
+    seals,
     item,
     metal: s.bag.metal - metal,
     discovered: s.collection.length > known,
@@ -377,6 +384,7 @@ function parseSave(raw) {
     check(Array.isArray(data.kills) && data.kills.length === 18);
     state.kills = data.kills.map((n) => integer(n));
   }
+  if (data.company !== undefined) state.company = validateCompany(data.company, check, integer);
   if (data.north !== undefined) {
     const n = data.north;
     check(Array.isArray(n?.ranks) && n.ranks.length === 3);

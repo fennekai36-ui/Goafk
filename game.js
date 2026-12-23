@@ -173,6 +173,7 @@ function home() {
  <div class="battleStart">${button(locked ? "return" : "battle", icon(locked ? "lock-keyhole" : "swords") + (locked ? "К текущей главе" : done === 9 ? "Повторить" : "В бой"), "primary enter")}${tiny("story", "circle-help", "История и правила")}</div>
  ${locked ? "" : `<div class="previewLoot">Награда <b>+${battleXP(s, start + Math.min(done, 8))} XP</b> ${coin} ${(30 + (start + Math.min(done, 8)) * 5) * (done === 8 ? 3 : 1)} ${icon("sparkles")} Предмет</div>`}
  </section>
+ ${companyLink()}
  ${northLink()}
  ${button("idle", painted(6) + 'Добыча AFK<small id="idleTime"></small>', "chest")}
 `;
@@ -418,6 +419,7 @@ function start(n, arena = 0, trip = null) {
     trip,
     hp: trip ? Math.ceil((a.health * trip.vitality) / 1000) : a.health,
     enemy: e.health,
+    used: new Set(), barrier: 0, burn: 0, freeze: 0,
     turn: 0,
     charge: 1,
     guard: 0,
@@ -434,6 +436,7 @@ function start(n, arena = 0, trip = null) {
  <div class="duel">
  ${[s.profile.nickname, e.name].map((name, i) => `<div class="fighter" id="f${i}"><div class="photo ${i ? "foe" : ""}" style="${i ? mob(e.id) : "background-image:url(" + portrait() + ")"}"></div><h3>${esc(name)}</h3><div class="meter"><i></i><b></b></div></div>`).join('<span class="vs">' + icon("swords") + "</span>")}
  </div><div class="intent"></div><div class="trait">${traits[e.id][0]} · ${traits[e.id][1]}</div><div id="combatLog" role="status"></div>
+ ${s.company.team.length ? `<div class="effects" role="status"></div><div class="hand">${hand()}</div>` : ""}
  <div class="controls">${button("speed", s.speed + "×")}${button("strike", icon("sword") + "Раскол", "primary")}${button("guard", icon("shield") + "Защита")}${button("auto", "Авто")}</div></section>`;
   renderFight("Бой начался");
   schedule();
@@ -444,6 +447,7 @@ function schedule() {
 }
 function renderFight(msg) {
   const f = fight;
+  renderHand(f);
   [f.hp, f.enemy].forEach((value, i) => {
     const max = i ? f.e.health : f.a.health;
     $("#f" + i + " .meter i").style.width = (100 * value) / max + "%";
@@ -542,11 +546,15 @@ function guard() {
 function tick() {
   const f = fight;
   if (!f || f.paused || f.done) return;
+  const heavy = f.turn % 4 === 3;
+  f.cast = "";
+  if (s.auto) autoPlay(f,heavy);
+  if (f.done) return;
   if (s.auto && !f.charge) special();
   if (f.done) return;
-  const heavy = f.turn % 4 === 3;
-  if (s.auto && !f.guard && heavy) guard();
-  const crit = f.e.id !== 17 && Math.random() < f.a.crit,
+  const cancelled = f.freeze > 0 || f.reflect;
+  if (s.auto && !f.guard && heavy && !cancelled) guard();
+  const crit = f.e.id !== 17 && (f.mark || Math.random() < f.a.crit),
     dmg = Math.ceil(
       f.a.attack *
         (crit ? 2 : 1) *
@@ -558,8 +566,11 @@ function tick() {
               ? 0.7
               : 1),
     );
-  f.enemy = Math.max(0, f.enemy - dmg);
-  hit(1, dmg, crit);
+  f.mark = false;
+  const fire = f.burn ? Math.ceil(f.a.attack * .7) : 0;
+  if (f.burn) f.burn--;
+  f.enemy = Math.max(0, f.enemy - dmg - fire);
+  hit(1, dmg + fire, crit);
   sound(95, 0.15, "triangle");
   if (!f.enemy) return finish(true);
   let multiplier = heavy ? 2.3 : 1;
@@ -569,7 +580,7 @@ function tick() {
   if (id === 10 && f.turn % 3 === 2) armor = 0;
   if (id === 12 && f.enemy < f.e.health / 2) multiplier *= 1.35;
   if (id === 15 && f.turn % 3 === 2) multiplier *= 1.5;
-  if (id === 16 && heavy && !f.shield) f.charge++;
+  if (id === 16 && heavy && !f.shield && !cancelled) f.charge++;
   if (id === 0 && f.hp < f.a.health / 2) multiplier *= 1.25;
   if ((id === 1 || id === 6) && f.turn === 0) multiplier = 2;
   if (id === 4) multiplier *= 1 + 0.05 * f.turn;
@@ -578,23 +589,43 @@ function tick() {
     armor = 0;
   }
   if (id === 8 && f.enemy < f.e.health / 2) multiplier *= 1.4;
-  if (heavy && !f.shield) {
+  if (heavy && !f.shield && !cancelled) {
     if (id === 2)
       f.enemy = Math.min(f.e.health, f.enemy + Math.ceil(0.07 * f.e.health));
     if (id === 7) f.charge += 2;
   }
-  const taken = Math.ceil(
-    f.e.attack * multiplier * (1 - armor) * (f.shield ? 0.2 : 1),
-  );
+  let taken = Math.ceil(f.e.attack * multiplier * (1 - armor) * (f.shield ? 0.2 : 1));
+  if (f.freeze) {
+    f.freeze--;
+    taken = 0;
+    f.cast = "Удар заморожен";
+  } else if (f.reflect) {
+    f.reflect = false;
+    taken = 0;
+    const reflected = Math.ceil(f.e.attack * multiplier);
+    f.enemy = Math.max(0,f.enemy-reflected);
+    hit(1,reflected,true);
+    f.cast = "Отражено · " + reflected;
+    if (!f.enemy) return finish(true);
+  }
+  const absorbed = Math.min(taken,f.barrier);
+  f.barrier -= absorbed;
+  taken -= absorbed;
   f.hp = Math.max(0, f.hp - taken);
-  hit(0, taken);
+  if (taken) hit(0, taken);
+  if (!f.hp && f.vow) {
+    f.vow = false;
+    f.hp = Math.ceil(f.a.health / 4);
+    if (awakened(7)) f.used = new Set([7]);
+    f.cast = "Аурия · Возвращение к жизни";
+  }
   f.shield = false;
   f.turn++;
   f.guard = Math.max(0, f.guard - 1);
   f.charge = Math.max(0, f.charge - 1);
   if (!f.hp) return finish(false);
   renderFight(
-    (crit ? "Критический удар! " : "Урон ") + dmg + " · Получено " + taken,
+    (crit ? "Критический удар! " : "Урон ") + (dmg+fire) + " · Получено " + taken,
   );
 }
 function finish(win) {
@@ -621,6 +652,7 @@ function finish(win) {
      ? `<h3>${coin} ${reward.gold} &nbsp; +${reward.xp} опыта ${reward.diamonds ? gem + " " + reward.diamonds : ""}</h3>
  ${reward.item ? `<div class="drop" ${color(reward.item)}>${art(reward.item)} ${itemName(reward.item)} · ${itemRarities[reward.item.rarity].name}</div>` : `<p>Добыча разобрана · +${reward.metal} металла</p>`}
  ${unlocked ? "<p>Северный тракт · открыто место «" + unlocked.name + "»</p>" : ""}
+ ${reward.seals ? "<h3>+1 печать призыва</h3>" : ""}
  ${reward.discovered ? "<p>Новая запись в оружейной</p>" : ""}
  ${reward.levels ? "<h3>Новый уровень · " + s.level + "</h3>" : ""}${xpBar()}
  <p>${end ? (s.stage % 27 ? "Осколок короны получен. Открыта следующая глава!" : "Корона восстановлена. Впереди новый круг испытаний!") : ""}</p>`
@@ -655,6 +687,7 @@ function act(k, i) {
       if (trip) journey();
       return;
     }
+    if (k === "playAlly") return playAlly(i);
     if (k === "pause") fight.paused = !fight.paused;
     if (k === "auto") s.auto = !s.auto;
     if (k === "speed") s.speed = s.speed === 1 ? 2 : 1;
@@ -666,6 +699,7 @@ function act(k, i) {
     return;
   }
   const actions = {
+    company, summon, inspectAlly, swap,
     north, rebuild, assign,
     map: worldMap,
     journal,
