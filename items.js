@@ -13,24 +13,68 @@ const itemRarities = [
 ];
 
 const itemSets = [
-  { level: 1, name: "Новичок", suffix: "новичка", base: 10, metal: 25 },
-  { level: 10, name: "Рекрут", suffix: "рекрута", base: 25, metal: 50 },
-  { level: 15, name: "Солдат", suffix: "солдата", base: 50, metal: 75 },
-  { level: 25, name: "Ветеран", suffix: "ветерана", base: 100, metal: 125 },
-  { level: 30, name: "Рыцарь", suffix: "рыцаря", base: 125, metal: 250 },
-  { level: 40, name: "Лорд", suffix: "лорда", base: 150, metal: 300 },
+  {
+    level: 1,
+    name: "Лесной дозор",
+    suffix: "Лесного дозора",
+    base: 10,
+    metal: 25,
+  },
+  {
+    level: 10,
+    name: "Синий бастион",
+    suffix: "Синего бастиона",
+    base: 25,
+    metal: 50,
+  },
+  { level: 15, name: "Алый лев", suffix: "Алого льва", base: 50, metal: 75 },
+  {
+    level: 25,
+    name: "Ночная завеса",
+    suffix: "Ночной завесы",
+    base: 100,
+    metal: 125,
+  },
+  {
+    level: 30,
+    name: "Чешуя дракона",
+    suffix: "дракона",
+    base: 125,
+    metal: 250,
+  },
+  {
+    level: 40,
+    name: "Белое солнце",
+    suffix: "Белого солнца",
+    base: 150,
+    metal: 300,
+  },
+  {
+    level: 45,
+    name: "Ледяной трон",
+    suffix: "Ледяного трона",
+    base: 190,
+    metal: 400,
+  },
+  {
+    level: 55,
+    name: "Сердце вулкана",
+    suffix: "вулкана",
+    base: 260,
+    metal: 500,
+  },
 ];
 
 const itemTypes = [
   { name: "Шлем" },
   { name: "Нагрудник" },
   { name: "Пояс" },
-  { name: "Штаны" },
-  { name: "Обувь" },
+  { name: "Поножи" },
+  { name: "Сапоги" },
   { name: "Плащ" },
   { name: "Амулет" },
   { name: "Кольцо" },
-  { name: "Оружие" },
+  { name: "Меч" },
 ];
 
 const itemStatNames = ["Сила", "Выносливость", "Защита", "Ловкость"];

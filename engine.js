@@ -37,6 +37,32 @@ const traits = [
   ["Стужа", "Без щита усиленный удар замораживает Раскол на два хода."],
   ["Ледяное дыхание", "Ниже половины здоровья дракон бьёт на 40% сильнее."],
 ];
+traits.push(
+  ["Натиск", "На втором ходу кабан наносит двойной урон."],
+  ["Меткий выстрел", "Каждая третья стрела игнорирует броню."],
+  ["Каменная кожа", "Первые два обычных удара наносят вдвое меньше урона."],
+  ["Неистовство", "Потеряв половину здоровья, орк бьёт на 35% сильнее."],
+  ["Мор", "Защита лечит героя только на 6% здоровья."],
+  ["Раскалённая кожа", "Обычные удары наносят на 20% меньше урона."],
+  ["Пикирование", "Каждый третий удар наносит на 50% больше урона."],
+  [
+    "Вечный холод",
+    "Каждый неотражённый усиленный удар задерживает Раскол на ход.",
+  ],
+  ["Бесплотность", "Критические удары не наносят дополнительного урона."],
+);
+const beasts = [
+  ...chapters.flatMap((c) => c.mobs),
+  "Вепрь",
+  "Теневой стрелок",
+  "Каменный голем",
+  "Орк-берсерк",
+  "Чумной лекарь",
+  "Саламандра",
+  "Снежная гарпия",
+  "Ледяной великан",
+  "Призрак перевала",
+];
 const ranks = [
   "Медь",
   "Бронза",
@@ -58,7 +84,12 @@ function newGame() {
     bag: loadInventory(),
     gold: 120,
     level: 1,
+    kills: Array(18).fill(0),
     xp: 0,
+    progression: 3,
+    collection: [],
+    filter: 0,
+    mastery: [0, 0, 0],
     stage: 0,
     wins: 0,
     arena: 0,
@@ -80,9 +111,51 @@ function loadGame() {
   try {
     data = JSON.parse(localStorage.getItem(saveKey));
   } catch {}
-  return data?.bag?.items && data.profile
-    ? { trip: null, trips: 0, ...data }
-    : newGame();
+  return migrate(
+    data?.bag?.items && data.profile
+      ? { trip: null, trips: 0, ...data }
+      : newGame(),
+  );
+}
+function migrate(state) {
+  state.kills ??= Array(18).fill(0);
+  if (!state.progression) {
+    state.xp = Math.floor((state.xp * needed(state.level)) / 100);
+    state.progression = 3;
+    state.mastery = [0, 0, 0];
+    state.filter = 0;
+    state.collection = [];
+  }
+  for (const it of [...state.bag.items, ...state.bag.equipped])
+    if (it) discover(state, it);
+  return state;
+}
+function discover(state, it) {
+  const key = it.set * 9 + it.type;
+  if (!state.collection.includes(key)) state.collection.push(key);
+}
+function found(state, set) {
+  return state.collection.filter((i) => Math.floor(i / 9) === set).length;
+}
+function trophies(state) {
+  return itemSets.reduce(
+    (sum, _, i) => sum + (found(state, i) === 9 ? 1 : 0),
+    0,
+  );
+}
+function unspent(state) {
+  return Math.floor(state.level / 3) - state.mastery.reduce((a, b) => a + b, 0);
+}
+function needed(level) {
+  const n = level - 1;
+  return 100 + 22 * n + 2 * n * n;
+}
+function battleXP(s, stage, arena = 0) {
+  if (arena) return 90 + arena * 55;
+  const base = 100 + 14 * stage + Math.floor(stage * stage * 0.9);
+  return Math.round(
+    base * (stage % 9 === 8 ? 1.6 : 1) * (stage < s.stage ? 0.34 : 1),
+  );
 }
 function stats(s) {
   const attributes = itemStatNames.map((_, i) =>
@@ -93,12 +166,17 @@ function stats(s) {
   );
   const [str, hp, armor, dex] = attributes;
   const attack = Math.round(
-    (17 + str * 0.52 + s.forge * 5) * (1 + s.skills[0] * 0.08),
+    (17 + str * 0.52 + s.forge * 5) *
+      (1 + s.skills[0] * 0.08 + s.mastery[0] * 0.05 + trophies(s) * 0.04),
   );
   const health = Math.round(
-    (145 + hp * 3 + s.forge * 12) * (1 + s.skills[1] * 0.1),
+    (145 + hp * 3 + s.forge * 12) *
+      (1 + s.skills[1] * 0.1 + s.mastery[1] * 0.08 + trophies(s) * 0.04),
   );
-  const crit = Math.min(0.55, 0.08 + (dex / (dex + 500)) * 0.5);
+  const crit = Math.min(
+    0.85,
+    0.08 + s.mastery[2] * 0.03 + (dex / (dex + 500)) * 0.5,
+  );
   const block = (armor / (armor + 400)) * 0.64;
   const power = Math.round(((attack * 8 + health) * (1 + crit)) / (1 - block));
   return { attack, health, crit, block, power, attributes };
@@ -107,7 +185,9 @@ function opponent(stage, arena) {
   const index = arena ? arena * 4 + 1 : stage;
   const chapter = Math.floor(stage / 9) % 3;
   const boss = arena > 0 || stage % 9 === 8;
-  const id = arena ? (arena * 4) % 9 : chapter * 3 + (boss ? 2 : stage % 2);
+  const id = arena
+    ? (arena * 4) % 9
+    : chapter * 3 + [0, 9, 1, 10, 11, 9, 10, 11, 2][stage % 9];
   const name = arena
     ? [
         "Бродяга",
@@ -119,7 +199,7 @@ function opponent(stage, arena) {
         "Ловчий",
         "Чёрный рыцарь",
       ][arena - 1]
-    : chapters[chapter].mobs[id % 3];
+    : beasts[id];
   const health = Math.round(
     (153 + index * 49 + index ** 2 * 1.35) * (boss ? 1.32 : 1),
   );
@@ -130,8 +210,8 @@ function opponent(stage, arena) {
 }
 function addXP(s, n) {
   s.xp += n;
-  while (s.xp >= 100) {
-    s.xp -= 100;
+  while (s.xp >= needed(s.level)) {
+    s.xp -= needed(s.level);
     s.level++;
   }
 }
@@ -143,7 +223,7 @@ function idleReward(s, now = Date.now()) {
   return {
     minutes,
     gold: minutes * (2 + Math.floor(s.stage / 9) + s.guild),
-    xp: Math.floor(minutes * 1.5),
+    xp: Math.floor(minutes * (1 + s.stage * 0.17)),
   };
 }
 function metalValue(it) {
@@ -151,7 +231,13 @@ function metalValue(it) {
 }
 function loot(s) {
   const item = generateItem(s.level);
-  if (s.bag.items.length < inventoryCapacity) {
+  discover(s, item);
+  const worn = s.bag.equipped[item.type];
+  const upgrade = !worn || totalItemStats(item) > totalItemStats(worn);
+  if (
+    s.bag.items.length < inventoryCapacity &&
+    (upgrade || item.rarity >= s.filter)
+  ) {
     s.bag.items.push(item);
     return item;
   }
@@ -160,17 +246,16 @@ function loot(s) {
 }
 function victory(s, stage, arena) {
   let gold = 30 + stage * 5,
-    xp = 35,
+    xp = battleXP(s, stage, arena),
     diamonds = 0;
   s.wins++;
   if (arena) {
     s.arena = arena;
     diamonds = 10;
     gold = arena * 120;
-    xp = 80;
   } else if (s.stage === stage) {
     s.stage++;
-    xp = 100;
+
     if (s.stage % 9 === 0) {
       diamonds = 20;
       gold *= 3;
@@ -178,8 +263,20 @@ function victory(s, stage, arena) {
   }
   s.gold += gold;
   s.profile.diamonds += diamonds;
+  const previous = s.level,
+    metal = s.bag.metal,
+    known = s.collection.length;
   addXP(s, xp);
-  return { gold, xp, diamonds, item: loot(s) };
+  const item = loot(s);
+  return {
+    gold,
+    xp,
+    diamonds,
+    item,
+    metal: s.bag.metal - metal,
+    discovered: s.collection.length > known,
+    levels: s.level - previous,
+  };
 }
 
 // Reconstruct only fields supported by this version, including nested equipment.
@@ -199,6 +296,7 @@ function parseSave(raw) {
       type: integer(it.type, itemTypes.length - 1),
       rarity: integer(it.rarity, itemRarities.length - 1),
       rolls: it.rolls,
+      pinned: it.pinned === true,
     };
   }
   const { profile, bag } = data;
@@ -234,18 +332,22 @@ function parseSave(raw) {
       equipped,
     },
     level: integer(data.level, 1000000, 1),
-    xp: integer(data.xp, 99),
+    xp: integer(data.xp, data.progression === 3 ? needed(data.level) - 1 : 99),
     stage: integer(data.stage, 1000000),
     arena: integer(data.arena, 8),
     guild: integer(data.guild, 5),
     speed: integer(data.speed, 2, 1),
     skills: data.skills.map((n) => integer(n)),
-    claimed: [...new Set(data.claimed.map((n) => integer(n, 8)))],
+    claimed: [...new Set(data.claimed.map((n) => integer(n, 11)))],
     idle: integer(data.idle, Number.MAX_SAFE_INTEGER),
   };
   for (const key of ["gold", "wins", "forge"]) state[key] = integer(data[key]);
   for (const key of ["sound", "auto", "renamed"])
     state[key] = Boolean(data[key]);
+  if (data.kills !== undefined) {
+    check(Array.isArray(data.kills) && data.kills.length === 18);
+    state.kills = data.kills.map((n) => integer(n));
+  }
   state.trips = integer(data.trips ?? 0);
   state.trip = null;
   if (data.trip != null) {
@@ -265,5 +367,17 @@ function parseSave(raw) {
       path: t.path === null ? null : integer(t.path, 1),
     };
   }
-  return state;
+  if (data.progression === 3) {
+    state.progression = 3;
+    state.filter = integer(data.filter, 7);
+    check(
+      Array.isArray(data.collection) &&
+        Array.isArray(data.mastery) &&
+        data.mastery.length === 3,
+    );
+    state.collection = [...new Set(data.collection.map((i) => integer(i, 71)))];
+    state.mastery = data.mastery.map((n) => integer(n));
+    check(unspent(state) >= 0 && state.mastery[2] <= 9);
+  }
+  return migrate(state);
 }

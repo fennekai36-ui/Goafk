@@ -125,13 +125,15 @@ function bank() {
   s.gold += b.gold;
   s.bag.metal += b.metal;
   s.profile.diamonds += b.diamonds;
+  const xp = (t.step + t.risks) * (22 + 5 * t.level);
+  addXP(s, xp);
   if (t.step === 3) s.trips++;
   s.trip = null;
   save();
   header();
   modal(
     t.step === 3 ? "Крепость взята" : "Возвращение",
-    `<div class="center"><img class="treasure" src="art/chest.svg" alt=""><h3>Получено</h3>${bounty(t)}<p>${t.step === 3 ? "Печать стража вернулась в столицу." : "Отряд вернулся с добычей."}</p>${button("close", "В лагерь", "primary")}</div>`,
+    `<div class="center"><img class="treasure" src="art/chest.svg" alt=""><h3>Получено · +${xp} опыта</h3>${bounty(t)}<p>${t.step === 3 ? "Печать стража вернулась в столицу." : "Отряд вернулся с добычей."}</p>${button("close", "В лагерь", "primary")}</div>`,
   );
 }
 function finishJourney(f, win) {

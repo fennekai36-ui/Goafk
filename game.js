@@ -3,14 +3,15 @@ const stage = $("#stage"),
   dialog = $("dialog");
 const s = loadGame();
 const menus = [
-  ["map", "Кампания"],
-  ["shield-user", "Герой"],
-  ["backpack", "Рюкзак"],
-  ["flame", "Умения"],
-  ["swords", "Арена"],
-  ["scroll-text", "Задания"],
-  ["mountain", "Поход"],
+  ["hero", "Герой", 1],
+  ["bag", "Рюкзак", 0],
+  ["skills", "Умения", 2],
+  ["map", "Карта", 5],
+  ["arena", "Арена", 3],
+  ["journey", "Поход", 9],
+  ["quests", "Задания", 4],
 ];
+const painted = (i) => `<i class="paint p${i}" aria-hidden="true"></i>`;
 const icon = (k) =>
   `<svg class="icon" aria-hidden="true"><use href="#${k}"/></svg>`;
 const button = (a, title, c = "", extra = "") =>
@@ -32,7 +33,7 @@ const roman = ["I", "II", "III"];
 const zone = (i) =>
   `background-position:${(i % 2) * 100}% ${Math.floor(i / 2) * 100}%`;
 const mob = (i) =>
-  `background-position:${(i % 3) * 50}% ${Math.floor(i / 3) * 50}%`;
+  `background-position:${(i % 3) * 50}% ${Math.floor((i % 9) / 3) * 50}%;--foe:var(--${i >= 9 ? "wild" : "old"})`;
 let selected = Math.floor(s.stage / 9) % 3;
 let audio,
   noticeTimer,
@@ -103,26 +104,46 @@ function quests() {
       15,
     ]),
     ["Легенда", "Одержите 100 побед", s.wins, 100, 2000, 50],
+    [
+      "Следопыт",
+      "Победите разные виды врагов",
+      s.kills.filter(Boolean).length,
+      18,
+      1800,
+      25,
+    ],
+    [
+      "Хранитель реликвий",
+      "Соберите полный комплект",
+      trophies(s),
+      1,
+      1000,
+      20,
+    ],
+    ["Наставник", "Достигните 30 уровня", s.level, 30, 1400, 15],
   ];
 }
 function header() {
   $("#bar").innerHTML = `
- ${button("hero", `<span class="avatar"><img src="${portrait()}" alt=""><b>${s.level}</b></span><span class="player"><strong>${esc(s.profile.nickname)}</strong><span class="exp"><i style="width:${s.xp}%"></i></span><small>${icon("zap")}${num(stats(s).power)}</small></span>`, "profile")}
+ ${button("hero", `<span class="avatar"><img src="${portrait()}" alt=""><b>${s.level}</b></span><span class="player"><strong>${esc(s.profile.nickname)}</strong><span class="exp"><i style="width:${(s.xp * 100) / needed(s.level)}%"></i></span><small>${icon("zap")}${num(stats(s).power)} <span class="headXP">${s.xp} / ${needed(s.level)} XP</span></small></span>`, "profile")}
  <div class="logo"><img src="art/crest.svg" alt="">GOAFK</div>
  <div class="wallet">${button("idle", coin + num(s.gold), "currency", 'aria-label="Золото и доход"')}${button("quests", gem + num(s.profile.diamonds), "currency", 'aria-label="Алмазы и задания"')}
  ${tiny("sound", s.sound ? "volume-2" : "volume-x", "Звук")}${tiny("settings", "settings", "Настройки")}</div>`;
+  const ready = quests().some(
+    ([, , v, n], j) => v >= n && !s.claimed.includes(j),
+  );
   $("nav").innerHTML = menus
-    .map(([k, t], i) =>
-      button(
-        ["home", "hero", "bag", "skills", "arena", "quests", "journey"][i],
-        icon(k) + t,
-        (i ? (i === 6 && s.trip ? "ongoing" : "") : "active") +
-          (i === 5 &&
-          quests().some(([, , v, n], j) => v >= n && !s.claimed.includes(j))
-            ? " dot"
-            : ""),
-      ),
-    )
+    .map(([action, label, id]) => {
+      const signal =
+        (action === "quests" && ready) ||
+        (action === "hero" && unspent(s) > 0) ||
+        (action === "journey" && s.trip);
+      return button(
+        action,
+        painted(id) + label,
+        (action === "map" ? "active " : "") + (signal ? "dot" : ""),
+      );
+    })
     .join("");
 }
 function currentStage() {
@@ -137,14 +158,21 @@ function home() {
   $("#sky").className = selected ? "world w" + selected : "";
   stage.innerHTML = `
  <section class="intro">
- <div class="eyebrow"><span></span>Глава ${roman[selected]}${s.stage >= 27 ? " · Круг " + (1 + Math.floor(s.stage / 27)) : ""}<span></span></div>
+ <button data-a="map" class="eyebrow"><span></span>Глава ${roman[selected]}${s.stage >= 27 ? " · Круг " + (1 + Math.floor(s.stage / 27)) : ""}${icon("chevron-right")}</button>
  <h1>${name.replace(" ", "<br>")}</h1>
  <div class="step">${icon("compass")} ${locked ? "Глава закрыта" : done === 9 ? "Глава пройдена" : "Этап " + (selected + 1) + "–" + (done + 1)}<em></em>${locked ? "Пройдите главу " + roman[selected - 1] : opponent(start + Math.min(done, 8), 0).name}</div>
  <div class="road">${Array.from({ length: 9 }, (_, i) => button("node:" + i, i === 8 ? icon("skull") : "<i></i>", i < done ? "passed" : !locked && i === done ? "here" : "", `aria-label="Этап ${i + 1}"`)).join("")}</div>
- ${button(locked ? "return" : "battle", icon(locked ? "lock-keyhole" : "swords") + (locked ? "К текущей главе" : done === 9 ? "Повторить" : "В бой"), "primary enter")}
+ <div class="battleStart">${button(locked ? "return" : "battle", icon(locked ? "lock-keyhole" : "swords") + (locked ? "К текущей главе" : done === 9 ? "Повторить" : "В бой"), "primary enter")}${tiny("story", "circle-help", "История и правила")}</div>
+ ${locked ? "" : `<div class="previewLoot">Награда <b>+${battleXP(s, start + Math.min(done, 8))} XP</b> ${coin} ${(30 + (start + Math.min(done, 8)) * 5) * (done === 8 ? 3 : 1)} ${icon("sparkles")} Предмет</div>`}
  </section>
- ${button("idle", '<img src="art/chest.svg" alt="">Награда AFK<small id="idleTime"></small>', "chest")}
- <section class="chapters"><div class="label">Главы кампании <i></i>${tiny("story", "circle-help", "История и правила")}</div>
+ ${button("idle", painted(6) + 'Добыча AFK<small id="idleTime"></small>', "chest")}
+`;
+  clock();
+}
+function worldMap() {
+  modal(
+    "Карта мира",
+    ` <section class="chapters">
  <div class="cards">${chapters
    .map(({ name }, i) => {
      const progress = Math.min(9, Math.max(0, (s.stage % 27) - i * 9)),
@@ -155,8 +183,18 @@ function home() {
        "card " + (selected === i ? "chosen " : "") + (closed ? "closed" : ""),
      );
    })
-   .join("")}</div></section>`;
-  clock();
+   .join("")}</div></section>` +
+      button(
+        "journal:" + selected,
+        icon("scroll-text") +
+          "Бестиарий · " +
+          s.kills.filter(Boolean).length +
+          "/18",
+        "line",
+      ),
+    "",
+    true,
+  );
 }
 function clock() {
   const el = $("#idleTime");
@@ -187,17 +225,35 @@ function income() {
 function idle() {
   modal(
     "Награда AFK",
-    `<div class="center"><img class="treasure" src="art/chest.svg" alt=""><p>Пока вас нет, отряд собирает золото и опыт. Забирайте добычу каждые 8 часов.</p><div id="income">${income()}</div></div>`,
+    `<div class="center">${painted(6)}<p>Пока вас нет, отряд собирает золото и опыт. Забирайте добычу каждые 8 часов.</p><div id="income">${income()}</div></div>`,
   );
 }
 function hero() {
   const a = stats(s);
+  const slots = s.bag.equipped.map((it, i) =>
+    button(
+      it ? "worn:" + i : "bag",
+      it ? art(it) : art({ set: 0, type: i }),
+      "slot " + (it ? "" : "empty"),
+      (it ? color(it) : "") +
+        ' title="' +
+        itemTypes[i].name +
+        '" aria-label="' +
+        itemTypes[i].name +
+        '"',
+    ),
+  );
   modal(
     "Герой",
-    `<div class="row"><img class="face" src="${portrait()}" alt=""><div><h3>${esc(s.profile.nickname)}</h3>Уровень ${s.level} · Опыт ${s.xp}/100<p>${icon("zap")} Мощь ${num(a.power)}</p></div>${tiny("settings", "settings", "Настройки")}</div>
+    `<div class="character">
+ <div class="doll ${s.profile.gender}"><div>${slots.slice(0, 5).join("")}</div><div>${slots.slice(5).join("")}${tiny("settings", "settings", "Настройки")}</div></div>
+ <div class="sheet"><h3>${esc(s.profile.nickname)}</h3>
+ ${xpBar()}<div class="power">${icon("zap")} Мощь · ${num(a.power)}</div>
  <div class="stats">${["Урон", "Здоровье", "Шанс крита", "Поглощение", ...itemStatNames].map((k, i) => `<span>${k}<b>${[a.attack, a.health, Math.round(a.crit * 100) + "%", Math.round(a.block * 100) + "%", ...a.attributes][i]}</b></span>`).join("")}</div>
- <h3>Снаряжение</h3><div class="gear">${s.bag.equipped.map((it, i) => button(it ? "worn:" + i : "bag", (it ? art(it) : icon("plus")) + itemTypes[i].name, "slot", it ? color(it) : "")).join("")}</div>
- <div class="actions">${button("bag", icon("backpack") + "Рюкзак")}${button("forge", icon("anvil") + "Кузница")}</div>`,
+ ${button("mastery", icon("sparkles") + "Мастерство · " + unspent(s), "line primary")}
+ <div class="actions">${button("bag", icon("backpack") + "Рюкзак")}${button("album", "Оружейная")}</div></div></div>`,
+    "",
+    true,
   );
 }
 function color(it) {
@@ -209,21 +265,26 @@ function bag() {
     "Рюкзак",
     `<div class="row">${list.length}/25 предметов <span>${icon("anvil")} ${s.bag.metal} металла</span></div>
  ${list.length ? "" : "<p>Побеждайте в боях, чтобы получить снаряжение. При полном рюкзаке новая добыча автоматически разбирается.</p>"}
- <div class="grid">${Array.from({ length: 25 }, (_, i) => {
-   const it = list[i],
-     old = it && s.bag.equipped[it.type];
-   return it
-     ? button(
-         "item:" + i,
-         art(it) +
-           (!old || totalItemStats(it) > totalItemStats(old)
-             ? icon("chevrons-up")
-             : ""),
-         "slot",
-         color(it) + ' aria-label="' + itemName(it) + '"',
-       )
-     : '<div class="slot"></div>';
- }).join("")}</div>
+ <div class="actions">${button("album", "Коллекция · " + s.collection.length + "/72")}${button("filters", "Фильтр" + (s.filter ? " ✓" : ""))}</div><div class="grid">${Array.from(
+   { length: 25 },
+   (_, i) => {
+     const it = list[i],
+       old = it && s.bag.equipped[it.type];
+     return it
+       ? button(
+           "item:" + i,
+           art(it) +
+             (it.pinned
+               ? icon("lock-keyhole")
+               : !old || totalItemStats(it) > totalItemStats(old)
+                 ? icon("chevrons-up")
+                 : ""),
+           "slot",
+           color(it) + ' aria-label="' + itemName(it) + '"',
+         )
+       : '<div class="slot"></div>';
+   },
+ ).join("")}</div>
  <div class="actions">${button("best", "Надеть лучшее", "primary", list.length ? "" : "disabled")}${button("scrap", "Разобрать всё", "", list.length ? "" : "disabled")}</div>
  ${button("forge", icon("anvil") + "Кузница • ур. " + s.forge, "line")}`,
     "hero",
@@ -243,7 +304,7 @@ function item(i, worn) {
    })
    .join(
      "",
-   )}</div><div class="actions">${worn ? button("remove:" + i, "Снять", "primary") : button("equip:" + i, "Надеть", "primary") + button("destroy:" + i, "Разобрать +" + metalValue(it) + " " + icon("anvil"))}</div>`,
+   )}</div><div class="actions">${worn ? button("remove:" + i, "Снять", "primary") : button("equip:" + i, "Надеть", "primary") + (it.pinned ? "" : button("destroy:" + i, "Разобрать +" + metalValue(it) + " " + icon("anvil")))}</div>${worn ? "" : button("pin:" + i, icon("lock-keyhole") + (it.pinned ? "Снять защиту" : "Защитить от разбора"), "line")}`,
     worn ? "hero" : "bag",
   );
 }
@@ -265,7 +326,12 @@ function forge() {
 function skills() {
   modal(
     "Умения",
-    `<p>Золото в запасе • ${num(s.gold)}</p>` +
+    button(
+      "mastery",
+      icon("sparkles") + "Очки мастерства · " + unspent(s),
+      "line",
+    ) +
+      `<p>Золото в запасе • ${num(s.gold)}</p>` +
       talents
         .map(
           ([k, t, d, b], i) =>
@@ -282,7 +348,7 @@ function arena() {
     `<div class="banner" style="${zone(3)}"></div><h3>${icon("trophy")} ${ranks[s.arena - 1] || "Без ранга"} · ${s.arena}/8</h3>` +
       (next > 8
         ? "<p>Вы победили всех восьмерых бойцов и стали чемпионом арены.</p>"
-        : `<p>Дуэль с бойцом арены за ранг «${ranks[next - 1]}». Соперник управляется игрой.</p>${enemyRow(opponent(0, next))}<p>Награда • ${coin} ${next * 120} &nbsp; ${gem} 10 &nbsp; +80 опыта</p>${button("duel", "Вызвать на поединок", "primary")}`),
+        : `<p>Дуэль с бойцом арены за ранг «${ranks[next - 1]}». Соперник управляется игрой.</p>${enemyRow(opponent(0, next))}<p>Награда • ${coin} ${next * 120} &nbsp; ${gem} 10 &nbsp; +${battleXP(s, 0, next)} опыта</p>${button("duel", "Вызвать на поединок", "primary")}`),
   );
 }
 function tasks() {
@@ -318,7 +384,7 @@ function enemyRow(e) {
 function help() {
   modal(
     "Как играть",
-    `<h3>Три осколка короны</h3><p>Победите девять врагов в каждой главе. За первое прохождение этапа герой получает уровень. Нажмите на пройденный этап, чтобы повторить бой за добычу и 35 опыта.</p><h3>Тактика</h3><p>Обычные удары автоматические. Ручной «Раскол» добавляет 50% базового урона. Заряжайте «Раскол» и защищайтесь от мощных ударов с красной отметкой. Включите «Авто», чтобы герой сам применял умения и переходил к следующему бою до поражения или конца главы.</p><h3>Развитие</h3><p>Усиливайте героя в рюкзаке, кузнице и меню умений. При полном рюкзаке новая добыча превращается в металл. После трёх глав начнётся новый круг с более сильными противниками.</p>`,
+    `<h3>Три осколка короны</h3><p>Победите девять врагов в каждой главе. За новых врагов начисляется полный опыт, за повторный бой — 34%. Боссы дают на 60% больше. Каждые три уровня открывают очко мастерства в меню героя.</p><h3>Тактика</h3><p>Обычные удары автоматические. Ручной «Раскол» добавляет 50% базового урона. Заряжайте «Раскол» и защищайтесь от мощных ударов с красной отметкой. Включите «Авто», чтобы герой сам применял умения и переходил к следующему бою до поражения или конца главы.</p><h3>Развитие</h3><p>Усиливайте героя в рюкзаке, кузнице и меню умений. При полном рюкзаке новая добыча превращается в металл. После трёх глав начнётся новый круг с более сильными противниками.</p>`,
   );
 }
 function node(i) {
@@ -327,7 +393,7 @@ function node(i) {
   modal(
     "Этап " + (selected + 1) + "–" + (i + 1),
     enemyRow(opponent(n, 0)) +
-      `<p>Награда • ${n < s.stage ? 35 : 100} опыта и предмет</p>${button("start:" + n, icon("swords") + "В бой", "primary")}`,
+      `<p>Награда • ${battleXP(s, n)} опыта и предмет</p>${button("start:" + n, icon("swords") + "В бой", "primary")}`,
   );
 }
 function start(n, arena = 0, trip = null) {
@@ -357,8 +423,8 @@ function start(n, arena = 0, trip = null) {
   stage.innerHTML = `<section class="battle">
  <div class="row">${tiny("leave", "x", "Отступить")}<strong>${trip ? stops[trip.step] : arena ? "Арена" : chapters[Math.floor(n / 9) % 3].name + " · " + ((n % 9) + 1) + "/9"}</strong>${tiny("pause", "pause", "Пауза")}</div>
  <div class="duel">
- ${[s.profile.nickname, e.name].map((name, i) => `<div class="fighter" id="f${i}"><div class="photo ${i ? "foe" : ""}" style="${i ? mob(e.id) : "background-image:url(" + portrait() + ")"}"></div><h3>${esc(name)}</h3><div class="meter"><i></i><b></b></div></div>`).join('<span class="vs">VS</span>')}
- </div><div class="trait">${traits[e.id][0]} · ${traits[e.id][1]}</div><div id="combatLog" role="status"></div>
+ ${[s.profile.nickname, e.name].map((name, i) => `<div class="fighter" id="f${i}"><div class="photo ${i ? "foe" : ""}" style="${i ? mob(e.id) : "background-image:url(" + portrait() + ")"}"></div><h3>${esc(name)}</h3><div class="meter"><i></i><b></b></div></div>`).join('<span class="vs">' + icon("swords") + "</span>")}
+ </div><div class="intent"></div><div class="trait">${traits[e.id][0]} · ${traits[e.id][1]}</div><div id="combatLog" role="status"></div>
  <div class="controls">${button("speed", s.speed + "×")}${button("strike", icon("sword") + "Раскол", "primary")}${button("guard", icon("shield") + "Защита")}${button("auto", "Авто")}</div></section>`;
   renderFight("Бой начался");
   schedule();
@@ -376,6 +442,30 @@ function renderFight(msg) {
   });
   const heavy = f.turn % 4 === 3;
   $("#f1").classList.toggle("heavy", heavy);
+  $(".intent").innerHTML =
+    "<span>Ход " +
+    (f.turn + 1) +
+    '</span><span class="tell">' +
+    [0, 1, 2, 3]
+      .map(
+        (i) =>
+          '<b class="' +
+          (i === f.turn % 4 ? "current" : "") +
+          '">' +
+          icon(i === 3 ? "flame" : "sword") +
+          "</b>",
+      )
+      .join("") +
+    "</span><span>" +
+    (f.shield
+      ? "Щит поднят"
+      : heavy
+        ? "Угроза!"
+        : "До усил. · " + (3 - (f.turn % 4))) +
+    "</span>";
+  $(".intent").classList.toggle("danger", heavy && !f.shield);
+  $("#f0").classList.toggle("guarded", f.shield);
+
   $("#combatLog").innerHTML = f.paused
     ? "Пауза"
     : msg + (heavy ? "<strong>Следующий удар усилен!</strong>" : "");
@@ -434,7 +524,10 @@ function guard() {
   const f = fight;
   f.guard = 4;
   f.shield = true;
-  f.hp = Math.min(f.a.health, f.hp + Math.ceil(f.a.health * 0.12));
+  f.hp = Math.min(
+    f.a.health,
+    f.hp + Math.ceil(f.a.health * (f.e.id === 13 ? 0.06 : 0.12)),
+  );
   renderFight("Щит поднят");
 }
 function tick() {
@@ -444,8 +537,18 @@ function tick() {
   if (f.done) return;
   const heavy = f.turn % 4 === 3;
   if (s.auto && !f.guard && heavy) guard();
-  const crit = Math.random() < f.a.crit,
-    dmg = Math.ceil(f.a.attack * (crit ? 2 : 1) * (f.e.id === 3 ? 0.7 : 1));
+  const crit = f.e.id !== 17 && Math.random() < f.a.crit,
+    dmg = Math.ceil(
+      f.a.attack *
+        (crit ? 2 : 1) *
+        (f.e.id === 11 && f.turn < 2
+          ? 0.5
+          : f.e.id === 14
+            ? 0.8
+            : f.e.id === 3
+              ? 0.7
+              : 1),
+    );
   f.enemy = Math.max(0, f.enemy - dmg);
   hit(1, dmg, crit);
   sound(95, 0.15, "triangle");
@@ -453,6 +556,11 @@ function tick() {
   let multiplier = heavy ? 2.3 : 1;
   let armor = f.a.block;
   const id = f.e.id;
+  if (id === 9 && f.turn === 1) multiplier *= 2;
+  if (id === 10 && f.turn % 3 === 2) armor = 0;
+  if (id === 12 && f.enemy < f.e.health / 2) multiplier *= 1.35;
+  if (id === 15 && f.turn % 3 === 2) multiplier *= 1.5;
+  if (id === 16 && heavy && !f.shield) f.charge++;
   if (id === 0 && f.hp < f.a.health / 2) multiplier *= 1.25;
   if ((id === 1 || id === 6) && f.turn === 0) multiplier = 2;
   if (id === 4) multiplier *= 1 + 0.05 * f.turn;
@@ -485,6 +593,7 @@ function finish(win) {
   if (f.done) return;
   clearInterval(loop);
   f.done = true;
+  if (win && !f.arena) s.kills[f.e.id]++;
   if (f.trip) return finishJourney(f, win);
   const fresh = f.n === s.stage && !f.arena;
   const end = fresh && f.n % 9 === 8;
@@ -500,8 +609,10 @@ function finish(win) {
  ${
    win
      ? `<h3>${coin} ${reward.gold} &nbsp; +${reward.xp} опыта ${reward.diamonds ? gem + " " + reward.diamonds : ""}</h3>
- ${reward.item ? `<div class="drop" ${color(reward.item)}>${art(reward.item)} ${itemName(reward.item)} · ${itemRarities[reward.item.rarity].name}</div>` : "<p>Рюкзак полон. Предмет разобран на металл.</p>"}
- <p>${end ? (s.stage % 27 ? "Осколок короны получен. Открыта следующая глава!" : "Корона восстановлена. Впереди новый круг испытаний!") : "Уровень " + s.level + " · Опыт " + s.xp + "/100"}</p>`
+ ${reward.item ? `<div class="drop" ${color(reward.item)}>${art(reward.item)} ${itemName(reward.item)} · ${itemRarities[reward.item.rarity].name}</div>` : `<p>Добыча разобрана · +${reward.metal} металла</p>`}
+ ${reward.discovered ? "<p>Новая запись в оружейной</p>" : ""}
+ ${reward.levels ? "<h3>Новый уровень · " + s.level + "</h3>" : ""}${xpBar()}
+ <p>${end ? (s.stage % 27 ? "Осколок короны получен. Открыта следующая глава!" : "Корона восстановлена. Впереди новый круг испытаний!") : ""}</p>`
      : "<p>Наденьте добычу в рюкзаке или улучшите умения. За поражение вы ничего не теряете.</p>"
  }
  ${button(again, win ? (chain ? "Далее через 3 с" : f.arena ? "На арену" : fresh ? "Продолжить" : "К главам") : "Ещё раз", "primary")}
@@ -544,6 +655,23 @@ function act(k, i) {
     return;
   }
   const actions = {
+    map: worldMap,
+    journal,
+    mastery,
+    invest,
+    respec: () => {
+      s.mastery = [0, 0, 0];
+      update(mastery);
+    },
+    album,
+    craft,
+    pattern,
+    pin,
+    filters,
+    filter: (i) => {
+      s.filter = i;
+      update(bag);
+    },
     journey,
     begin: beginJourney,
     bless,
@@ -578,6 +706,7 @@ function act(k, i) {
       leave();
     },
     select: (i) => {
+      dialog.close();
       selected = i;
       home();
     },
@@ -627,18 +756,20 @@ function act(k, i) {
       update(hero);
     },
     destroy: (i) => {
+      if (s.bag.items[i].pinned) return;
       s.bag.metal += metalValue(s.bag.items.splice(i, 1)[0]);
       update(bag);
     },
     scrap: () =>
       modal(
         "Разобрать всё?",
-        `<p>Все предметы в рюкзаке (${s.bag.items.length}) превратятся в металл. Надетые вещи останутся.</p>${button("confirmScrap", "Получить " + s.bag.items.reduce((v, it) => v + metalValue(it), 0) + " металла", "primary")}`,
+        `<p>Все незащищённые предметы (${s.bag.items.filter((it) => !it.pinned).length}) превратятся в металл. Надетые вещи останутся.</p>${button("confirmScrap", "Получить " + s.bag.items.filter((it) => !it.pinned).reduce((v, it) => v + metalValue(it), 0) + " металла", "primary")}`,
         "bag",
       ),
     confirmScrap: () => {
-      for (const it of s.bag.items) s.bag.metal += metalValue(it);
-      s.bag.items = [];
+      for (const it of s.bag.items)
+        if (!it.pinned) s.bag.metal += metalValue(it);
+      s.bag.items = s.bag.items.filter((it) => it.pinned);
       update(bag);
     },
     upgrade: () => {

@@ -19,7 +19,7 @@ def bundle():
         name = match[1].split('?', 1)[0]
         js = Path(name).read_text()
         if name=='avatar.js':
-            js = 'const sprites='+json.dumps(assets)+';\n'+js.replace('icon.src = `./art/set-${item.set}/${item.type}.webp`','icon.src = sprites[`art/set-${item.set}/${item.type}.webp`]')
+            js = 'const sprites='+json.dumps(assets)+';\n'+js.replace('icon.src = `./art/set-${item.set}/${item.type}.webp?v=3`','icon.src = sprites[`art/set-${item.set}/${item.type}.webp`]')
         js = re.sub(r'(?:\./)?art/(?:portrait-\d.webp|crest.svg|chest.svg)',lambda m:embed(m[0]),js)
         return '<script>'+js+'</script>'
     page = re.sub(r'<script src="([^"]+)"></script>',script,page)

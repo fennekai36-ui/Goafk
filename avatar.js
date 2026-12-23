@@ -7,7 +7,7 @@ const portraits = {
 function createItemIcon(item) {
   const icon = document.createElement("img");
   icon.className = "item-art";
-  icon.src = `./art/set-${item.set}/${item.type}.webp`;
+  icon.src = `./art/set-${item.set}/${item.type}.webp?v=3`;
   icon.alt = "";
   return icon;
 }

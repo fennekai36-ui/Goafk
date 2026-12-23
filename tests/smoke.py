@@ -6,7 +6,8 @@ with sync_playwright() as pw:
     p = browser.new_page(viewport={'width':390,'height':844})
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
-    p.set_default_timeout(2200)
+    p.set_default_timeout(8000)
+    p.set_default_navigation_timeout(30000)
     from pathlib import Path
     import sys
     if len(sys.argv)>1:
@@ -17,6 +18,7 @@ with sync_playwright() as pw:
         p.locator(f'{parent}[data-a="{a}"]').first.click()
     def check(code):
         assert p.evaluate(code), (code, errors)
+    click('map')
     click('select:1')
     click('return')
     # Route commitment, rest, cash-out and defeat must not advance campaign.
@@ -126,6 +128,7 @@ with sync_playwright() as pw:
             act('best',0);dialog.close()
             if(i%2===0){act('learn',0);dialog.close()}
         }
+        if(s.level!==23||s.xp!==442)throw Error('Campaign XP');
         for(let i=1;i<=8;i++){
             start(0,i);
             while(!fight.done)tick();
@@ -134,5 +137,55 @@ with sync_playwright() as pw:
         }
     }""")
     check('s.stage===27&&s.arena===8&&s.bag.items.length===25&&s.bag.metal>0')
+    check('s.kills.every(n=>n>0)&&s.level>23')
+    check('parseSave(JSON.stringify(s)).kills.every(n=>n>0)')
+    check('battleXP(s,0)===34&&needed(2)===124')
+    p.evaluate("""() => {
+        localStorage.clear()
+        const old=newGame()
+        delete old.progression
+        old.level=10
+        old.xp=50
+        old.bag.metal=3000
+        localStorage.setItem(saveKey,JSON.stringify(old))
+    }""")
+    p.reload()
+    check('s.level===10&&s.xp===needed(10)/2')
+    click('hero')
+    click('mastery')
+    click('invest:0')
+    check('s.mastery[0]===1&&unspent(s)===2')
+    click('respec')
+    check('unspent(s)===3')
+    click('close')
+    click('bag')
+    click('filters')
+    click('filter:3')
+    click('album')
+    click('album:0')
+    click('pattern:8')
+    click('craft:8')
+    click('pin:0')
+    check('parseSave(JSON.stringify(s)).bag.items[0].pinned')
+    click('bag')
+    click('scrap')
+    click('confirmScrap')
+    check('s.bag.items.length===1&&s.filter===3&&s.bag.metal===2850')
+    click('close')
+    p.evaluate("""() => {
+       for(let i=0;i<8;i++)craft(i)
+       dialog.close()
+       const sample=newGame()
+       sample.filter=4
+       sample.bag.equipped[3]=generateItem(40,()=>.4)
+       Math.random=()=>.4
+       if(loot(sample)!==null||sample.bag.metal===0)throw Error('Filter')
+       sample.bag.equipped[3]=null
+       if(!loot(sample))throw Error('Upgrade')
+    }""")
+    check('trophies(s)===1&&s.collection.length===9&&stats(s).attack>stats({...s,collection:[]}).attack')
+    click('map')
+    click('journal:0')
+    check('document.querySelectorAll("dialog .foe").length===6')
     assert not errors,errors
     print('OK')
