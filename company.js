@@ -29,10 +29,6 @@ function grantSeals(c, count) {
 function face(i) {
   return `<i class="allyFace" style="background-position:${i%3*50}% ${Math.floor(i/3)*50}%"></i>`;
 }
-function companyLink() {
-  const {team,seals} = s.company;
-  return button("company", `<span>${(team.length ? team : [0,5,6]).map(face).join("")}</span><b>Спутники</b><small>${seals ? "Призыв · " + seals : "В отряде · " + team.length + "/2"}</small>`, "companyLink");
-}
 function allyCard(i) {
   const {team,copies} = s.company;
   const pos = team.indexOf(i);

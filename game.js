@@ -6,9 +6,8 @@ const menus = [
   ["hero", "Герой", 1],
   ["bag", "Рюкзак", 0],
   ["skills", "Умения", 2],
-  ["map", "Карта", 5],
-  ["arena", "Арена", 3],
-  ["journey", "Поход", 9],
+  ["realm", "Мир", 4],
+  ["company", "Спутники", 3],
   ["quests", "Задания", 4],
 ];
 const painted = (i) => `<i class="paint p${i}" aria-hidden="true"></i>`;
@@ -133,7 +132,7 @@ function quests() {
 }
 function header() {
   $("#bar").innerHTML = `
- ${button("hero", `<span class="avatar"><img src="${portrait()}" alt=""><b>${s.level}</b></span><span class="player"><strong>${esc(s.profile.nickname)}</strong><span class="exp"><i style="width:${(s.xp * 100) / needed(s.level)}%"></i></span><small>${icon("zap")}${num(stats(s).power)} <span class="headXP">${s.xp} / ${needed(s.level)} XP</span></small></span>`, "profile")}
+ ${button("hero", `<span class="avatar">${s.badge<3 ? atlas(s.badge) : `<img src="${portrait()}" alt="">`}<b>${s.level}</b></span><span class="player"><strong>${esc(s.profile.nickname)}</strong><span class="exp"><i style="width:${(s.xp * 100) / needed(s.level)}%"></i></span><small>${icon("zap")}${num(stats(s).power)} <span class="headXP">${s.xp} / ${needed(s.level)} XP</span></small></span>`, "profile")}
  <div class="logo"><img src="art/crest.svg" alt="">GOAFK</div>
  <div class="wallet">${button("idle", coin + num(s.gold), "currency", 'aria-label="Золото и доход"')}${button("quests", gem + num(s.profile.diamonds), "currency", 'aria-label="Алмазы и задания"')}
  ${tiny("sound", s.sound ? "volume-2" : "volume-x", "Звук")}${tiny("settings", "settings", "Настройки")}</div>`;
@@ -145,11 +144,12 @@ function header() {
       const signal =
         (action === "quests" && ready) ||
         (action === "hero" && unspent(s) > 0) ||
-        (action === "journey" && s.trip);
+        (action === "company" && s.company.seals>0) ||
+        (action === "realm" && (s.trip || s.trailRun));
       return button(
         action,
-        painted(id) + label,
-        (action === "map" ? "active " : "") + (signal ? "dot" : ""),
+        (action === "company" || action === "realm" ? atlas(id) : painted(id)) + label,
+        (action === "realm" ? "active " : "") + (signal ? "dot" : ""),
       );
     })
     .join("");
@@ -173,8 +173,6 @@ function home() {
  <div class="battleStart">${button(locked ? "return" : "battle", icon(locked ? "lock-keyhole" : "swords") + (locked ? "К текущей главе" : done === 9 ? "Повторить" : "В бой"), "primary enter")}${tiny("story", "circle-help", "История и правила")}</div>
  ${locked ? "" : `<div class="previewLoot">Награда <b>+${battleXP(s, start + Math.min(done, 8))} XP</b> ${coin} ${(30 + (start + Math.min(done, 8)) * 5) * (done === 8 ? 3 : 1)} ${icon("sparkles")} Предмет</div>`}
  </section>
- ${companyLink()}
- ${northLink()}
  ${button("idle", painted(6) + 'Добыча AFK<small id="idleTime"></small>', "chest")}
 `;
   clock();
@@ -202,7 +200,7 @@ function worldMap() {
           "/18",
         "line",
       ),
-    "",
+    "realm",
     true,
   );
 }
@@ -359,6 +357,7 @@ function arena() {
       (next > 8
         ? "<p>Вы победили всех восьмерых бойцов и стали чемпионом арены.</p>"
         : `<p>Дуэль с бойцом арены за ранг «${ranks[next - 1]}». Соперник управляется игрой.</p>${enemyRow(opponent(0, next))}<p>Награда • ${coin} ${next * 120} &nbsp; ${gem} 10 &nbsp; +${battleXP(s, 0, next)} опыта</p>${button("duel", "Вызвать на поединок", "primary")}`),
+    "realm",
   );
 }
 function tasks() {
@@ -699,6 +698,7 @@ function act(k, i) {
     return;
   }
   const actions = {
+    realm, hunts: huntBoard, track, bolt, abandon, badges, badge,
     company, summon, inspectAlly, swap,
     north, rebuild, assign,
     map: worldMap,

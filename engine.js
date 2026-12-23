@@ -82,6 +82,7 @@ function newGame() {
   return {
     profile: profile || { gender: "male", nickname: "Странник", diamonds: 0 },
     bag: loadInventory(),
+    hunts: [0,0,0], badge: 3, trailRun: null,
     company: newCompany(),
     north: newNorth(),
     gold: 120,
@@ -120,6 +121,9 @@ function loadGame() {
   );
 }
 function migrate(state) {
+  state.hunts ??= [0,0,0];
+  state.badge ??= 3;
+  state.trailRun ??= null;
   state.company ??= newCompany();
   state.north ??= newNorth();
   state.kills ??= Array(18).fill(0);
@@ -383,6 +387,20 @@ function parseSave(raw) {
   if (data.kills !== undefined) {
     check(Array.isArray(data.kills) && data.kills.length === 18);
     state.kills = data.kills.map((n) => integer(n));
+  }
+  if (data.hunts !== undefined) {
+    check(Array.isArray(data.hunts) && data.hunts.length===3);
+    state.hunts=data.hunts.map(n=>integer(n,3));
+    state.badge=integer(data.badge,3);
+    check(state.badge===3 || state.hunts[state.badge]===3);
+    if(data.trailRun!=null) {
+      const i=integer(data.trailRun.i,2);
+      const history=data.trailRun.history;
+      check(typeof history==="string" && /^[012]{0,7}$/.test(history));
+      const h=replayHunt(i,history,state.hunts);
+      check(h && h.hp && h.hearts);
+      state.trailRun={i,history};
+    }
   }
   if (data.company !== undefined) state.company = validateCompany(data.company, check, integer);
   if (data.north !== undefined) {

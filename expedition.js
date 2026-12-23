@@ -71,6 +71,7 @@ function journey() {
       "Поход",
       trail(null) +
         `<h3>За печатью стража</h3><p>За Зелёными вратами исчез королевский дозор. Пройдите через город и одолейте хозяина крепости.</p><p>Здоровье переходит из боя в бой. На привалах можно усилить героя до конца похода или уйти с добычей. При поражении потеряете только добычу похода.</p><div class="row">Походов завершено <b>${s.trips}</b></div>${button("begin", icon("compass") + "Выступить", "primary")}`,
+      "realm",
     );
   const a = journeyStats(t);
   const rest = t.step > t.choices.length;
@@ -98,6 +99,7 @@ function journey() {
       (t.step
         ? `<div class="row">${bounty(t)}${button("bank", "Забрать и уйти")}</div>`
         : ""),
+    "realm",
   );
 }
 function bless(i) {

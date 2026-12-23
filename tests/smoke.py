@@ -14,6 +14,8 @@ with sync_playwright() as pw:
         p.route('**/*',lambda route:route.fulfill(path=sys.argv[1],content_type='text/html') if route.request.resource_type=='document' else route.abort())
     p.goto('http://127.0.0.1:3000/')
     def click(a):
+        if a in ('arena','journey','north') and not p.locator('dialog').is_visible():
+            click('realm')
         parent = 'dialog ' if p.locator('dialog').is_visible() else ''
         p.locator(f'{parent}[data-a="{a}"]').first.click()
     def check(code):
@@ -269,6 +271,36 @@ with sync_playwright() as pw:
       playAlly(4)
       if(!fight.done || fight.enemy) throw Error('Execute')
       leave()
+    }""")
+    p.evaluate('Object.assign(s,newGame());home()')
+    check('document.querySelectorAll("nav button").length===6')
+    click('realm')
+    click('hunts')
+    click('track:0')
+    click('bolt:1')
+    p.reload()
+    check('parseSave(JSON.stringify(s)).trailRun.history==="1"')
+    click('realm')
+    click('hunts')
+    for action in "1220":
+        click("bolt:"+action)
+    check('s.hunts[0]===1 && s.company.seals===4 && s.profile.diamonds===10')
+    p.evaluate("""() => {
+      const paths=[['11220','1122010','1021100'],['112200','1102210','21102100'],['12100','2112000','12021120']]
+      for(let i=0;i<3;i++)for(let level=0;level<3;level++){
+        if(i===0 && !level)continue
+        track(i)
+        for(const a of paths[i][level])bolt(Number(a))
+        if(s.hunts[i]!==level+1)throw Error('Hunt '+i+' '+level)
+      }
+      track(2)
+      for(const a of paths[2][2])bolt(Number(a))
+      if(s.profile.diamonds!==90)throw Error('Repeated trophy')
+      track(0)
+      for(const a of '0000')bolt(Number(a))
+      if(s.trailRun || s.profile.diamonds!==90)throw Error('Hunt loss')
+      badge(1)
+      if(parseSave(JSON.stringify(s)).badge!==1)throw Error('Badge')
     }""")
     assert not errors,errors
     print('OK')

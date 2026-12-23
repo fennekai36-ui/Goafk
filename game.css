@@ -193,7 +193,7 @@ nav button,
   position: relative;
   display: flex;
 }
-.avatar img {
+.avatar img, .avatar .wildArt {
   width: 55px;
   aspect-ratio: 1;
   border: 2px solid var(--gold);
@@ -974,7 +974,7 @@ select {
   header {
     padding: 0 4vw;
   }
-  .avatar img {
+  .avatar img, .avatar .wildArt {
     width: 44px;
   }
   .player {
@@ -2069,23 +2069,6 @@ dialog.wide {
   }
 }
 
-.northLink {
-  position: absolute;
-  top: 5%;
-  right: 0;
-  display: grid;
-  padding: 11px 18px;
-  gap: 5px;
-  color: #ffe3af;
-  font: 700 15px Merriweather, serif;
-  background: linear-gradient(95deg,#07141bf7,#153341ed);
-  border: 1px solid #c29759;
-  box-shadow: 0 5px 16px #0006;
-}
-.northLink small {
-  color: #c4d6db;
-  font: 600 12px Manrope, sans-serif;
-}
 .northTabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -2143,11 +2126,6 @@ dialog.wide {
   color: #9ed5bc;
 }
 @media (max-width: 700px), (max-height: 650px) {
-  .northLink {
-    top: 3%;
-    font-size: 13px;
-    padding: 8px 10px;
-  }
   .north, .northTabs button { font-size: 13px }
   .northView h3 { font-size: 16px }
 }
@@ -2160,23 +2138,6 @@ dialog.wide {
   background-size:303%;
   border-radius:inherit;
 }
-.companyLink {
-  position:absolute;
-  top:4%;
-  left:0;
-  background:linear-gradient(100deg,#081019ed,#182332d9);
-  border:1px solid #c79959;
-  display:grid;
-  gap:2px 10px;
-  padding:8px 14px;
-  font:700 16px Book;
-  text-align:left;
-  color:#ffe1a0;
-  box-shadow:0 6px 22px #0007;
-}
-.companyLink span {grid-row:span 2;display:flex;padding-left:14px}
-.companyLink small {font:600 12px Manrope,sans-serif;color:#c4e6f4}
-.companyLink i {width:50px;border-radius:50%;border:1px solid #ffdc8a;margin-left:-14px}
 .sealBar,.swap,.hand {display:flex;align-items:center;justify-content:center;gap:8px}
 .sealBar {justify-content:space-between;color:#ffde9e}
 .allyGrid {display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -2221,11 +2182,6 @@ dialog.wide {
 .playCard i {width:46px;border-radius:5px}
 .playCard:disabled {filter:grayscale(.9);opacity:.55}
 @media(max-width:760px),(max-height:680px){
-  .companyLink {top:3%;padding:5px 8px;gap:3px;font-size:13px}
-  .companyLink span {grid-row:auto;grid-column:span 2;justify-content:center}
-  .companyLink i {width:35px}
-  .companyLink small {font-size:10px}
-  .companyLink b {font-size:12px}
   .playCard {padding:3px;gap:4px;font-size:13px}
   .playCard i {width:38px}
   .allyGrid {gap:6px}
@@ -2240,11 +2196,6 @@ dialog.wide {
  .battle:has(.hand) .trait {margin:3px auto}
 }
 @media (max-width:380px) {
-  .companyLink {width:39%;grid-template-columns:1fr;padding:4px}
-  .companyLink span {grid-column:1;justify-self:center}
-  .companyLink b,.companyLink small {text-align:center}
-  .northLink {max-width:58%;padding:8px 4px;font-size:12px}
-  .northLink small {font-size:10px}
   .sealBar .primary {min-width:0;width:auto;padding:8px}
 }
 .battle .duel {position:relative}
@@ -2268,10 +2219,112 @@ dialog.wide {
    to {opacity:0;transform:translate(-50%,-70%) scale(1.15)}
  }
 }
-@media(min-width:761px) {
-  .companyLink {left:auto;right:0;top:calc(5% + 76px)}
+
+/* Мир и охота */
+.wildArt {
+  display:inline-block;
+  flex:none;
+  aspect-ratio:1;
+  width:clamp(48px,7vh,76px);
+  background:url(art/wilds.webp) 0 0/304% auto no-repeat;
 }
-@media(min-width:381px) and (max-width:760px) {
-  .companyLink {grid-template-columns:1fr;justify-items:center}
-  .companyLink span {grid-column:1}
+.wArt1 { background-position:50% 0 }
+.wArt2 { background-position:100% 0 }
+.wArt3,.wArt4,.wArt5 {background-size:304% 340%}
+.wArt6,.wArt7,.wArt8 {background-size:304% 276%}
+.wArt3 { background-position:0 48% }
+.wArt4 { background-position:50% 48% }
+.wArt5 { background-position:100% 48% }
+.wArt6 { background-position:0 100% }
+.wArt7 { background-position:50% 100% }
+.wArt8 { background-position:100% 100% }
+nav .wildArt,.destination .wildArt {
+  mix-blend-mode:screen;
+  transition:transform .24s;
+}
+nav button:hover .wildArt { transform:translateY(-4px) }
+.realm {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  background:radial-gradient(ellipse,#20323866,transparent);
+}
+.destination {
+  display:flex;
+  flex-direction:column;
+  background:transparent;
+  padding:12px 0;
+  gap:4px;
+  border:none;
+  border-radius:0;
+  color:#ffe2ae;
+  font:16px Book;
+}
+.destination:nth-child(odd) {border-right:1px solid #d5b57045}
+.destination:nth-child(n+3) {border-top:1px solid #d5b57045}
+.destination .wildArt,.destination .paint {width:min(21vw,11svh,100px)}
+.destination small,.quarry small {
+  display:block;
+  color:#bcd1d9;
+  font:12px Man,sans-serif;
+}
+.destination small {font-size:clamp(10px,2.7vw,12px)}
+.quarry {
+  width:100%;
+  justify-content:flex-start;
+  text-align:left;
+  padding:0 14px 0 0;
+  overflow:hidden;
+  margin:10px 0;
+  gap:14px;
+  background:linear-gradient(95deg,#22363b,#0d1c26);
+}
+.quarry .wildArt {width:clamp(66px,22vw,98px)}
+.quarry b {color:#ffe1a0;font:17px Book}
+.quarry strong {color:#ffc86d;letter-spacing:4px;font-size:13px}
+.quarry small {margin:5px 0}
+.quarry svg {margin-left:auto;flex:none}
+.hunt {text-align:center}
+.hunt > .wildArt {width:min(60vw,30vh);border:1px solid #d6ae6c;border-radius:50%}
+.huntScene {
+  position:relative;
+  background:radial-gradient(ellipse,#354749,#071219 70%);
+  overflow:hidden;
+}
+.huntScene .wildArt {width:min(68vw,31svh);display:block;margin:auto;mask-image:linear-gradient(90deg,transparent,#000 20% 80%,transparent)}
+.huntScene > div {
+  position:absolute;
+  inset:auto 0 0;
+  padding:22px 10px 0;
+  background:linear-gradient(transparent,#070f16);
+}
+.huntScene .meter {height:7px;margin:6px auto}
+.huntScene .meter i {background:linear-gradient(#ff9667,#cd4836)}
+.huntTrack {display:flex;align-items:center;justify-content:space-between;margin:9px 0}
+.huntTrack b {color:#ff8268;font-size:21px;letter-spacing:4px}
+.hunt h3 {margin:7px 0}
+.hunt p,.huntBoard p {font-size:14px;margin:10px 0}
+.hunt small[role] {color:#91d6cc}
+.huntActions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.huntActions button {min-width:0;padding:12px 0;flex-direction:column;gap:6px;font:15px Book}
+.huntActions small {font:12px Man,sans-serif}
+@media(max-width:760px){
+  nav button {font-size:clamp(9px,2.8vw,14px)}
+  nav .wildArt,nav .paint {width:min(11.6vw,48px)}
+}
+@media(max-width:380px){
+  .destination {font-size:13px}
+  .quarry {gap:8px;padding-right:6px}
+  .quarry b {font-size:14px}
+  .huntActions button {font-size:12px}
+  .huntActions small {font-size:10px}
+}
+
+@media (max-width:760px) {
+  body:not(.fighting) #sky.world:before {top:59%}
+  body:not(.fighting) #sky.world:after {
+    background:linear-gradient(180deg,#040911 7%,transparent 23% 36%,#050e1888 53%,#05111bb3 79%,#050d12 94%),
+      linear-gradient(90deg,#030d1770,transparent 85%);
+  }
+  .intro .eyebrow {color:#ffd991;text-shadow:0 1px 5px #000;letter-spacing:2px}
+  .intro .step,.previewLoot {text-shadow:0 1px 5px #000}
 }

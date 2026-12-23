@@ -48,9 +48,6 @@ function dutyLabel() {
   return ranks[duty] ? outposts[duty].tab + " · " + outposts[duty].rate(ranks[duty]) : "Северный тракт";
 }
 
-function northLink() {
-  return button("north", "Северный тракт<small>" + (s.north.ranks.some(Boolean) ? dutyLabel() : "Восстановить мельницу") + "</small>", "northLink");
-}
 
 function receipt(r) {
   return `Добыча AFK · ${r.seals ? "+" + r.seals + " печ. · " : ""}${r.gold} золота, ${r.xp} опыта` + (r.metal ? `, ${r.metal} металла` : "");
@@ -83,7 +80,7 @@ function north(i) {
     <small>В запасе · ${num(s.gold)} золота · ${num(s.bag.metal)} металла</small>` : ""}
     ${rank ? button("assign:" + i, (active ? "Дозор здесь" : "Отправить дозор") + " · " + site.rate(rank), "", active ? "disabled" : "") : "<p>Дозор после постройки · " + site.rate(1) + "</p>"}`}
     <small>Усиления всех построек действуют вместе. Дозор приносит добычу AFK в одном месте. При смене дозора или его улучшении сундук собирается автоматически.</small>
-    </section>`, "", true);
+    </section>`, "realm", true);
 }
 
 function changeDuty(i, build) {
