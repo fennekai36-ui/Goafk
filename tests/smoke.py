@@ -187,5 +187,38 @@ with sync_playwright() as pw:
     click('map')
     click('journal:0')
     check('document.querySelectorAll("dialog .foe").length===6')
+    click('close')
+    p.evaluate('Object.assign(s,newGame());home()')
+    click('north')
+    click('rebuild:0')
+    check('s.gold===40 && s.north.ranks[0]===1 && goldPerMinute(s)===3')
+    click('north:1')
+    assert p.locator('[data-a="rebuild:1"]').count()==0
+    p.evaluate('s.stage=9;s.gold=100000;s.bag.metal=5000')
+    click('north:1')
+    click('rebuild:1')
+    p.evaluate('s.idle=Date.now()-600000')
+    click('assign:1')
+    check('s.gold===99840 && s.north.duty===1 && s.bag.metal===4995')
+    p.reload()
+    check('s.north.ranks.join() === "1,1,0" && s.north.duty===1')
+    p.evaluate("""() => {
+      s.idle=0
+      collectIdle(s,9*60000)
+      if(s.north.ore!==9 || collectIdle(s,10*60000).metal!==1) throw Error('Ore')
+      if(collectIdle(s,10*60000).metal) throw Error('Duplicate')
+      const old = {...s}
+      delete old.north
+      if(parseSave(JSON.stringify(old)).north.ranks.some(Boolean)) throw Error('Migration')
+      for(let i=0;i<3;i++) for(let j=0;j<6;j++) rebuild(i)
+      const copy=parseSave(JSON.stringify(s))
+      if(copy.north.ranks.join()!=='5,5,5') throw Error('Cap')
+      if(idleReward({...copy,idle:0},600*60000).metal!==240) throw Error('Limit')
+      copy.north.ranks[2]=6
+      try { parseSave(JSON.stringify(copy)) } catch { return }
+      throw Error('Invalid rank')
+    }""")
+    click('assign:2')
+    check('s.north.duty===2 && idleReward({...s,idle:0},60000).xp===7')
     assert not errors,errors
     print('OK')

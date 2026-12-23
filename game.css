@@ -2068,3 +2068,86 @@ dialog.wide {
     right: -4%;
   }
 }
+
+.northLink {
+  position: absolute;
+  top: 5%;
+  right: 0;
+  display: grid;
+  padding: 11px 18px;
+  gap: 5px;
+  color: #ffe3af;
+  font: 700 15px Merriweather, serif;
+  background: linear-gradient(95deg,#07141bf7,#153341ed);
+  border: 1px solid #c29759;
+  box-shadow: 0 5px 16px #0006;
+}
+.northLink small {
+  color: #c4d6db;
+  font: 600 12px Manrope, sans-serif;
+}
+.northTabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.northTabs button {
+  display: grid;
+  gap: 3px;
+  padding: 8px 0;
+  border-radius: 0;
+  border-color: #9c814d55;
+}
+.northTabs [aria-pressed=true] {
+  color: #ffe0a2;
+  background: #44351f;
+  border-bottom: 2px solid #e6b868;
+}
+.northView {
+  aspect-ratio: 3.04;
+  background: linear-gradient(transparent 46%, #07131be8), url(art/north.webp) center var(--pos) / 100% 303%;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 14px;
+}
+.northView h3 {
+  color: #fff2d6;
+  text-shadow: 0 2px 6px black;
+}
+.northStats {
+  color: #9ed5bc;
+  padding: 9px 0;
+  border-block: 1px solid #9c814d55;
+}
+.north .row {
+  padding: 0;
+  border: none;
+  margin: 12px 0;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.north .row span {
+  color: #ffda92;
+}
+.north > button {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.north > small {
+  display: block;
+  line-height: 1.55;
+  color: #b6c8cf;
+  margin-bottom: 10px;
+}
+.north > button:not(.primary):disabled {
+  opacity: 1;
+  color: #9ed5bc;
+}
+@media (max-width: 700px), (max-height: 650px) {
+  .northLink {
+    top: 3%;
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  .north, .northTabs button { font-size: 13px }
+  .northView h3 { font-size: 16px }
+}

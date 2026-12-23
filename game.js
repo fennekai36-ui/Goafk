@@ -60,6 +60,14 @@ function sound(freq = 460, duration = 0.12, type = "sine") {
   } catch {}
 }
 function notify(msg) {
+  if (dialog.open) {
+    const note = document.createElement("small");
+    note.role = "status";
+    note.textContent = msg;
+    $(".body").prepend(note);
+    setTimeout(() => note.remove(), 4000);
+    return;
+  }
   clearTimeout(noticeTimer);
   $("#notice").textContent = msg;
   noticeTimer = setTimeout(() => ($("#notice").textContent = ""), 3200);
@@ -165,6 +173,7 @@ function home() {
  <div class="battleStart">${button(locked ? "return" : "battle", icon(locked ? "lock-keyhole" : "swords") + (locked ? "К текущей главе" : done === 9 ? "Повторить" : "В бой"), "primary enter")}${tiny("story", "circle-help", "История и правила")}</div>
  ${locked ? "" : `<div class="previewLoot">Награда <b>+${battleXP(s, start + Math.min(done, 8))} XP</b> ${coin} ${(30 + (start + Math.min(done, 8)) * 5) * (done === 8 ? 3 : 1)} ${icon("sparkles")} Предмет</div>`}
  </section>
+ ${northLink()}
  ${button("idle", painted(6) + 'Добыча AFK<small id="idleTime"></small>', "chest")}
 `;
   clock();
@@ -219,13 +228,13 @@ function modal(title, html, back = "", wide = false) {
   dialog.scrollTop = 0;
 }
 function income() {
-  const { minutes, gold, xp } = idleReward(s);
-  return `<p>${minutes} из 480 минут · ${2 + Math.floor(s.stage / 9) + s.guild} золота в минуту</p><h3>${coin} ${gold} &nbsp; +${xp} опыта</h3>${button("collect", minutes ? "Забрать" : "Доход через минуту", "primary", minutes ? "" : "disabled")}`;
+  const { minutes, gold, xp, metal } = idleReward(s);
+  return `<p>${minutes} из 480 минут · ${goldPerMinute(s)} золота в минуту</p><h3>${coin} ${gold} &nbsp; +${xp} опыта ${metal ? " · +" + metal + " металла" : ""}</h3>${button("collect", minutes ? "Забрать" : "Доход через минуту", "primary", minutes ? "" : "disabled")}`;
 }
 function idle() {
   modal(
     "Награда AFK",
-    `<div class="center">${painted(6)}<p>Пока вас нет, отряд собирает золото и опыт. Забирайте добычу каждые 8 часов.</p><div id="income">${income()}</div></div>`,
+    `<div class="center">${painted(6)}<p>Пока вас нет, отряд собирает золото и опыт. Забирайте добычу каждые 8 часов.</p><div id="income">${income()}</div>${button("north", dutyLabel(), "line")}</div>`,
   );
 }
 function hero() {
@@ -596,6 +605,7 @@ function finish(win) {
   if (win && !f.arena) s.kills[f.e.id]++;
   if (f.trip) return finishJourney(f, win);
   const fresh = f.n === s.stage && !f.arena;
+  const unlocked = win && fresh && outposts.find(o => o.stage === s.stage + 1);
   const end = fresh && f.n % 9 === 8;
   const reward = win ? victory(s, f.n, f.arena) : null;
   save();
@@ -610,6 +620,7 @@ function finish(win) {
    win
      ? `<h3>${coin} ${reward.gold} &nbsp; +${reward.xp} опыта ${reward.diamonds ? gem + " " + reward.diamonds : ""}</h3>
  ${reward.item ? `<div class="drop" ${color(reward.item)}>${art(reward.item)} ${itemName(reward.item)} · ${itemRarities[reward.item.rarity].name}</div>` : `<p>Добыча разобрана · +${reward.metal} металла</p>`}
+ ${unlocked ? "<p>Северный тракт · открыто место «" + unlocked.name + "»</p>" : ""}
  ${reward.discovered ? "<p>Новая запись в оружейной</p>" : ""}
  ${reward.levels ? "<h3>Новый уровень · " + s.level + "</h3>" : ""}${xpBar()}
  <p>${end ? (s.stage % 27 ? "Осколок короны получен. Открыта следующая глава!" : "Корона восстановлена. Впереди новый круг испытаний!") : ""}</p>`
@@ -655,6 +666,7 @@ function act(k, i) {
     return;
   }
   const actions = {
+    north, rebuild, assign,
     map: worldMap,
     journal,
     mastery,
@@ -729,13 +741,10 @@ function act(k, i) {
       if (dialog.open) settings();
     },
     collect: () => {
-      const { minutes, gold, xp } = idleReward(s);
-      if (!minutes) return;
-      s.idle = minutes === 480 ? Date.now() : s.idle + minutes * 60000;
-      s.gold += gold;
-      addXP(s, xp);
+      const reward = collectIdle(s);
+      if (!reward.minutes) return;
       dialog.close();
-      notify("Получено " + gold + " золота и " + xp + " опыта");
+      notify(receipt(reward));
       update(home);
     },
     equip: (i) => {
@@ -798,15 +807,11 @@ function act(k, i) {
     guild: () => {
       if (s.profile.diamonds < 15) return warn("Нужно 15 алмазов");
       if (s.guild < 5) {
-        const r = idleReward(s);
-        if (r.minutes) {
-          s.gold += r.gold;
-          addXP(s, r.xp);
-          s.idle = Date.now();
-        }
+        const reward = collectIdle(s);
         s.guild++;
         s.profile.diamonds -= 15;
         update(tasks);
+        if (reward.minutes) notify(receipt(reward));
       }
     },
   };

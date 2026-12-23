@@ -82,6 +82,7 @@ function newGame() {
   return {
     profile: profile || { gender: "male", nickname: "Странник", diamonds: 0 },
     bag: loadInventory(),
+    north: newNorth(),
     gold: 120,
     level: 1,
     kills: Array(18).fill(0),
@@ -118,6 +119,7 @@ function loadGame() {
   );
 }
 function migrate(state) {
+  state.north ??= newNorth();
   state.kills ??= Array(18).fill(0);
   if (!state.progression) {
     state.xp = Math.floor((state.xp * needed(state.level)) / 100);
@@ -167,15 +169,15 @@ function stats(s) {
   const [str, hp, armor, dex] = attributes;
   const attack = Math.round(
     (17 + str * 0.52 + s.forge * 5) *
-      (1 + s.skills[0] * 0.08 + s.mastery[0] * 0.05 + trophies(s) * 0.04),
+      (1 + s.skills[0] * 0.08 + s.north.ranks[1] * 0.03 + s.mastery[0] * 0.05 + trophies(s) * 0.04),
   );
   const health = Math.round(
     (145 + hp * 3 + s.forge * 12) *
-      (1 + s.skills[1] * 0.1 + s.mastery[1] * 0.08 + trophies(s) * 0.04),
+      (1 + s.skills[1] * 0.1 + s.north.ranks[0] * 0.04 + s.mastery[1] * 0.08 + trophies(s) * 0.04),
   );
   const crit = Math.min(
     0.85,
-    0.08 + s.mastery[2] * 0.03 + (dex / (dex + 500)) * 0.5,
+    0.08 + s.north.ranks[2] * 0.01 + s.mastery[2] * 0.03 + (dex / (dex + 500)) * 0.5,
   );
   const block = (armor / (armor + 400)) * 0.64;
   const power = Math.round(((attack * 8 + health) * (1 + crit)) / (1 - block));
@@ -215,16 +217,43 @@ function addXP(s, n) {
     s.level++;
   }
 }
+function goldPerMinute(s) {
+  return 2 + Math.floor(s.stage / 9) + s.guild +
+    (s.north.duty === 0 ? s.north.ranks[0] : 0);
+}
+
 function idleReward(s, now = Date.now()) {
   const minutes = Math.min(
     480,
     Math.max(0, Math.floor((now - s.idle) / 60000)),
   );
+  const { duty, ranks, ore } = s.north;
+  const bonus = minutes * ranks[duty];
+  const mined = ore + (duty === 1 ? bonus : 0);
   return {
     minutes,
-    gold: minutes * (2 + Math.floor(s.stage / 9) + s.guild),
-    xp: Math.floor(minutes * (1 + s.stage * 0.17)),
+    gold: minutes * goldPerMinute(s),
+    xp: Math.floor(minutes * (1 + s.stage * 0.17)) + (duty === 2 ? bonus : 0),
+    metal: Math.floor(mined / 10),
+    ore: mined % 10,
   };
+}
+
+// Settle complete minutes at the old rate before changing the assignment.
+function collectIdle(s, now = Date.now()) {
+  const reward = idleReward(s, now);
+  if (reward.minutes) {
+    s.idle = reward.minutes === 480 ? now : s.idle + reward.minutes * 60000;
+    s.gold += reward.gold;
+    s.bag.metal += reward.metal;
+    s.north.ore = reward.ore;
+    addXP(s, reward.xp);
+  }
+  return reward;
+}
+
+function newNorth() {
+  return { ranks: [0, 0, 0], duty: 0, ore: 0 };
 }
 function metalValue(it) {
   return itemSets[it.set].metal * (it.rarity + 1);
@@ -347,6 +376,14 @@ function parseSave(raw) {
   if (data.kills !== undefined) {
     check(Array.isArray(data.kills) && data.kills.length === 18);
     state.kills = data.kills.map((n) => integer(n));
+  }
+  if (data.north !== undefined) {
+    const n = data.north;
+    check(Array.isArray(n?.ranks) && n.ranks.length === 3);
+    const ranks = n.ranks.map(value => integer(value, 5));
+    const duty = integer(n.duty, 2);
+    check(ranks[duty] > 0 || ranks.every(rank => !rank));
+    state.north = { ranks, duty, ore: integer(n.ore, 9) };
   }
   state.trips = integer(data.trips ?? 0);
   state.trip = null;
