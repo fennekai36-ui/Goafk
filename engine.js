@@ -71,6 +71,8 @@ function newGame() {
     renamed: false,
     guild: 0,
     speed: 1,
+    trip: null,
+    trips: 0,
   };
 }
 function loadGame() {
@@ -78,7 +80,9 @@ function loadGame() {
   try {
     data = JSON.parse(localStorage.getItem(saveKey));
   } catch {}
-  return data?.bag?.items && data.profile ? data : newGame();
+  return data?.bag?.items && data.profile
+    ? { trip: null, trips: 0, ...data }
+    : newGame();
 }
 function stats(s) {
   const attributes = itemStatNames.map((_, i) =>
@@ -242,5 +246,24 @@ function parseSave(raw) {
   for (const key of ["gold", "wins", "forge"]) state[key] = integer(data[key]);
   for (const key of ["sound", "auto", "renamed"])
     state[key] = Boolean(data[key]);
+  state.trips = integer(data.trips ?? 0);
+  state.trip = null;
+  if (data.trip != null) {
+    const t = data.trip;
+    const step = integer(t.step, 2);
+    check(
+      Array.isArray(t.choices) && [step, step - 1].includes(t.choices.length),
+    );
+    check(t.path === null || t.choices.length === step);
+    state.trip = {
+      step,
+      seed: integer(t.seed, 8),
+      level: integer(t.level, 1000000, 1),
+      vitality: integer(t.vitality, 1000, 1),
+      risks: integer(t.risks, step),
+      choices: t.choices.map((n) => integer(n, 2)),
+      path: t.path === null ? null : integer(t.path, 1),
+    };
+  }
   return state;
 }

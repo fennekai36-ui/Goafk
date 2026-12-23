@@ -9,6 +9,7 @@ const menus = [
   ["flame", "Умения"],
   ["swords", "Арена"],
   ["scroll-text", "Задания"],
+  ["mountain", "Поход"],
 ];
 const icon = (k) =>
   `<svg class="icon" aria-hidden="true"><use href="#${k}"/></svg>`;
@@ -113,9 +114,9 @@ function header() {
   $("nav").innerHTML = menus
     .map(([k, t], i) =>
       button(
-        ["home", "hero", "bag", "skills", "arena", "quests"][i],
+        ["home", "hero", "bag", "skills", "arena", "quests", "journey"][i],
         icon(k) + t,
-        (i ? "" : "active") +
+        (i ? (i === 6 && s.trip ? "ongoing" : "") : "active") +
           (i === 5 &&
           quests().some(([, , v, n], j) => v >= n && !s.claimed.includes(j))
             ? " dot"
@@ -329,17 +330,18 @@ function node(i) {
       `<p>Награда • ${n < s.stage ? 35 : 100} опыта и предмет</p>${button("start:" + n, icon("swords") + "В бой", "primary")}`,
   );
 }
-function start(n, arena = 0) {
+function start(n, arena = 0, trip = null) {
   dialog.close();
   clearTimeout(repeatTimer);
-  const e = opponent(n, arena),
-    a = stats(s);
+  const e = trip ? encounter(trip, trip.path) : opponent(n, arena),
+    a = trip ? journeyStats(trip) : stats(s);
   fight = {
     n,
     arena,
     e,
     a,
-    hp: a.health,
+    trip,
+    hp: trip ? Math.ceil((a.health * trip.vitality) / 1000) : a.health,
     enemy: e.health,
     turn: 0,
     charge: 1,
@@ -349,9 +351,11 @@ function start(n, arena = 0) {
     done: false,
   };
   document.body.classList.add("fighting");
-  $("#sky").className = "world w" + (arena ? 3 : Math.floor(n / 9) % 3);
+  $("#sky").className =
+    "world w" +
+    (trip ? Math.floor(e.id / 3) : arena ? 3 : Math.floor(n / 9) % 3);
   stage.innerHTML = `<section class="battle">
- <div class="row">${tiny("leave", "x", "Отступить")}<strong>${arena ? "Арена" : chapters[Math.floor(n / 9) % 3].name + " · " + ((n % 9) + 1) + "/9"}</strong>${tiny("pause", "pause", "Пауза")}</div>
+ <div class="row">${tiny("leave", "x", "Отступить")}<strong>${trip ? stops[trip.step] : arena ? "Арена" : chapters[Math.floor(n / 9) % 3].name + " · " + ((n % 9) + 1) + "/9"}</strong>${tiny("pause", "pause", "Пауза")}</div>
  <div class="duel">
  ${[s.profile.nickname, e.name].map((name, i) => `<div class="fighter" id="f${i}"><div class="photo ${i ? "foe" : ""}" style="${i ? mob(e.id) : "background-image:url(" + portrait() + ")"}"></div><h3>${esc(name)}</h3><div class="meter"><i></i><b></b></div></div>`).join('<span class="vs">VS</span>')}
  </div><div class="trait">${traits[e.id][0]} · ${traits[e.id][1]}</div><div id="combatLog" role="status"></div>
@@ -481,6 +485,7 @@ function finish(win) {
   if (f.done) return;
   clearInterval(loop);
   f.done = true;
+  if (f.trip) return finishJourney(f, win);
   const fresh = f.n === s.stage && !f.arena;
   const end = fresh && f.n % 9 === 8;
   const reward = win ? victory(s, f.n, f.arena) : null;
@@ -522,7 +527,12 @@ function act(k, i) {
       if (k === "arena") arena();
       return;
     }
-    if (k === "leave") return leave();
+    if (k === "leave") {
+      const trip = fight.trip;
+      leave();
+      if (trip) journey();
+      return;
+    }
     if (k === "pause") fight.paused = !fight.paused;
     if (k === "auto") s.auto = !s.auto;
     if (k === "speed") s.speed = s.speed === 1 ? 2 : 1;
@@ -534,6 +544,12 @@ function act(k, i) {
     return;
   }
   const actions = {
+    journey,
+    begin: beginJourney,
+    bless,
+    bank,
+    route: march,
+    march: () => march(),
     download: downloadSave,
     upload: () => $("#loadFile").click(),
     restore: () => {

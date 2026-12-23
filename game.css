@@ -1456,3 +1456,108 @@ summary {
     transform: scale(1.2);
   }
 }
+.trail {
+  position: relative;
+  isolation: isolate;
+  padding: 42px 18px 15px;
+  border-radius: 8px;
+  overflow: hidden;
+  background-position: 50% 42%;
+  background-size: cover;
+}
+.trail:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, #060c13ef);
+  z-index: -1;
+}
+.trail h3 {
+  font-size: 23px;
+  color: var(--pale);
+  margin: 5px 0 12px;
+}
+.trail small {
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-shadow: 0 1px 5px #000;
+}
+.trail div,
+.travelStats,
+.bounty {
+  display: flex;
+  align-items: center;
+  color: var(--gold);
+  gap: 8px;
+  justify-content: center;
+}
+.trail div {
+  max-width: 230px;
+}
+.trail i {
+  height: 1px;
+  background: var(--gold);
+  flex: 1;
+}
+.stop0 {
+  background-image: url(art/green-gate.webp);
+}
+.stop1 {
+  background-image: url(art/sunlit-city.webp);
+}
+.stop2 {
+  background-image: url(art/fortress-dusk.webp);
+}
+.travelStats {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.route {
+  width: 100%;
+  margin-bottom: 10px;
+  justify-content: start;
+  text-align: left;
+  gap: 14px;
+  padding: 12px;
+}
+.route .foe {
+  height: 58px;
+  width: 58px;
+  border-radius: 6px;
+  flex: none;
+}
+.route small {
+  display: block;
+  color: #ceced4;
+  margin-top: 3px;
+}
+.route .icon,
+nav .ongoing .icon {
+  color: var(--gold);
+}
+.route > .icon:last-child {
+  margin-left: auto;
+}
+.route + .route[data-a="route:1"] {
+  border-color: #b86f54;
+  background-color: #ae3a191a;
+}
+nav .ongoing {
+  color: var(--gold);
+}
+@media (max-width: 420px) {
+  nav button {
+    min-width: 0;
+    font-size: clamp(8px, 2.4vw, 10px);
+  }
+  .route {
+    font-size: 13px;
+    gap: 9px;
+  }
+  .travelStats,
+  .bounty {
+    font-size: 12px;
+    gap: 4px;
+  }
+}
