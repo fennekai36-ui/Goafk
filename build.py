@@ -16,7 +16,7 @@ def bundle():
     page = re.sub(r'<link[^>]+game.css[^>]*>',lambda m:'<style>'+css+'</style>',page)
     assets = {str(f):embed(f) for f in Path('art').glob('set-*/*.webp')}
     def script(match):
-        name = match[1]
+        name = match[1].split('?', 1)[0]
         js = Path(name).read_text()
         if name=='avatar.js':
             js = 'const sprites='+json.dumps(assets)+';\n'+js.replace('icon.src = `./art/set-${item.set}/${item.type}.webp`','icon.src = sprites[`art/set-${item.set}/${item.type}.webp`]')
