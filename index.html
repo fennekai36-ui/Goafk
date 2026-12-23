@@ -1,228 +1,32 @@
 <!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101110">
-  <title>Goafk</title>
-  <link rel="stylesheet" href="./game.css?v=52bd874a563c">
-  <script src="./avatar.js?v=06f759b17b19" defer></script>
-  <script src="./items.js?v=dcff8575e712" defer></script>
-  <script src="./game.js?v=95756310a64d" defer></script>
-</head>
-<body>
-  <div class="game">
-    <header class="player">
-      <span class="player-name"><span class="player-mark" aria-hidden="true">◆</span> <span data-player-nickname>Странник</span></span>
-      <div class="progress-bar player-health">
-        <progress id="hero-health" aria-label="Здоровье героя" max="1" value="0"></progress>
-        <span id="hero-health-text" aria-hidden="true">— HP</span>
-      </div>
-      <span class="player-level">Уровень <strong>1</strong></span>
-    </header>
-
-    <main class="field">
-      <section id="home" class="screen home" aria-label="Главное">
-        <button class="destination" type="button" data-screen="arena" aria-controls="arena">
-          <img class="destination-icon" src="./art/arena-emblem.webp" alt="" width="256" height="256">
-          <span class="destination-label">Арена</span>
-        </button>
-        <button class="destination" type="button" data-screen="battlefield" aria-controls="battlefield">
-          <img class="destination-icon" src="./art/battlefield-emblem.webp" alt="" width="256" height="256">
-          <span class="destination-label">Боевое поле</span>
-        </button>
-      </section>
-
-      <section id="arena" class="screen detail" aria-labelledby="arena-title" hidden>
-        <h1 id="arena-title" tabindex="-1">Арена</h1>
-        <p>Поединки пока недоступны.</p>
-        <button class="back" type="button" data-screen="home">На главную</button>
-      </section>
-
-      <section id="battlefield" class="screen detail" aria-labelledby="battlefield-title" hidden>
-        <h1 id="battlefield-title" tabindex="-1">Боевое поле</h1>
-        <nav class="battlefield-menu" aria-label="Локации">
-          <button class="back" type="button" data-screen="green-zone" aria-controls="green-zone">Зелёная зона</button>
-          <button class="back" type="button" data-screen="battlefields" aria-controls="battlefields">Поля сражений</button>
-          <button class="back" type="button" data-screen="silent-mountains" aria-controls="silent-mountains">Горы тишины</button>
-        </nav>
-        <button class="back" type="button" data-screen="home">На главную</button>
-      </section>
-
-      <section id="green-zone" class="screen detail encounter" aria-labelledby="green-zone-title" hidden>
-        <h1 id="green-zone-title" tabindex="-1">Зелёная зона</h1>
-
-        <div class="encounter-enemy">
-          <h2 id="enemy-title">Противник №1</h2>
-          <div class="progress-bar enemy-health">
-            <progress id="enemy-health" aria-label="Здоровье противника" max="10" value="10"></progress>
-            <span id="enemy-health-text" aria-hidden="true">10 / 10 HP</span>
-          </div>
-        </div>
-
-        <div class="encounter-skills" role="group" aria-label="Умения">
-          <button class="back" type="button" aria-label="Умение 1 не изучено" disabled>1</button>
-          <button class="back" type="button" aria-label="Умение 2 не изучено" disabled>2</button>
-          <button class="back" type="button" aria-label="Умение 3 не изучено" disabled>3</button>
-        </div>
-        <button id="attack" class="back encounter-attack" type="button">Атака</button>
-
-        <section class="encounter-log" aria-labelledby="battle-log-title">
-          <h2 id="battle-log-title">Лог боя</h2>
-          <div id="battle-log" role="log" aria-labelledby="battle-log-title" tabindex="0"></div>
-        </section>
-
-        <button class="back" type="button" data-screen="battlefield" aria-controls="battlefield">Покинуть бой</button>
-      </section>
-
-      <section id="battlefields" class="screen detail" aria-labelledby="battlefields-title" hidden>
-        <h1 id="battlefields-title" tabindex="-1">Поля сражений</h1>
-        <p>Сражения пока недоступны.</p>
-        <button class="back" type="button" data-screen="battlefield">К выбору локации</button>
-      </section>
-
-      <section id="silent-mountains" class="screen detail" aria-labelledby="silent-mountains-title" hidden>
-        <h1 id="silent-mountains-title" tabindex="-1">Горы тишины</h1>
-        <p>Сражения пока недоступны.</p>
-        <button class="back" type="button" data-screen="battlefield">К выбору локации</button>
-      </section>
-
-      <section id="hero" class="screen profile" aria-labelledby="hero-title" hidden>
-        <h1 id="hero-title" tabindex="-1"><strong data-player-nickname>Странник</strong> <span>Уровень 1</span></h1>
-
-        <div class="equipment" aria-label="Экипировка">
-          <ul class="equipment-list" aria-label="Доспехи">
-            <li><button type="button" data-equipment-slot="0" aria-controls="item-details equipment-status" aria-label="Шлем"></button></li>
-            <li><button type="button" data-equipment-slot="1" aria-controls="item-details equipment-status" aria-label="Нагрудник"></button></li>
-            <li><button type="button" data-equipment-slot="2" aria-controls="item-details equipment-status" aria-label="Пояс"></button></li>
-            <li><button type="button" data-equipment-slot="3" aria-controls="item-details equipment-status" aria-label="Штаны"></button></li>
-            <li><button type="button" data-equipment-slot="4" aria-controls="item-details equipment-status" aria-label="Обувь"></button></li>
-          </ul>
-
-          <div class="portrait">
-            <img id="hero-portrait" src="./art/portrait-0.webp" width="640" height="640" alt="Портрет Странника">
-          </div>
-
-          <ul class="equipment-list" aria-label="Снаряжение и питомец">
-            <li><button type="button" data-equipment-slot="5" aria-controls="item-details equipment-status" aria-label="Плащ"></button></li>
-            <li><button type="button" data-equipment-slot="6" aria-controls="item-details equipment-status" aria-label="Амулет"></button></li>
-            <li><button type="button" data-equipment-slot="7" aria-controls="item-details equipment-status" aria-label="Кольцо"></button></li>
-            <li><button type="button" data-equipment-slot="8" aria-controls="item-details equipment-status" aria-label="Оружие"></button></li>
-            <li><button type="button" class="pet-slot" aria-label="Слот питомца" disabled><span aria-hidden="true">🐾</span></button></li>
-          </ul>
-        </div>
-
-        <p id="equipment-status" role="status" tabindex="-1"></p>
-        <dl class="profile-values" aria-label="Характеристики">
-          <div><dt>Сила</dt><dd data-hero-stat="strength">—</dd></div>
-          <div><dt>Выносливость</dt><dd data-hero-stat="endurance">—</dd></div>
-          <div><dt>Защита</dt><dd data-hero-stat="defense">—</dd></div>
-          <div><dt>Ловкость</dt><dd data-hero-stat="agility">—</dd></div>
-        </dl>
-
-        <dl class="profile-values" aria-label="Боевые показатели">
-          <div><dt>Урон</dt><dd data-hero-stat="damage">—</dd></div>
-          <div><dt>Здоровье</dt><dd data-hero-stat="health">—</dd></div>
-          <div><dt>Снижение урона</dt><dd data-hero-stat="armor">—</dd></div>
-        </dl>
-
-        <nav class="profile-actions" aria-label="Разделы профиля">
-          <button type="button" class="back" data-screen="inventory" aria-controls="inventory">Инвентарь</button>
-          <button type="button" class="back" data-screen="mail" aria-controls="mail">Почта</button>
-          <button type="button" class="back" data-screen="skills" aria-controls="skills">Умения</button>
-        </nav>
-
-        <dl class="profile-values" aria-label="Ресурсы">
-          <div><dt>Серебро</dt><dd>0</dd></div>
-          <div><dt>Алмазы</dt><dd data-player-diamonds>0</dd></div>
-          <div><dt>Металл</dt><dd id="hero-metal">0</dd></div>
-        </dl>
-
-        <div class="progress-bar hero-experience">
-          <progress id="hero-experience" aria-label="Опыт до следующего уровня" max="100" value="25"></progress>
-          <span id="hero-experience-text" aria-hidden="true"></span>
-        </div>
-        <button class="back" type="button" data-screen="settings" aria-controls="settings">Настройки</button>
-      </section>
-
-      <section id="settings" class="screen detail player-settings" aria-labelledby="settings-title" hidden>
-        <h1 id="settings-title" tabindex="-1">Настройки</h1>
-        <p>Алмазы: <strong data-player-diamonds>0</strong></p>
-
-        <form id="gender-form">
-          <label for="portrait-select">Пол персонажа</label>
-          <select id="portrait-select">
-            <option value="male">Мужской</option>
-            <option value="female">Женский</option>
-          </select>
-          <button class="back" type="submit">Сменить пол · 10 алмазов</button>
-        </form>
-
-        <form id="nickname-form">
-          <label for="nickname-input">Ник</label>
-          <input id="nickname-input" type="text" maxlength="24" autocomplete="off" required>
-          <button class="back" type="submit">Сменить ник · 25 алмазов</button>
-        </form>
-
-        <p id="settings-status" role="status"></p>
-        <button class="back" type="button" data-screen="hero">К герою</button>
-      </section>
-
-      <section id="inventory" class="screen detail inventory" aria-labelledby="inventory-title" hidden>
-        <h1 id="inventory-title" tabindex="-1">Инвентарь</h1>
-        <p class="inventory-count"><span id="inventory-count">0/25</span> ячеек занято</p>
-        <ul id="inventory-slots" class="inventory-slots" aria-label="Ячейки инвентаря"></ul>
-
-        <p id="inventory-status" role="status" tabindex="-1"></p>
-        <button class="back" type="button" data-screen="hero">К герою</button>
-        <button id="dismantle-all" class="back" type="button" disabled>Разобрать всё</button>
-      </section>
-
-      <section id="mail" class="screen detail" aria-labelledby="mail-title" hidden>
-        <h1 id="mail-title" tabindex="-1">Почта</h1>
-        <p>Писем пока нет.</p>
-        <button class="back" type="button" data-screen="hero">К герою</button>
-      </section>
-
-      <section id="skills" class="screen detail" aria-labelledby="skills-title" hidden>
-        <h1 id="skills-title" tabindex="-1">Умения</h1>
-        <p>Изученных умений пока нет.</p>
-        <button class="back" type="button" data-screen="hero">К герою</button>
-      </section>
-
-      <section id="clan" class="screen detail" aria-labelledby="clan-title" hidden>
-        <h1 id="clan-title" tabindex="-1">Клан</h1>
-        <p>Вы пока не в клане.</p>
-      </section>
-    </main>
-
-    <nav class="navigation" aria-label="Основное меню">
-      <button type="button" data-screen="home" aria-controls="home" aria-current="page">
-        <span class="nav-icon" aria-hidden="true">⌂</span>
-        <span>Главное</span>
-      </button>
-      <button class="hero-button" type="button" data-screen="hero" aria-controls="hero">
-        <span class="nav-icon" aria-hidden="true">♞</span>
-        <span>Герой</span>
-      </button>
-      <button type="button" data-screen="clan" aria-controls="clan">
-        <span class="nav-icon" aria-hidden="true">⚜</span>
-        <span>Клан</span>
-      </button>
-    </nav>
-  </div>
-  <dialog id="item-details" class="item-details" aria-labelledby="item-name">
-    <form method="dialog" class="item-dialog-close">
-      <button type="submit" aria-label="Закрыть карточку">×</button>
-    </form>
-    <h2 id="item-name" tabindex="-1" autofocus></h2>
-    <p class="item-meta">
-      <span id="item-rarity"></span>
-      <span id="item-level"></span>
-    </p>
-    <dl id="item-stats" class="profile-values"></dl>
-    <p id="item-status" role="status" tabindex="-1"></p>
-    <button id="item-action" class="back" type="button">Надеть</button>
-  </dialog>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0c1015" />
+    <title>Goafk • Путь Странника</title>
+    <link rel="stylesheet" href="game.css" />
+  </head>
+  <body>
+    <svg
+      id="symbols"
+      style="position: absolute; width: 0; height: 0"
+      aria-hidden="true"
+    ></svg>
+    <div id="sky"></div>
+    <div id="sparks"></div>
+    <header id="bar"></header>
+    <nav></nav>
+    <main id="stage"></main>
+    <dialog aria-labelledby="modalTitle"></dialog>
+    <div id="notice" role="status"></div>
+    <script src="icons.js"></script>
+    <script src="items.js"></script>
+    <script src="avatar.js"></script>
+    <script src="engine.js"></script>
+    <script src="game.js"></script>
+  </body>
 </html>

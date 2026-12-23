@@ -1,0 +1,246 @@
+const chapters = [
+  {
+    name: "Изумрудная долина",
+    mobs: ["Лютый волк", "Лесной разбойник", "Хранитель чащи"],
+    lore: "Под корнями старого дуба спрятан первый осколок короны. Хранитель не отдаст его без боя.",
+  },
+  {
+    name: "Пепельный рубеж",
+    mobs: ["Павший страж", "Демон пекла", "Пепельный король"],
+    lore: "В развалинах южной крепости горит вечная кузня. Второй осколок вплавлен в доспех короля.",
+  },
+  {
+    name: "Горы тишины",
+    mobs: ["Снежный клык", "Ледяная ведьма", "Дракон зимы"],
+    lore: "Над последним перевалом не слышно даже ветра. В сердце ледника дракон сторожит третий осколок.",
+  },
+];
+const talents = [
+  ["sword", "Мастер клинка", "Урон", "8%"],
+  ["heart", "Живая сталь", "Здоровье", "10%"],
+  ["flame", "Ярость", "Урон особого удара", "25%"],
+];
+const traits = [
+  ["Охота", "Если здоровье героя ниже половины, урон врага повышается на 25%."],
+  ["Засада", "Первый удар наносит двойной урон."],
+  [
+    "Корни",
+    "Усиленный удар восстанавливает 7% здоровья врага, если не поднять щит.",
+  ],
+  ["Костяной щит", "Получает на 30% меньше урона от обычных ударов."],
+  ["Пламя", "Урон увеличивается на 5% за каждый ход."],
+  [
+    "Пепельная буря",
+    "Усиленный удар наносит тройной урон и пробивает броню. Поднимите щит.",
+  ],
+  ["Засада", "Первый удар наносит двойной урон."],
+  ["Стужа", "Без щита усиленный удар замораживает Раскол на два хода."],
+  ["Ледяное дыхание", "Ниже половины здоровья дракон бьёт на 40% сильнее."],
+];
+const ranks = [
+  "Медь",
+  "Бронза",
+  "Серебро",
+  "Золото",
+  "Платина",
+  "Мифрил",
+  "Алмаз",
+  "Чемпион",
+];
+const saveKey = "goafk.adventure.v2";
+function newGame() {
+  let profile;
+  try {
+    profile = readPlayerSettings();
+  } catch {}
+  return {
+    profile: profile || { gender: "male", nickname: "Странник", diamonds: 0 },
+    bag: loadInventory(),
+    gold: 120,
+    level: 1,
+    xp: 0,
+    stage: 0,
+    wins: 0,
+    arena: 0,
+    skills: [0, 0, 0],
+    forge: 0,
+    claimed: [],
+    idle: Date.now(),
+    sound: true,
+    auto: false,
+    renamed: false,
+    guild: 0,
+    speed: 1,
+  };
+}
+function loadGame() {
+  let data;
+  try {
+    data = JSON.parse(localStorage.getItem(saveKey));
+  } catch {}
+  return data?.bag?.items && data.profile ? data : newGame();
+}
+function stats(s) {
+  const attributes = itemStatNames.map((_, i) =>
+    s.bag.equipped.reduce(
+      (sum, it) => sum + (it ? itemStatValue(it, it.rolls[i]) : 0),
+      5 + 10 * (s.level - 1),
+    ),
+  );
+  const [str, hp, armor, dex] = attributes;
+  const attack = Math.round(
+    (17 + str * 0.52 + s.forge * 5) * (1 + s.skills[0] * 0.08),
+  );
+  const health = Math.round(
+    (145 + hp * 3 + s.forge * 12) * (1 + s.skills[1] * 0.1),
+  );
+  const crit = Math.min(0.55, 0.08 + (dex / (dex + 500)) * 0.5);
+  const block = (armor / (armor + 400)) * 0.64;
+  const power = Math.round(((attack * 8 + health) * (1 + crit)) / (1 - block));
+  return { attack, health, crit, block, power, attributes };
+}
+function opponent(stage, arena) {
+  const index = arena ? arena * 4 + 1 : stage;
+  const chapter = Math.floor(stage / 9) % 3;
+  const boss = arena > 0 || stage % 9 === 8;
+  const id = arena ? (arena * 4) % 9 : chapter * 3 + (boss ? 2 : stage % 2);
+  const name = arena
+    ? [
+        "Бродяга",
+        "Костолом",
+        "Белый коготь",
+        "Зверолов",
+        "Варлок",
+        "Северная буря",
+        "Ловчий",
+        "Чёрный рыцарь",
+      ][arena - 1]
+    : chapters[chapter].mobs[id % 3];
+  const health = Math.round(
+    (153 + index * 49 + index ** 2 * 1.35) * (boss ? 1.32 : 1),
+  );
+  const attack = Math.round(
+    (13 + index * 2.85 + index ** 2 * 0.064) * (boss ? 1.24 : 1),
+  );
+  return { id, name, health, attack, boss };
+}
+function addXP(s, n) {
+  s.xp += n;
+  while (s.xp >= 100) {
+    s.xp -= 100;
+    s.level++;
+  }
+}
+function idleReward(s, now = Date.now()) {
+  const minutes = Math.min(
+    480,
+    Math.max(0, Math.floor((now - s.idle) / 60000)),
+  );
+  return {
+    minutes,
+    gold: minutes * (2 + Math.floor(s.stage / 9) + s.guild),
+    xp: Math.floor(minutes * 1.5),
+  };
+}
+function metalValue(it) {
+  return itemSets[it.set].metal * (it.rarity + 1);
+}
+function loot(s) {
+  const item = generateItem(s.level);
+  if (s.bag.items.length < inventoryCapacity) {
+    s.bag.items.push(item);
+    return item;
+  }
+  s.bag.metal += metalValue(item);
+  return null;
+}
+function victory(s, stage, arena) {
+  let gold = 30 + stage * 5,
+    xp = 35,
+    diamonds = 0;
+  s.wins++;
+  if (arena) {
+    s.arena = arena;
+    diamonds = 10;
+    gold = arena * 120;
+    xp = 80;
+  } else if (s.stage === stage) {
+    s.stage++;
+    xp = 100;
+    if (s.stage % 9 === 0) {
+      diamonds = 20;
+      gold *= 3;
+    }
+  }
+  s.gold += gold;
+  s.profile.diamonds += diamonds;
+  addXP(s, xp);
+  return { gold, xp, diamonds, item: loot(s) };
+}
+
+// Reconstruct only fields supported by this version, including nested equipment.
+function parseSave(raw) {
+  const data = JSON.parse(raw);
+  function check(ok) {
+    if (!ok) throw new Error("Invalid save");
+  }
+  function integer(value, max = 1000000000, min = 0) {
+    check(Number.isSafeInteger(value) && value >= min && value <= max);
+    return value;
+  }
+  function parseItem(it) {
+    check(isValidItem(it));
+    return {
+      set: integer(it.set, itemSets.length - 1),
+      type: integer(it.type, itemTypes.length - 1),
+      rarity: integer(it.rarity, itemRarities.length - 1),
+      rolls: it.rolls,
+    };
+  }
+  const { profile, bag } = data;
+  check(
+    typeof profile.nickname === "string" &&
+      profile.nickname.trim() &&
+      profile.nickname.length <= 24,
+  );
+  check(["male", "female"].includes(profile.gender));
+  check(Array.isArray(bag.items) && bag.items.length <= inventoryCapacity);
+  check(
+    Array.isArray(bag.equipped) && bag.equipped.length === itemTypes.length,
+  );
+  const equipped = bag.equipped.map((it, i) => {
+    if (it === null) return null;
+    check(it.type === i);
+    return parseItem(it);
+  });
+  check(
+    Array.isArray(data.skills) &&
+      data.skills.length === 3 &&
+      Array.isArray(data.claimed),
+  );
+  const state = {
+    profile: {
+      nickname: profile.nickname,
+      gender: profile.gender,
+      diamonds: integer(profile.diamonds),
+    },
+    bag: {
+      items: bag.items.map(parseItem),
+      metal: integer(bag.metal),
+      equipped,
+    },
+    level: integer(data.level, 1000000, 1),
+    xp: integer(data.xp, 99),
+    stage: integer(data.stage, 1000000),
+    arena: integer(data.arena, 8),
+    guild: integer(data.guild, 5),
+    speed: integer(data.speed, 2, 1),
+    skills: data.skills.map((n) => integer(n)),
+    claimed: [...new Set(data.claimed.map((n) => integer(n, 8)))],
+    idle: integer(data.idle, Number.MAX_SAFE_INTEGER),
+  };
+  for (const key of ["gold", "wins", "forge"]) state[key] = integer(data[key]);
+  for (const key of ["sound", "auto", "renamed"])
+    state[key] = Boolean(data[key]);
+  return state;
+}

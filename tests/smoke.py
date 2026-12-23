@@ -1,0 +1,102 @@
+"""Run with python tests/smoke.py against the local server on port 3000."""
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path='/usr/bin/chromium')
+    p = browser.new_page(viewport={'width':390,'height':844})
+    errors = []
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.set_default_timeout(2200)
+    from pathlib import Path
+    import sys
+    if len(sys.argv)>1:
+        p.route('**/*',lambda route:route.fulfill(path=sys.argv[1],content_type='text/html') if route.request.resource_type=='document' else route.abort())
+    p.goto('http://127.0.0.1:3000/')
+    def click(a):
+        parent = 'dialog ' if p.locator('dialog').is_visible() else ''
+        p.locator(f'{parent}[data-a="{a}"]').first.click()
+    def check(code):
+        assert p.evaluate(code), (code, errors)
+    click('select:1')
+    click('return')
+    click('quests')
+    click('claim:0')
+    click('close')
+    click('skills')
+    click('learn:0')
+    click('close')
+    click('battle')
+    click('pause')
+    check('fight.paused')
+    click('speed')
+    click('auto')
+    click('pause')
+    p.wait_for_selector('.result',timeout=9000)
+    check('s.stage===1&&s.level===2')
+    click('resultBag')
+    click('item:0')
+    check('document.querySelector("dialog .item-art").naturalWidth>0')
+    click('equip:0')
+    click('close')
+    p.reload()
+    check('s.level===2 && s.bag.equipped.filter(Boolean).length===1 && s.skills[0]===1')
+    click('hero')
+    click('close')
+    click('arena')
+    click('duel')
+    click('leave')
+    click('settings')
+    p.fill('input','Ветер <i>')
+    p.select_option('select','female')
+    p.click('form button')
+    check("s.profile.nickname==='Ветер <i>'&&s.profile.gender==='female'")
+    p.evaluate('s.idle-=60000*500')
+    click('idle')
+    check('idleReward(s).minutes===480')
+    click('collect')
+    check('idleReward(s).minutes===0')
+    p.evaluate("""localStorage.clear();
+        localStorage.setItem(playerSettingsKey,JSON.stringify({nickname:'Старый',diamonds:42,gender:'female'}));
+        localStorage.setItem(inventorySaveKey,JSON.stringify({metal:99,items:[generateItem(1),{type:9}],equipped:[]}))""")
+    p.reload()
+    check("s.profile.nickname==='Старый'&&s.profile.diamonds===42&&s.bag.metal===99&&s.bag.items.length===1")
+    click('settings')
+    with p.expect_download() as downloaded:
+        click('download')
+    backup = downloaded.value.path().read_bytes()
+    p.set_input_files('#loadFile',{'name':'bad.json','mimeType':'application/json','buffer':b'{}'})
+    p.wait_for_selector('#warning')
+    click('close')
+    click('bag')
+    click('scrap')
+    click('confirmScrap')
+    click('forge')
+    click('upgrade')
+    check('s.forge===1')
+    click('close')
+    click('settings')
+    p.set_input_files('#loadFile',{'name':'backup.json','mimeType':'application/json','buffer':backup})
+    p.wait_for_selector('[data-a=restore]')
+    click('restore')
+    check('s.forge===0&&s.bag.items.length===1')
+    p.evaluate("""() => {
+        Object.assign(s,newGame(),{auto:true,sound:false,forge:0});
+        Math.random=()=>.44;
+        for(let i=0;i<27;i++){
+            start(i);
+            while(!fight.done)tick();
+            if(s.stage!==i+1)throw Error('Defeat at '+i);
+            leave();
+            act('best',0);dialog.close()
+            if(i%2===0){act('learn',0);dialog.close()}
+        }
+        for(let i=1;i<=8;i++){
+            start(0,i);
+            while(!fight.done)tick();
+            if(s.arena!==i)throw Error('Arena '+i);
+            leave();
+        }
+    }""")
+    check('s.stage===27&&s.arena===8&&s.bag.items.length===25&&s.bag.metal>0')
+    assert not errors,errors
+    print('OK')
