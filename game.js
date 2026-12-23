@@ -418,6 +418,7 @@ function start(n, arena = 0, trip = null) {
     trip,
     hp: trip ? Math.ceil((a.health * trip.vitality) / 1000) : a.health,
     enemy: e.health,
+    poison: 0, regen: 0, chain: 0,
     used: new Set(), barrier: 0, burn: 0, freeze: 0,
     turn: 0,
     charge: 1,
@@ -426,6 +427,7 @@ function start(n, arena = 0, trip = null) {
     paused: document.hidden,
     done: false,
   };
+  command(fight);
   document.body.classList.add("fighting");
   $("#sky").className =
     "world w" +
@@ -551,7 +553,7 @@ function tick() {
   if (f.done) return;
   if (s.auto && !f.charge) special();
   if (f.done) return;
-  const cancelled = f.freeze > 0 || f.reflect;
+  const cancelled = f.freeze > 0 || f.reflect || f.parry;
   if (s.auto && !f.guard && heavy && !cancelled) guard();
   const crit = f.e.id !== 17 && (f.mark || Math.random() < f.a.crit),
     dmg = Math.ceil(
@@ -567,9 +569,17 @@ function tick() {
     );
   f.mark = false;
   const fire = f.burn ? Math.ceil(f.a.attack * .7) : 0;
+  const venom = f.poison ? Math.ceil(f.a.attack*55/100) : 0;
   if (f.burn) f.burn--;
-  f.enemy = Math.max(0, f.enemy - dmg - fire);
-  hit(1, dmg + fire, crit);
+  if (f.poison) f.poison--;
+  if (f.regen) {
+    f.regen--;
+    const total = f.hp + Math.ceil(f.a.health*.1);
+    f.barrier += Math.max(0,total-f.a.health);
+    f.hp = Math.min(total,f.a.health);
+  }
+  f.enemy = Math.max(0, f.enemy - dmg - fire - venom);
+  hit(1, dmg + fire + venom, crit);
   sound(95, 0.15, "triangle");
   if (!f.enemy) return finish(true);
   let multiplier = heavy ? 2.3 : 1;
@@ -589,7 +599,7 @@ function tick() {
   }
   if (id === 8 && f.enemy < f.e.health / 2) multiplier *= 1.4;
   if (heavy && !f.shield && !cancelled) {
-    if (id === 2)
+    if (id === 2 && !venom)
       f.enemy = Math.min(f.e.health, f.enemy + Math.ceil(0.07 * f.e.health));
     if (id === 7) f.charge += 2;
   }
@@ -598,6 +608,15 @@ function tick() {
     f.freeze--;
     taken = 0;
     f.cast = "Удар заморожен";
+  } else if (f.parry) {
+    f.parry=false;
+    taken=0;
+    const riposte=Math.ceil(f.a.attack*(heavy?3:1.2));
+    f.enemy=Math.max(0,f.enemy-riposte);
+    if(awakened(10)) f.mark=true;
+    hit(1,riposte,true);
+    f.cast="Парирование · "+riposte;
+    if(!f.enemy) return finish(true);
   } else if (f.reflect) {
     f.reflect = false;
     taken = 0;
@@ -607,6 +626,10 @@ function tick() {
     f.cast = "Отражено · " + reflected;
     if (!f.enemy) return finish(true);
   }
+  if (taken && f.chain) {
+    f.chain--;
+    taken=Math.ceil(taken/2);
+  }
   const absorbed = Math.min(taken,f.barrier);
   f.barrier -= absorbed;
   taken -= absorbed;
@@ -615,7 +638,10 @@ function tick() {
   if (!f.hp && f.vow) {
     f.vow = false;
     f.hp = Math.ceil(f.a.health / 4);
-    if (awakened(7)) f.used = new Set([7]);
+    if (awakened(7)) {
+      f.used = new Set([7]);
+      f.echo=null;
+    }
     f.cast = "Аурия · Возвращение к жизни";
   }
   f.shield = false;
@@ -624,7 +650,7 @@ function tick() {
   f.charge = Math.max(0, f.charge - 1);
   if (!f.hp) return finish(false);
   renderFight(
-    (crit ? "Критический удар! " : "Урон ") + (dmg+fire) + " · Получено " + taken,
+    (crit ? "Критический удар! " : "Урон ") + (dmg+fire+venom) + " · Получено " + taken,
   );
 }
 function finish(win) {
@@ -632,6 +658,7 @@ function finish(win) {
   if (f.done) return;
   clearInterval(loop);
   f.done = true;
+  if (win) earnBond(s.company.team,1);
   if (win && !f.arena) s.kills[f.e.id]++;
   if (f.trip) return finishJourney(f, win);
   const fresh = f.n === s.stage && !f.arena;
@@ -699,7 +726,8 @@ function act(k, i) {
   }
   const actions = {
     realm, hunts: huntBoard, track, bolt, abandon, badges, badge,
-    company, summon, inspectAlly, swap,
+    company, summon, batch, school, inspectAlly, swap, lead, squads, storeTeam, recall,
+    tourney, enterMatch, chooseUnit, challenge, retireMatch,
     north, rebuild, assign,
     map: worldMap,
     journal,

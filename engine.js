@@ -124,7 +124,7 @@ function migrate(state) {
   state.hunts ??= [0,0,0];
   state.badge ??= 3;
   state.trailRun ??= null;
-  state.company ??= newCompany();
+  state.company = expandCompany(state.company ?? newCompany());
   state.north ??= newNorth();
   state.kills ??= Array(18).fill(0);
   if (!state.progression) {

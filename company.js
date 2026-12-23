@@ -6,86 +6,220 @@ const allies = [
   ["Тень","Казнь","Добивает врага с 15% здоровья или меньше. Иначе наносит 140% атаки.", "Порог казни повышается до 25%."],
   ["Зара","Поджог","Три хода наносит по 70% атаки. Лёд Эйра мгновенно взрывает оставшееся пламя с двойным уроном.", "Пламя горит ещё один ход."],
   ["Эйр","Стужа","Враг пропускает следующий удар со всеми эффектами. Взрывает горение Зары.", "Враг пропускает два удара."],
-  ["Аурия","Обет","До конца боя один раз спасает от гибели и возвращает 25% здоровья.", "При спасении возвращает в руку вторую карту."],
+  ["Аурия","Обет","До конца боя один раз спасает от гибели и возвращает 25% здоровья.", "При спасении возвращает в руку обе карты союзников."],
   ["Мор","Жертва","Отдайте половину текущего здоровья за удар в 300% атаки. Оставляет минимум 1 ед. здоровья.", "Потерянное здоровье превращается в барьер."],
+  ["Стриж","Пикирование","Сокол наносит 90% атаки и ставит метку для Севера. Если метка уже есть, наносит 240% атаки.","Сразу готовит «Раскол»."],
+  ["Аки","Парирование","Отменяет следующий удар. В ответ наносит 120% атаки, против усиленного удара — 300%.","После выпада ставит метку."],
+  ["Торн","Разряд","Получите барьер в 15% здоровья. Если барьер уже есть, наносит ещё и двойной урон от атаки.","Восстанавливает «Защиту»."],
+  ["Лира","Эхо","Возвращает в руку последнюю сыгранную карту, кроме обета Аурии и самого «Эха». Порядок применения важен.","Вместе с картой возвращает 15% здоровья."],
+  ["Риф","Якорь","Бросок цепи наносит 100% атаки. Два следующих удара врага вдвое слабее.","Цепь действует ещё один удар."],
+  ["Ива","Корни","Три хода возвращает по 10% здоровья перед ударом врага. Избыток переходит в барьер.","Первый ход опутывает врага и срывает его удар."],
+  ["Ворон","Отрава","Четыре хода яд наносит по 55% атаки. Пока яд действует, зверь не может лечиться.","Действие яда длится шесть ходов."],
+  ["Сол","Рассвет","Удар наносит 150% атаки и ещё двойную величину накопленного барьера. Барьер исчезает.","Сохраняет половину барьера."],
+  ["Искра","Пламя","Дракон наносит 140% атаки и поджигает цель на два хода. На отравленной цели взрывает все остатки яда.","Добавляет два хода горения."],
 ];
 
+const schools = ["Стражи", "Авангард"];
+const roles = [
+  ["Стрелок","Помечает цель. Следующий удар по ней нанесёт на 3 больше.","Первый обычный удар становится критическим."],
+  ["Защитник","Даёт 3 щита союзнику с наименьшим здоровьем.","Герой начинает бой с барьером в 12% здоровья."],
+  ["Целитель","Лечит самого раненого на 4.","Три хода лечения в начале боя."],
+  ["Дуэлянт","Бьёт на 3 сильнее по цели с половиной здоровья или меньше.","«Раскол» готов сразу."],
+  ["Чародей","Наносит по 2 урона остальным врагам.","Враг горит первые два хода."],
+  ["Ловчий","Ослабляет следующий удар цели на 3.","Первый удар врага вдвое слабее."],
+];
+const rolesById = [0,1,2,3,3,4,5,2,1,0,3,1,2,5,2,5,0,4];
+const roleOf = i => roles[rolesById[i]];
+const blankRoster = () => Array(allies.length).fill(0);
 function newCompany() {
-  return { copies: Array(9).fill(0), team: [], seals: 3, minutes: 0 };
+  return { copies:blankRoster(), team:[], seals:3, minutes:0, bond:blankRoster(),
+    school:1, tour:0, squads:[[],[],[]], match:null };
+}
+function expandCompany(c) {
+  if(c.copies.length===9) {
+    c.copies.push(...Array(9).fill(0));
+    c.seals+=3;
+    c.school=1;
+  }
+  return {...newCompany(),...c};
 }
 function validateCompany(c, check, integer) {
-  check(Array.isArray(c?.copies) && c.copies.length === allies.length);
-  const copies = c.copies.map(n => integer(n, 3));
-  check(Array.isArray(c.team) && c.team.length <= 2 && new Set(c.team).size === c.team.length);
-  const team = c.team.map(i => integer(i, 8));
-  check(team.every(i => copies[i]));
-  return { copies, team, seals: integer(c.seals), minutes: integer(c.minutes, 119) };
+  check(Array.isArray(c?.copies) && [9,allies.length].includes(c.copies.length));
+  const size=c.copies.length;
+  const copies=c.copies.map(n=>integer(n,3));
+  function lineup(ids) {
+    check(Array.isArray(ids) && ids.length<=3 && new Set(ids).size===ids.length);
+    const team=ids.map(i=>integer(i,size-1));
+    check(team.every(i=>copies[i]));
+    return team;
+  }
+  const clean=expandCompany({copies,team:lineup(c.team),seals:integer(c.seals),minutes:integer(c.minutes,119)});
+  if(size===9) return clean;
+  check(Array.isArray(c.bond) && c.bond.length===size);
+  clean.bond=c.bond.map(n=>integer(n,15));
+  clean.school=integer(c.school,1);
+  clean.tour=integer(c.tour,fixtures.length);
+  check(Array.isArray(c.squads) && c.squads.length===3);
+  clean.squads=c.squads.map(lineup);
+  if(c.match!=null) {
+    const ids=lineup(c.match.ids), history=c.match.history;
+    check(ids.length===3 && typeof history==="string" && /^[0-8]{0,17}$/.test(history));
+    const level=integer(c.match.level,Math.min(clean.tour,fixtures.length-1));
+    check(Array.isArray(c.match.ranks) && c.match.ranks.length===3);
+    const ranks=c.match.ranks.map(n=>integer(n,4));
+    clean.match={ids,level,history,ranks};
+    const duel=replayMatch(clean.match);
+    check(duel && !duel.result);
+  }
+  return clean;
 }
 function grantSeals(c, count) {
-  const gain = Math.min(count, 27 - c.copies.reduce((a,b) => a+b,0) - c.seals);
-  c.seals += Math.max(0, gain);
-  return Math.max(0, gain);
+  const grant=Math.max(0, Math.min(count, 3*allies.length-c.copies.reduce((a,b)=>a+b,0)-c.seals));
+  c.seals+=grant;
+  return grant;
+}
+function earnBond(ids,n) {
+  for(const id of ids) s.company.bond[id]=Math.min(15,s.company.bond[id]+n);
+}
+function command(f) {
+  const c=s.company, id=c.team[0];
+  if(!(c.bond[id]>=5)) return;
+  f.cast="Командир · "+allies[id][0];
+  switch(rolesById[id]) {
+    case 0: f.mark=true; break;
+    case 1: f.barrier=Math.ceil(f.a.health*.12); break;
+    case 2: f.regen=3; break;
+    case 3: f.charge=0; break;
+    case 4: f.burn=2; break;
+    case 5: f.chain=1; break;
+  }
 }
 function face(i) {
-  return `<i class="allyFace" style="background-position:${i%3*50}% ${Math.floor(i/3)*50}%"></i>`;
+  return `<i class="allyFace${i>=9?" vanguard":""}" style="background-position:${i%3*50}% ${Math.floor(i%9/3)*50}%"></i>`;
+}
+function schoolIds(group) {
+  return Array.from({length:9},(_,j)=>group*9+j);
 }
 function allyCard(i) {
-  const {team,copies} = s.company;
-  const pos = team.indexOf(i);
-  return button("inspectAlly:"+i, face(i) + `<b>${allies[i][0]}</b><small>${!copies[i] ? "Не призван" : pos >= 0 ? "В бою · " + (pos+1) : allies[i][1]}</small>`,
-    "allyCard" + (copies[i] ? "" : " fog") + (pos >= 0 ? " chosen" : "") + (copies[i]===3 ? " awake" : ""));
+  const {team,copies}=s.company;
+  const pos=team.indexOf(i);
+  return button("inspectAlly:"+i, face(i) + `<b>${allies[i][0]}</b><small>${roleOf(i)[0]}</small>
+    <span class="pips">${"◆".repeat(copies[i])}${"◇".repeat(3-copies[i])}</span>${pos>=0?`<em>${pos+1}</em>`:""}`,
+    "allyCard"+(copies[i]?"":" fog")+(pos>=0?" chosen":"")+(copies[i]===3?" awake":""));
+}
+function lineFaces(ids) {
+  return Array.from({length:3},(_,k)=>ids[k]===undefined ? '<i class="emptyFace">+</i>' : face(ids[k])).join("");
 }
 function company() {
-  const {seals,copies,team} = s.company;
-  const full = copies.every(n => n===3);
-  modal("Спутники", `<div class="roster">
-    <div class="sealBar"><b>Печати · ${seals}</b>${button("summon",full ? "Все пробуждены" : "Призвать карту","primary",seals && !full ? "" : "disabled")}</div>
-    <p>${team.length ? "В бою · "+team.map(i=>allies[i][0]).join(" и ") : "Первые две карты сразу вступят в бой."} · ${copies.filter(Boolean).length}/9</p>
-    <div class="allyGrid">${allies.map((_,i)=>allyCard(i)).join("")}</div>
-    <p>Нажмите на карту, чтобы сменить состав. У каждого спутника один приём на бой. На авто спутники сами выбирают момент.</p>
-    <details><summary>Где найти печати и как работает призыв</summary>
-    <p>Одна печать за каждые три новых этапа кампании, победу в крепости похода или 120 минут собранной добычи AFK. До следующей печати AFK · ${120-s.company.minutes} мин.</p>
-    <p>Первые три карты разные. Дальше у всех непробуждённых карт равные шансы. Три копии открывают новый эффект. После накопления печатей на всю коллекцию выдача прекращается.</p></details></div>`);
+  const c=s.company, ids=schoolIds(c.school);
+  const count=ids.filter(i=>c.copies[i]).length;
+  const leader=c.team[0];
+  const full=ids.every(i=>c.copies[i]===3);
+  modal("Спутники",`<section class="roster">
+    <div class="companyPanel"><div class="orderLinks">
+    ${button("squads",'<span>'+lineFaces(c.team)+'</span><b>Мой отряд</b><small>Составы и командир</small>',"formationLink")}
+    ${button("tourney",'<b>Турнир 3 × 3</b><small>'+(c.match?"Продолжить бой":"Победы · "+c.tour+" / "+fixtures.length)+'</small>',"tourneyLink")}
+    </div>
+    <div class="schoolTabs">${schools.map((name,j)=>button("school:"+j,name+" · "+schoolIds(j).filter(i=>c.copies[i]).length+"/9","",'aria-pressed="'+(j===c.school)+'"')).join("")}</div>
+    <div class="sealBar"><b>Печати · ${c.seals}</b>${button("summon",full?"Все пробуждены":"Призвать","primary",c.seals&&!full?"":"disabled")}${button("batch","×3","",c.seals>=3&&!full?"":"disabled")}</div>
+    <div class="commandNote">${leader===undefined?"Призовите тройку, чтобы выйти на турнир.":`Командир · ${allies[leader][0]}<br>${c.bond[leader]>=5?roleOf(leader)[2]:"Верность "+c.bond[leader]+"/5 до открытия умения"}`}</div>
+    </div>
+    <div class="allyGrid">${ids.map(allyCard).join("")}</div>
+    <details><summary>Призыв и печати</summary>
+    <p>Призыв идёт из выбранной группы. Первые три карты каждой группы разные. Затем шансы всех карт с менее чем тремя копиями равны. Третья копия пробуждает приём. Массовый призыв стоит по печати за карту.</p>
+    <p>Собрано ${count} из 9. Первые три разных спутника вступают в отряд. Нажмите на карту, чтобы узнать её приём или заменить бойца.</p>
+    <p>Печати дают за турнир, охоту, каждые три новых этапа кампании, победу в крепости и каждые 120 минут добычи AFK. До следующей · ${120-c.minutes} мин. Лимит равен числу недостающих копий.</p></details>
+    </section>`,"",true);
+}
+function school(i) {
+  if(!schools[i]) return;
+  s.company.school=i;
+  update(company);
+}
+function drawCard() {
+  const c=s.company, ids=schoolIds(c.school);
+  const first=ids.filter(i=>c.copies[i]).length<3;
+  const pool=ids.filter(i=>c.copies[i]<(first?1:3));
+  if(!c.seals || !pool.length) return null;
+  const i=pool[Math.floor(Math.random()*pool.length)];
+  c.seals--;
+  if(++c.copies[i]===1 && c.team.length<3) c.team.push(i);
+  return i;
 }
 function summon() {
-  const c = s.company;
-  const first = c.copies.filter(Boolean).length < 3;
-  const pool = allies.map((_,i)=>i).filter(i=>c.copies[i] < (first ? 1 : 3));
-  if (!c.seals || !pool.length) return;
-  const i = pool[Math.floor(Math.random()*pool.length)];
-  c.seals--;
-  if (++c.copies[i] === 1 && c.team.length<2) c.team.push(i);
-  save();
-  home();
-  inspectAlly(i,true);
-  sound(820,0.6);
+  const i=drawCard();
+  if(i===null) return;
+  update(()=>inspectAlly(i,true));
+  sound(820,.6);
 }
-function inspectAlly(i, reveal=false) {
-  const [name,skill,info,upgrade] = allies[i];
-  const {team,copies,seals} = s.company;
-  const count = copies[i];
-  const choices = !count ? "" : team.includes(i) ? button("swap:"+i,"Из отряда") :
-    team.length<2 ? button("swap:"+i,"В отряд") : team.map((j,k)=>button("swap:"+(i+9*(k+1)),"Вместо · "+allies[j][0])).join("");
-  modal(reveal ? ["","Новый спутник","Вторая копия","Пробуждение"][count] : name,
-    `<div class="allyDetail ${reveal ? "revealed" : ""}">${face(i)}
-    <h3>${name} · ${skill}</h3>
-    <b>${team.includes(i) ? "В отряде · " : ""}${count}/3</b>
-    <p>${info}</p><p class="${count===3 ? "lit" : ""}">Пробуждение · ${upgrade}</p>
+function batch() {
+  const pulls=[];
+  for(let n=0;n<3;n++) {
+    const i=drawCard();
+    if(i===null) break;
+    pulls.push([i,s.company.copies[i]]);
+  }
+  if(!pulls.length) return;
+  save();
+  header();
+  modal("Призыв",`<div class="triple">${pulls.map(([i,n])=>button("inspectAlly:"+i,face(i)+"<b>"+allies[i][0]+"</b><small>"+["","Новая карта","Копия · 2/3","Пробуждение"][n]+"</small>","allyCard")).join("")}</div>
+    <p>Потрачено печатей · ${pulls.length}. Осталось · ${s.company.seals}</p>
+    ${button("squads","Собрать отряд","primary")}${button("company","К коллекции","line")}`,"company");
+}
+function inspectAlly(i,reveal=false) {
+  const [name,skill,info,upgrade]=allies[i];
+  const {team,copies,seals,bond}=s.company;
+  const count=copies[i], r=roleOf(i);
+  const choices=!count?"":team.includes(i)?button("swap:"+i,"Из отряда")+(team[0]!==i?button("lead:"+i,"В командиры"):""):
+    team.length<3?button("swap:"+i,"В отряд"):team.map((j,k)=>button("swap:"+(i+allies.length*(k+1)),"Вместо<br>"+allies[j][0])).join("");
+  modal(reveal?["","Новый спутник","Вторая копия","Пробуждение"][count]:name,
+    `<div class="allyDetail ${reveal?"revealed":""}">${face(i)}
+    <h3>${name} · ${r[0]}</h3>
+    <b>${team[0]===i?"Командир · ":team.includes(i)?"В отряде · ":""}Копии ${count}/3</b>
     <div class="swap">${choices}</div>
-    ${reveal && seals ? button("summon","Ещё призыв · "+seals,"primary") : ""}
-    ${button("company","К коллекции","line")}</div>`, "company");
+    ${reveal && seals && schoolIds(s.company.school).some(j=>copies[j]<3)?button("summon","Ещё призыв · "+seals,"primary"):""}
+    <p><b>${skill}.</b> ${info}</p><p class="${count===3?"lit":""}">Пробуждение · ${upgrade}</p>
+    <p><b>Турнир.</b> ${r[1]}</p>
+    <p class="${bond[i]>=5?"lit":""}"><b>Верность ${bond[i]}/15.</b> Командир с 5 очками даёт эффект в бою. ${r[2]}</p>
+    ${button("company","К коллекции","line")}</div>`,"company");
 }
 function swap(code) {
-  const c = s.company, i = code%9, slot = Math.floor(code/9)-1;
-  if (!c.copies[i]) return;
-  if (c.team.includes(i)) c.team.splice(c.team.indexOf(i),1);
-  else if (c.team.length<2) c.team.push(i);
-  else if (slot===0 || slot===1) c.team[slot]=i;
-  save();
-  home();
-  company();
+  const c=s.company, i=code%allies.length, slot=Math.floor(code/allies.length)-1;
+  if(!c.copies[i]) return;
+  if(c.team.includes(i)) c.team.splice(c.team.indexOf(i),1);
+  else if(c.team.length<3) c.team.push(i);
+  else if(slot>=0 && slot<3) c.team[slot]=i;
+  update(company);
 }
-
+function lead(i) {
+  const t=s.company.team;
+  if(!t.includes(i)) return;
+  t.unshift(t.splice(t.indexOf(i),1)[0]);
+  update(squads);
+}
+function squads() {
+  const c=s.company;
+  modal("Мой отряд",`<div class="squads">
+    ${c.team.map((i,j)=>button("inspectAlly:"+i,face(i)+`<span><b>${allies[i][0]}</b> · ${j?"Боец":"Командир"}<small>${roleOf(i)[0]} · Верность ${c.bond[i]}/15</small></span>`+icon("chevron-right"),"trooper")).join("")}
+    ${c.team.length<3?button("company","+ Выбрать спутника","line"):""}
+    ${c.team.length?`<p>Командир · ${c.bond[c.team[0]]>=5?"Активно":"Откроется при верности 5"}. ${roleOf(c.team[0])[2]}</p>`:""}
+    <h3>Сохранённые составы</h3>
+    ${c.squads.map((ids,j)=>`<div class="squadRow"><span>${lineFaces(ids)}</span>${button("recall:"+j,"Взять","",ids.length?"":"disabled")}${button("storeTeam:"+j,ids.length?"Заменить":"Записать","",c.team.length?"":"disabled")}</div>`).join("")}
+    <p>Первая позиция командует в боях героя. Победа вместе даёт каждому 1 очко верности, на турнире — 2. На турнире каждая повторная копия, а также 5 и 15 очков верности дают по 1 здоровью.</p>
+    ${button("tourney","Турнир · 3 × 3","primary")}</div>`,"company");
+}
+function storeTeam(i) {
+  const c=s.company;
+  if(!c.team.length || !c.squads[i]) return;
+  c.squads[i]=c.team.slice();
+  update(squads);
+}
+function recall(i) {
+  const c=s.company;
+  if(!c.squads[i]?.length) return;
+  c.team=c.squads[i].slice();
+  update(squads);
+}
 function hand() {
   return s.company.team.map(i=>button("playAlly:"+i,face(i)+`<span>${allies[i][0]}<small>${allies[i][1]}</small></span>`,"playCard")).join("");
 }
@@ -93,18 +227,21 @@ function renderHand(f) {
   if (!s.company.team.length) return;
   for (const i of s.company.team) {
     const b = $('[data-a="playAlly:'+i+'"]');
-    b.disabled = f.used.has(i) || f.paused;
+    b.disabled = f.used.has(i) || f.paused || (i===12 && f.echo==null);
     b.querySelector("small").textContent = f.used.has(i) ? "Сыграно" : allies[i][1];
   }
   $(".effects").textContent = [f.cast, f.mark && "Метка", f.reflect && "Отражение",
     f.barrier && "Барьер "+f.barrier, f.burn && "Огонь "+f.burn, f.freeze && "Лёд "+f.freeze,
-    f.vow && "Обет"].filter(Boolean).join(" · ");
+    f.parry && "Парирование", f.poison && "Яд "+f.poison, f.regen && "Корни "+f.regen,
+    f.chain && "Цепь "+f.chain, f.vow && "Обет"].filter(Boolean).join(" · ");
 }
 function awakened(i) { return s.company.copies[i]===3; }
 function playAlly(i) {
   const f = fight;
   if (!f || f.paused || f.done || f.used.has(i) || !s.company.team.includes(i)) return;
   const plus = awakened(i), a = f.a.attack;
+  if(i===12 && f.echo==null) return;
+  if(i!==7 && i!==12) f.echo=i;
   f.used.add(i);
   let damage = 0;
   switch(i) {
@@ -123,9 +260,9 @@ function playAlly(i) {
       if(plus) f.hp=Math.min(f.a.health,f.hp+Math.ceil(Math.min(f.enemy,damage)/2));
       break;
     case 4: damage=f.enemy<=f.e.health*(plus ? .25 : .15)?f.enemy:Math.ceil(a*1.4); break;
-    case 5: f.burn=plus?4:3; break;
+    case 5: f.burn+=plus?4:3; break;
     case 6:
-      f.freeze=plus?2:1;
+      f.freeze+=plus?2:1;
       damage=f.burn*Math.ceil(a*.7)*2;
       f.burn=0;
       break;
@@ -137,6 +274,44 @@ function playAlly(i) {
       damage=a*3;
       break;
     }
+    case 9:
+      damage=Math.ceil(a*(f.mark?2.4:.9));
+      f.mark=true;
+      if(plus) f.charge=0;
+      break;
+    case 10:
+      f.parry=true;
+      break;
+    case 11:
+      if(f.barrier) damage=a*2;
+      f.barrier+=Math.ceil(f.a.health*.15);
+      if(plus) f.guard=0;
+      break;
+    case 12:
+      f.used.delete(f.echo);
+      f.echo=null;
+      if(plus) f.hp=Math.min(f.a.health,f.hp+Math.ceil(f.a.health*.15));
+      break;
+    case 13:
+      f.chain+=plus?3:2;
+      damage=a;
+      break;
+    case 14:
+      f.regen+=3;
+      if(plus) f.freeze++;
+      break;
+    case 15:
+      f.poison+=plus?6:4;
+      break;
+    case 16:
+      damage=Math.ceil(a*1.5)+f.barrier*2;
+      f.barrier=plus?Math.floor(f.barrier/2):0;
+      break;
+    case 17:
+      damage=Math.ceil(a*1.4)+f.poison*Math.ceil(a*55/100);
+      f.poison=0;
+      f.burn+=plus?4:2;
+      break;
   }
   f.cast=allies[i][0]+" · "+allies[i][1]+(damage?" −"+damage:"");
   sound(330+i*54,.28);
@@ -153,16 +328,25 @@ function playAlly(i) {
   renderFight(allies[i][1]);
 }
 function autoPlay(f,heavy) {
-  const has = i=>s.company.team.includes(i) && !f.used.has(i);
-  const ratio=f.enemy/f.e.health;
-  if(has(7)) playAlly(7);
-  if(has(8)) playAlly(8);
-  if(f.done) return;
-  if(has(2) && f.hp<=f.a.health*.7) playAlly(2);
-  if(has(0)) playAlly(0);
-  if(has(3)) playAlly(3);
-  if(has(5)) playAlly(5);
-  if(has(6) && (heavy || f.burn)) playAlly(6);
-  if(has(1) && heavy && !f.freeze) playAlly(1);
-  if(has(4) && (ratio<=.25 || f.enemy<=f.a.attack*1.4)) playAlly(4);
+  function tryCard(i,ready=true) {
+    if(!f.done && ready && s.company.team.includes(i) && !f.used.has(i)) playAlly(i);
+  }
+  tryCard(7);
+  tryCard(8);
+  tryCard(14);
+  tryCard(2,f.hp<=f.a.health*.7 || s.company.team.includes(16) || s.company.team.includes(11));
+  tryCard(11);
+  tryCard(16);
+  tryCard(0);
+  tryCard(9);
+  tryCard(3);
+  tryCard(13);
+  tryCard(15);
+  tryCard(17);
+  tryCard(5);
+  tryCard(6,heavy || f.burn);
+  tryCard(10,heavy && !f.freeze);
+  tryCard(1,heavy && !f.freeze && !f.parry);
+  tryCard(4,f.enemy/f.e.health<=(awakened(4) ? .25 : .15) || f.enemy<=f.a.attack*1.4);
+  tryCard(12,f.echo!=null);
 }

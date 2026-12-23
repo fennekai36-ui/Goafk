@@ -229,17 +229,27 @@ with sync_playwright() as pw:
         click('summon')
     click('close')
     p.reload()
-    check('s.company.copies.filter(Boolean).length===3 && s.company.team.length===2')
-    check('parseSave(JSON.stringify(s)).company.team.length===2')
+    check('s.company.copies.filter(Boolean).length===3 && s.company.team.length===3')
+    check('parseSave(JSON.stringify(s)).company.team.length===3')
     p.evaluate("""() => {
       const old = {...s}
       delete old.company
       if(parseSave(JSON.stringify(old)).company.seals!==3) throw Error('Legacy cards')
+      old.company={copies:Array(9).fill(3),team:[8,2],seals:0,minutes:41}
+      const migrated=parseSave(JSON.stringify(old))
+      const c=migrated.company
+      if(c.seals!==3 || c.minutes!==41 || c.copies.length!==18 || c.team.join()!=='8,2' || c.copies[8]!==3)throw Error('Legacy v1')
+      if(migrate(migrated).company.seals!==3) throw Error('Repeated migration')
+      c.team.push(8)
+      try {parseSave(JSON.stringify(migrated));throw Error('Duplicate team')} catch(e) {if(e.message!=='Invalid save')throw e}
       s.idle=0
       collectIdle(s,119*60000)
       if(s.company.seals || collectIdle(s,120*60000).seals!==1) throw Error('Seal')
       grantSeals(s.company,100)
-      for(let j=0;j<24;j++) summon()
+      for(let j=0;j<24;j++) drawCard()
+      if(drawCard()!==null || s.company.seals!==27)throw Error('Completed school')
+      school(0)
+      for(let j=0;j<27;j++) drawCard()
       if(s.company.copies.some(n=>n!==3) || s.company.seals) throw Error('Pool')
       const setup = (...team) => {
         s.auto=false
@@ -266,6 +276,30 @@ with sync_playwright() as pw:
       if(fight.hp!==100 || fight.barrier!==100) throw Error('Blood')
       fight.e.attack=900;tick()
       if(fight.hp!==50 || fight.used.has(8) || !fight.used.has(7)) throw Error('Revive')
+      setup(9,3,12)
+      playAlly(12)
+      if(fight.used.size)throw Error('Early echo')
+      playAlly(9);playAlly(3);playAlly(12);playAlly(3)
+      if(fight.enemy!==9210 || fight.used.size!==3)throw Error('Echo')
+      setup(10,13)
+      fight.turn=3
+      playAlly(10);playAlly(13);tick()
+      if(fight.enemy!==9500 || fight.hp!==200 || !fight.mark || fight.chain!==3)throw Error('Parry')
+      tick()
+      if(fight.hp!==195 || fight.chain!==2)throw Error('Chain')
+      setup(2,11,16)
+      s.auto=true;tick()
+      if(fight.enemy!==9170 || fight.barrier!==35)throw Error("Dawn "+fight.enemy+" "+fight.barrier)
+      setup(15,17,6)
+      s.auto=true;tick()
+      if(fight.enemy!==8870 || fight.freeze!==1 || fight.poison!==0)throw Error('Dragon')
+      setup(14,15)
+      fight.hp=100
+      playAlly(14);playAlly(15);tick()
+      if(fight.hp!==120 || fight.poison!==5 || fight.enemy!==9845)throw Error('Roots')
+      s.company.bond[11]=5
+      setup(11,10)
+      if(fight.barrier!==Math.ceil(stats(s).health*.12))throw Error('Captain')
       setup(4)
       fight.enemy=2000
       playAlly(4)
@@ -273,6 +307,50 @@ with sync_playwright() as pw:
       leave()
     }""")
     p.evaluate('Object.assign(s,newGame());home()')
+    click('company')
+    click('batch')
+    click('squads')
+    click('storeTeam:0')
+    click('inspectAlly:'+str(p.evaluate('s.company.team[1]')))
+    click('lead:'+str(p.evaluate('s.company.team[1]')))
+    check('s.company.team[0]===s.company.squads[0][1]')
+    click('recall:0')
+    check('s.company.team.join()===s.company.squads[0].join()')
+    click('tourney')
+    click('enterMatch')
+    click('chooseUnit:1')
+    click('challenge:0')
+    p.reload()
+    check('parseSave(JSON.stringify(s)).company.match.history==="3"')
+    click('company')
+    click('tourney')
+    check('document.querySelectorAll(".rivals .unit").length===3')
+    p.evaluate("""() => {
+      retireMatch()
+      const c=s.company
+      c.copies.fill(1)
+      c.team=[9,10,11]
+      const orders=['281703','17365805','27506374','28061575','17285063','82817363','0613725','17064858','858364647','828063747','172850636','71728363']
+      for(let n=0;n<12;n++){
+        const match={level:n,ids:c.team,ranks:[0,0,0],history:orders[n]}
+        if(replayMatch(match)?.result!==1)throw Error('Fixture '+n)
+      }
+      enterMatch()
+      for(const a of orders[0]){
+        chooseUnit(Math.floor(+a/3))
+        challenge(+a%3)
+      }
+      if(c.match || c.tour!==1 || c.bond[9]!==2 || s.profile.diamonds!==10 || c.seals!==1)throw Error('League')
+      c.tour=12
+      enterMatch()
+      for(const a of orders[11]){
+        chooseUnit(Math.floor(+a/3))
+        challenge(+a%3)
+      }
+      if(c.match || c.tour!==12 || s.profile.diamonds!==10 || c.seals!==1)throw Error('Repeat')
+      dialog.close()
+      Object.assign(s,newGame());home()
+    }""")
     check('document.querySelectorAll("nav button").length===6')
     click('realm')
     click('hunts')

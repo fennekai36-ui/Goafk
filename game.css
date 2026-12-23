@@ -2328,3 +2328,183 @@ nav button:hover .wildArt { transform:translateY(-4px) }
   .intro .eyebrow {color:#ffd991;text-shadow:0 1px 5px #000;letter-spacing:2px}
   .intro .step,.previewLoot {text-shadow:0 1px 5px #000}
 }
+
+/* Спутники. Турнир */
+.allyFace.vanguard {background-image:url(art/vanguard.webp)}
+.roster,.field,.squads,.league {font-size:14px}
+.orderLinks,.schoolTabs {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.orderLinks button {
+  padding:10px 0;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  gap:4px;
+  min-height:104px;
+  background-color:#0a1a23;
+  border-color:#897450;
+  color:#ffe2ae;
+  text-shadow:0 2px 6px black;
+}
+.orderLinks b {font: bold 16px Book}
+.orderLinks small {color:#ebecdf}
+.orderLinks .tourneyLink,.standards,.field .turnLog {
+  background-image:linear-gradient(transparent 8%,#06111940 40%,#030f19 98%),url(art/lists.webp);
+  background-position:center;
+  background-size:cover;
+}
+.formationLink span,.squadRow span,.lineup {display:flex;justify-content:center}
+.emptyFace {
+  display:grid;
+  place-items:center;
+  aspect-ratio:1;
+  background:#132935;
+  color:#b8cacf;
+  font:24px Book;
+}
+.formationLink i,.squadRow i,.lineup i {
+  width:40px;
+  border-radius:50%;
+  border:1px solid #d6b77c;
+  box-shadow:0 3px 7px #0007;
+}
+.formationLink i+i,.squadRow i+i {margin-left:-7px}
+.schoolTabs {gap:0;margin:13px 0 8px}
+.schoolTabs button {border:0;border-bottom:2px solid #7b8e9652;border-radius:0;color:#a6bbc9;padding:10px 2px}
+.schoolTabs [aria-pressed=true] {
+  color:#ffda8d;
+  border-color:#dfa54f;
+  background:linear-gradient(transparent,#cf8a3130);
+}
+.roster .sealBar {margin:10px 0 14px;gap:6px}
+.roster .sealBar button {width:auto;min-width:0;padding:9px 13px;font-size:14px}
+.roster .sealBar .primary {flex:1}
+.roster .sealBar b {margin-right:6px}
+.roster .allyCard {
+  background:linear-gradient(135deg,#20363e,#08141a);
+  border-radius:6px;
+  gap:0;
+  padding:0 0 6px;
+}
+.roster .allyCard .allyFace {mask-image:linear-gradient(black 74%,transparent);margin:0 0 -7px}
+.roster .allyCard.fog .allyFace {filter:saturate(.6) brightness(.77)}
+.roster .allyCard.chosen {border-color:#edc882;box-shadow:0 0 0 1px #eebe6b}
+.roster .allyCard b {position:relative;text-shadow:0 1px 5px #000}
+.roster .allyCard em,.unit em {
+  position:absolute;left:0;top:0;background:#081823e6;padding:2px 6px;
+  font:12px Man,sans-serif;color:#ffd782;border-radius:0 0 5px;
+}
+.pips {letter-spacing:2px;font-size:10px;color:#edc17a}
+.roster .allyCard.fog .pips {color:#87969e}
+.roster details,.field details {margin-top:16px}
+.field summary,.roster summary {color:#f5ce8c;cursor:pointer}
+.allyDetail .swap {margin-top:10px}
+.allyDetail p {text-align:left}
+.triple,.friends,.rivals {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.triple {margin:12px auto}
+@media (prefers-reduced-motion:no-preference) {
+ .triple button {animation:revealAlly .55s both}
+ .triple button:nth-child(2) {animation-delay:.15s}
+ .triple button:nth-child(3) {animation-delay:.3s}
+}
+.trooper {width:100%;margin-bottom:6px;text-align:left;justify-content:flex-start;padding:6px;gap:12px}
+.trooper .allyFace {width:54px}
+.trooper svg {margin-left:auto}
+.trooper small {display:block;margin-top:3px;color:#b1ccce}
+.squadRow {display:flex;align-items:center;padding:8px 0;gap:6px;border-bottom:1px solid var(--line)}
+.squadRow span {margin-right:auto}
+.squadRow button {padding:9px;font-size:13px}
+.league {text-align:center}
+.standards {
+  min-height:135px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  color:#ffe5af;
+  margin-bottom:12px;
+}
+.standards h3 {margin:4px 0 12px}
+.lineup {gap:12px}
+.lineup i {width:min(20vw,82px);border-radius:50% 50% 6px 6px}
+.league small {display:block;line-height:1.55}
+.unit {display:flex;flex-direction:column;gap:2px;padding:0 0 6px;overflow:hidden;font-size:13px}
+.unit .allyFace {width:100%;border-radius:0}
+.unit b {font:14px Book;color:#ffe5bc}
+.unit small {font-size:11px}
+.unit span {color:#ade7cd}
+.unit:disabled:not(.fallen) {opacity:.68}
+.unit.fallen {filter:grayscale(1);opacity:.37}
+.rivals .unit span,.rivals .selected small {color:#ffb69e}
+.rivals .selected {border-color:#fb8d65;box-shadow:0 0 12px #fb754940}
+.friends .selected {border-color:#f8cc77;box-shadow:inset 0 -3px #f8cc77,0 0 10px #e8ad5252}
+.field .turnLog {
+  text-align:center;
+  margin:8px 0;
+  padding:16px 2px 7px;
+  text-shadow:0 1px 4px #000,0 1px 8px #000;
+  font-size:12px;
+}
+.orders {margin-bottom:10px;text-align:center;color:#ffdc94}
+.orderInfo {padding:10px 0;line-height:1.5}
+.orderInfo b {color:#f5cb86}
+.field>small {color:#b4cad0}
+@media(max-width:480px) {
+  dialog:has(.roster,.squads,.field,.triple) .body {padding:12px}
+  .orderLinks button {min-height:90px;padding:8px 0}
+  .orderLinks b {font-size:14px}
+  .orderLinks small,.unit small {font-size:10px}
+  .squadRow i,.formationLink i {width:33px}
+  .squadRow button {padding:8px 6px;font-size:12px}
+  .unit {font-size:12px}
+  .unit b {font-size:13px}
+  .schoolTabs button {font-size:13px}
+  .roster .sealBar button {padding:9px 10px;font-size:13px}
+  .hand:has(:nth-child(3)) .playCard {flex-direction:column;gap:2px;padding:4px 0;min-width:0}
+  .hand:has(:nth-child(3)) .playCard small {font-size:10px}
+  .hand:has(:nth-child(3)) .playCard i {width:32px}
+}
+@media(max-height:740px) {
+  .battle:has(.hand) #combatLog {min-height:22px;margin:5px 0}
+  .battle:has(.hand) .photo {width:min(88px,100%);height:auto;margin:auto}
+  .battle:has(.hand) .duel {margin:6px auto}
+  .field .unit .allyFace {width:min(100%,13svh)}
+}
+.unit .aimHit {
+  position:absolute;right:0;top:0;padding:3px 5px;
+  color:#fff1cf;background:#751f19eb;
+  border-radius:0 0 0 5px;font-size:12px;
+}
+.unitBar {width:100%;height:4px;background:#020b0e;margin-top:-2px}
+.unitBar i {display:block;height:100%;background:#76d6c1}
+.rivals .unitBar i {background:#d2654e}
+.commandNote {display:none;color:#b9d1da;line-height:1.55}
+@media(min-width:761px) {
+  .roster {display:grid;grid-template-columns: minmax(255px, .8fr) 1.2fr;gap:12px 20px}
+  .roster .orderLinks {grid-template-columns:1fr}
+  .roster .schoolTabs {margin-top:20px}
+  .roster .allyGrid {grid-area:1/2/3/3;align-self:start}
+  .commandNote {display:block;padding:12px 0;border-block:1px solid var(--line);margin-top:18px}
+  .roster details {align-self:start;margin:0}
+  .roster .allyCard .allyFace {width:min(100%,17vh)}
+  .roster .allyCard {justify-content:flex-start}
+}
+@media(max-width:760px) {
+  dialog.wide:has(.roster) {width:min(94vw,480px)}
+  .roster .allyCard {
+    position:relative;
+    aspect-ratio:.86;
+    justify-content:flex-end;
+    overflow:hidden;
+    padding:0 0 4px;
+  }
+  .roster .allyCard .allyFace {
+    position:absolute;
+    inset:0 0 auto;
+    mask-image:linear-gradient(black 49%,transparent 93%);
+  }
+  .roster .allyCard small,.roster .allyCard b {position:relative;text-shadow:0 1px 5px #000}
+  .roster .allyCard .pips {
+    position:absolute;top:0;right:0;
+    padding:2px 3px;background:#081823bd;border-bottom-left-radius:5px;font-size:9px;
+  }
+  .roster .allyCard.fog .pips {display:none}
+}
