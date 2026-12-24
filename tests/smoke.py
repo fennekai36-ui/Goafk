@@ -47,22 +47,23 @@ with sync_playwright() as pw:
     check('!s.trip&&s.gold===163&&s.bag.metal===25')
     click('close')
     p.evaluate("""() => {
-        s.skills=[8,8,2]
+        s.skills=[80,80,2]
         beginJourney()
-        for(let i=0;i<3;i++){
-            march(1)
+        for(let i=0;i<8;i++){
+            march(0)
             while(fight)tick()
-            if(i<2)bless(2)
+            if(i<7)bless(2)
         }
         bank()
     }""")
-    check('s.trips===1&&!s.trip&&s.stage===0&&s.profile.diamonds===14&&s.gold===421')
+    check('s.trips===1&&!s.trip&&s.stage===0&&s.profile.diamonds===5&&s.gold===507')
     p.evaluate("localStorage.clear()")
     p.reload()
     click('quests')
     click('claim:0')
     click('close')
     click('skills')
+    click('skillTab:2')
     click('learn:0')
     click('close')
     click('battle')
@@ -122,7 +123,7 @@ with sync_playwright() as pw:
     p.evaluate("""() => {
         Object.assign(s,newGame(),{auto:true,sound:false,forge:0});
         Math.random=()=>.44;
-        for(let i=0;i<27;i++){
+        for(let i=0;i<30;i++){
             start(i);
             while(!fight.done)tick();
             if(s.stage!==i+1)throw Error('Defeat at '+i);
@@ -130,7 +131,7 @@ with sync_playwright() as pw:
             act('best',0);dialog.close()
             if(i%2===0){act('learn',0);dialog.close()}
         }
-        if(s.level!==23||s.xp!==442)throw Error('Campaign XP');
+        if(s.level!==25||s.xp!==1006)throw Error('Campaign XP');
         for(let i=1;i<=8;i++){
             start(0,i);
             while(!fight.done)tick();
@@ -138,7 +139,7 @@ with sync_playwright() as pw:
             leave();
         }
     }""")
-    check('s.stage===27&&s.arena===8&&s.bag.items.length===25&&s.bag.metal>0')
+    check('s.stage===30&&s.arena===8&&s.bag.items.length===25&&s.bag.metal>0')
     check('s.kills.every(n=>n>0)&&s.level>23')
     check('parseSave(JSON.stringify(s)).kills.every(n=>n>0)')
     check('battleXP(s,0)===34&&needed(2)===124')
@@ -214,14 +215,14 @@ with sync_playwright() as pw:
       if(parseSave(JSON.stringify(old)).north.ranks.some(Boolean)) throw Error('Migration')
       for(let i=0;i<3;i++) for(let j=0;j<6;j++) rebuild(i)
       const copy=parseSave(JSON.stringify(s))
-      if(copy.north.ranks.join()!=='5,5,5') throw Error('Cap')
-      if(idleReward({...copy,idle:0},600*60000).metal!==240) throw Error('Limit')
-      copy.north.ranks[2]=6
+      if(copy.north.ranks.join()!=='7,7,6') throw Error('Extended ranks')
+      if(idleReward({...copy,idle:0},600*60000).metal!==336) throw Error('Limit')
+      copy.north.ranks[2]=-1
       try { parseSave(JSON.stringify(copy)) } catch { return }
       throw Error('Invalid rank')
     }""")
     click('assign:2')
-    check('s.north.duty===2 && idleReward({...s,idle:0},60000).xp===7')
+    check('s.north.duty===2 && idleReward({...s,idle:0},60000).xp===9')
     click('close')
     p.evaluate('Object.assign(s,newGame());home()')
     click('company')
@@ -245,12 +246,13 @@ with sync_playwright() as pw:
       s.idle=0
       collectIdle(s,119*60000)
       if(s.company.seals || collectIdle(s,120*60000).seals!==1) throw Error('Seal')
-      grantSeals(s.company,100)
+      grantSeals(s.company,50)
       for(let j=0;j<24;j++) drawCard()
       if(drawCard()!==null || s.company.seals!==27)throw Error('Completed school')
       school(0)
       for(let j=0;j<27;j++) drawCard()
       if(s.company.copies.some(n=>n!==3) || s.company.seals) throw Error('Pool')
+      s.growth.xp.fill(0)
       const setup = (...team) => {
         s.auto=false
         s.company.team=team
@@ -342,7 +344,8 @@ with sync_playwright() as pw:
       }
       if(c.match || c.tour!==1 || c.bond[9]!==2 || s.profile.diamonds!==10 || c.seals!==1)throw Error('League')
       c.tour=12
-      enterMatch()
+      c.match={ids:[9,10,11],level:11,history:"",ranks:[0,0,0]}
+      showMatch()
       for(const a of orders[11]){
         chooseUnit(Math.floor(+a/3))
         challenge(+a%3)
@@ -372,7 +375,7 @@ with sync_playwright() as pw:
         if(s.hunts[i]!==level+1)throw Error('Hunt '+i+' '+level)
       }
       track(2)
-      for(const a of paths[2][2])bolt(Number(a))
+      for(const a of paths[2][0])bolt(Number(a))
       if(s.profile.diamonds!==90)throw Error('Repeated trophy')
       track(0)
       for(const a of '0000')bolt(Number(a))

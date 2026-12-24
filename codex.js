@@ -16,16 +16,16 @@ function mastery() {
       branches
         .map(
           ([k, t, d, n], i) =>
-            `<div class="row">${icon(k)}<div>${t} · ${s.mastery[i]}<p>+${n}% ${d} за очко</p></div>${button("invest:" + i, icon("plus"), "", 'aria-label="' + t + '" ' + (!available || (i === 2 && s.mastery[i] >= 9) ? "disabled" : ""))}</div>`,
+            `<div class="row">${icon(k)}<div>${t} · ${s.mastery[i]}<p>+${n}% ${d} за очко</p></div>${button("invest:" + i, icon("plus"), "", 'aria-label="' + t + '" ' + (!available ? "disabled" : ""))}</div>`,
         )
         .join("") +
       button("respec", "Вернуть очки бесплатно", "line") +
-      "<p>Точность можно развить до 9 ур. Общий шанс критического удара ограничен 85%.</p>",
+      "<p>После 85% шанса крита избыток увеличивает критический урон.</p>",
     "hero",
   );
 }
 function invest(i) {
-  if (unspent(s) > 0 && (i !== 2 || s.mastery[i] < 9)) {
+  if (unspent(s) > 0) {
     s.mastery[i]++;
     update(mastery);
   }
@@ -104,10 +104,11 @@ function pin(i) {
   update(() => item(i, false));
 }
 function journal(i) {
-  const ids = [0, 9, 1, 10, 11, 2].map((n) => n + i * 3);
+  const ids = [0, 9, 1, 10, 11, 2].map((n) => n + (i%3) * 3);
   modal(
     "Бестиарий",
-    `<div class="albumTop">${button("journal:" + ((i + 2) % 3), icon("chevron-left"), "tiny", 'aria-label="Назад"')}<h3>${chapters[i].name}</h3>${button("journal:" + ((i + 1) % 3), icon("chevron-right"), "tiny", 'aria-label="Далее"')}</div>` +
+    `<div class="albumTop">${button("journal:" + ((i+24)%25), icon("chevron-left"), "tiny", 'aria-label="Назад"')}<h3>${chapters[i].name}</h3>${button("journal:" + ((i+1)%25), icon("chevron-right"), "tiny", 'aria-label="Далее"')}</div>` +
+      `<div class="row"><i class="lordPic" style="--region:${atlasPos(i)}"></i><div>${chapters[i].lord}<p>${traits[campaignStage(regions[i].end-1).id][1]}</p></div></div>`+
       ids
         .map(
           (id) =>

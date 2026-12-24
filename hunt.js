@@ -42,40 +42,44 @@ const atlas = (i) => `<i class="wildArt wArt${i}" aria-hidden="true"></i>`;
 function realm() {
   const links = [
     ["map","Карта глав","Глава "+roman[selected],4],
-    ["hunts","Охота",s.trailRun ? "Продолжить" : "Трофеи · "+s.hunts.reduce((a,b)=>a+b,0)+"/9",5],
+    ["echoes","Эхо стражей","Испытание "+(s.growth.elite+1),5],
     ["north","Северный тракт",s.north.ranks.some(Boolean) ? dutyLabel() : "Построить мельницу",6],
-    ["journey","Поход",s.trip ? "Продолжить" : "За печатью стража",8],
-    ["arena","Арена",s.arena+" из 8 побед",7],
+    ["journey","Поход",s.trip ? "Продолжить" : "8 · 12 · 16 переходов",8],
+    ["arena","Арена","Лига "+(1+Math.floor(s.arena/8)),7],
     ["journal:"+selected,"Бестиарий","Изучено · "+s.kills.filter(Boolean).length+"/18",null],
   ];
-  modal("Мир",'<div class="realm">'+links.map(([key,title,detail,i])=>
+  const target=today()%3;
+  modal("Мир",button("hunts",atlas(target)+`<span><small>СОБЫТИЕ ДНЯ</small><b>${s.trailRun?"Продолжить охоту":"Охота · "+hunts[target][0]}</b></span>`+icon("chevron-right"),"eventLink")+'<div class="realm">'+links.map(([key,title,detail,i])=>
     button(key,(i===null ? painted(2) : atlas(i))+`<b>${title}</b><small>${detail}</small>`,"destination")
   ).join("")+"</div>");
 }
 
 function huntBoard() {
   if (s.trailRun) return showHunt();
+  const target=today()%3,done=s.growth.huntDay>=today();
   modal("Охота",`<div class="huntBoard">
-    <p>У вас три сердца и восемь ходов. Победите с одним арбалетом. Уровень героя и снаряжение здесь не влияют на бой.</p>
+    <div class="huntEvent">${atlas(target)}<div><small>ДО ПОЛУНОЧИ UTC</small><h3>${hunts[target][0]}</h3>
+    <p>${done?"Награда дня получена":"Трактат мастера и 3 билета за победу"}</p>
+    ${button("track:"+target,"Выследить","primary")}</div></div>
+    <p>Три сердца, восемь ходов, один арбалет. Вы стреляете первым. Каждый день цель меняется.</p>
     ${hunts.map(([name,place],i)=>button("track:"+i,atlas(i)+
-      `<span><b>${name}</b><small>${place}</small><strong>${"◆".repeat(s.hunts[i])}${"◇".repeat(3-s.hunts[i])}</strong></span>`+
-      icon("chevron-right"),"quarry")).join("")}
-    <p>За каждую первую победу на новой сложности вы получите 10 алмазов и печать, если коллекция ещё не собрана. Три победы над зверем откроют его портрет для профиля.</p>
-    ${s.hunts.includes(3) ? button("badges","Портреты охотника","line") : ""}
+      `<span><b>${name}</b><small>${place}</small><strong>Победы · ${s.hunts[i]}</strong></span>`+icon("chevron-right"),"quarry")).join("")}
+    <details><summary>Награды и правила</summary><p>Первые три победы над каждым зверем дают по 10 алмазов и печати. Затем испытания повторяются и приносят полевые записи. Каждая пятая победа приносит учебник. Усиления героя здесь не действуют.</p></details>
+    ${s.hunts.some(n=>n>=3)?button("badges","Портреты охотника","line"):""}
     </div>`,"realm");
 }
 function badges() {
-  modal("Портреты охотника",hunts.map(([name],i)=>s.hunts[i]===3 ?
+  modal("Портреты охотника",hunts.map(([name],i)=>s.hunts[i]>=3 ?
     button("badge:"+i,atlas(i)+name+(s.badge===i?" ✓":""),"quarry"):"").join("")+
     button("badge:3","Вернуть портрет героя","line"),"hunts");
 }
 function badge(i) {
-  if(i!==3 && s.hunts[i]!==3) return;
+  if(i!==3 && s.hunts[i]<3) return;
   s.badge=i;
   update(badges);
 }
 function replayHunt(i, history, levels) {
-  const level = Math.min(2,levels[i]);
+  const level = levels[i]%3;
   const path = hunts[i][2][level], max = huntHealth[i][level];
   let h = {i,level,path,max,hp:max,hearts:3,focus:0,turn:0,log:"Зверь на тропе"};
   for (const a of history) {
@@ -99,14 +103,15 @@ function showHunt() {
   modal(hunts[i][0]+" · "+roman[h.level],`<div class="hunt">
     <div class="huntScene">${atlas(i)}<div><b>${h.hp} / ${h.max}</b><div class="meter"><i style="width:${100*h.hp/h.max}%"></i></div></div></div>
     <div class="huntTrack"><b>${"♥".repeat(h.hearts)}${"♡".repeat(3-h.hearts)}</b><span>Ход ${h.turn+1} / 8</span></div>
-    <small role="status">${h.log}</small>
+    <div class="huntClock">${Array.from(h.path,(m,k)=>`<span class="${k<h.turn?"spent":k===h.turn?"now":""}" title="${moves[m][0]}">${["○","✦","☠","⬟","◎","✚"][m]}</span>`).join("")}</div>
+    <small role="status">${h.log} · Прицел ${h.focus}/2</small>
     <h3>${name}</h3><div>${hint}</div>
     <p>${next ? "Далее · "+moves[next][0] : "Последний ход. Зверь уйдёт!"}</p>
     <div class="huntActions">
     ${button("bolt:0","Выстрел<small>Урон · "+damage+"</small>","primary")}
     ${button("bolt:1","Прицел<small>"+(h.focus===2?"Предел":"Урон → "+bolts[h.focus+1])+"</small>","",h.focus===2?"disabled":"")}
     ${button("bolt:2","Уворот<small>Без ран</small>")}</div>
-    <p>Прицел усиливает следующий выстрел. Уворот сохраняет прицел. Вы стреляете первым.</p>
+    <details><summary>Очередь ходов и прицел</summary><p>Уворот сохраняет прицел. Выстрел сбрасывает его. Урон болта · 2, 5 или 9.</p>${moves.map(([n,d],i)=>"<p>"+["○","✦","☠","⬟","◎","✚"][i]+" "+n+" · "+d+"</p>").join("")}</details>
     ${button("abandon","Прервать охоту","line")}</div>`);
 }
 function abandon() {
@@ -127,18 +132,28 @@ function bolt(action) {
   }
   const i=r.i, won=!h.hp;
   s.trailRun=null;
-  let prize=won ? "Высшая сложность уже пройдена." : h.hearts ? "Зверь ушёл с тропы." : "Вы потеряли все сердца.";
-  if(won && s.hunts[i]<3) {
-    s.hunts[i]++;
-    s.profile.diamonds+=10;
-    prize="+10 алмазов"+(grantSeals(s.company,1)?" · +1 печать":"");
+  let prize=h.hearts?"Зверь ушёл с тропы.":"Вы потеряли все сердца.";
+  if(won){
+    countDaily(s,3);
+    const wins=++s.hunts[i];
+    if(wins<=3){
+      s.profile.diamonds+=10;grantSeals(s.company,1);
+      prize="+10 алмазов · +1 печать";
+    } else {
+      const j=wins%5===0?1:0;
+      s.growth.books[j]++;prize=manuals[j];
+    }
+    if(i===today()%3 && s.growth.huntDay<today()){
+      s.growth.huntDay=today();s.growth.books[2]++;s.growth.tickets+=3;
+      prize+=" · Событие дня · Трактат мастера и 3 билета";
+    }
   }
   save();
   header();
   modal(won?"Трофей добыт":"Охота окончена",`<div class="hunt">
     ${atlas(i)}<h3>${hunts[i][0]} · ${roman[h.level]}</h3>
     <p>${h.log}</p><p>${prize}</p>
-    ${s.hunts[i]===3 ? button("badges","Выбрать портрет","primary") :
+    ${s.hunts[i]>=3 ? button("badges","Выбрать портрет","primary") :
       button("track:"+i,won?"Следующая сложность":"Попробовать снова","primary")}
     ${button("hunts","К списку зверей","line")}</div>`,"hunts");
 }

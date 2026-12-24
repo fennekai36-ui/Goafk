@@ -1,16 +1,16 @@
 const allies = [
   ["Руна","Метка","Стрела наносит 100% атаки и помечает цель. Следующий обычный удар станет критическим. Волк может перехватить метку.", "Метка останется и после укуса волка."],
-  ["Бран","Отражение","Отменяет следующий удар врага вместе с его эффектами. Возвращает врагу весь урон до защиты.", "Сразу готовит «Защиту»."],
-  ["Мира","Настой","Восстанавливает 30% здоровья. Излишек превращается в барьер до конца боя.", "Сразу готовит «Раскол»."],
+  ["Бран","Отражение","Отменяет следующий удар врага вместе с его эффектами. Возвращает врагу весь урон до защиты.", "Сразу готовит приём поддержки."],
+  ["Мира","Настой","Восстанавливает 30% здоровья. Излишек превращается в барьер до конца боя.", "Сразу готовит атакующий приём."],
   ["Север","Укус","Наносит 130% атаки. По метке Руны расходует её и наносит 350% атаки.", "Укус лечит на половину нанесённого урона."],
   ["Тень","Казнь","Добивает врага с 15% здоровья или меньше. Иначе наносит 140% атаки.", "Порог казни повышается до 25%."],
   ["Зара","Поджог","Три хода наносит по 70% атаки. Лёд Эйра мгновенно взрывает оставшееся пламя с двойным уроном.", "Пламя горит ещё один ход."],
   ["Эйр","Стужа","Враг пропускает следующий удар со всеми эффектами. Взрывает горение Зары.", "Враг пропускает два удара."],
   ["Аурия","Обет","До конца боя один раз спасает от гибели и возвращает 25% здоровья.", "При спасении возвращает в руку обе карты союзников."],
   ["Мор","Жертва","Отдайте половину текущего здоровья за удар в 300% атаки. Оставляет минимум 1 ед. здоровья.", "Потерянное здоровье превращается в барьер."],
-  ["Стриж","Пикирование","Сокол наносит 90% атаки и ставит метку для Севера. Если метка уже есть, наносит 240% атаки.","Сразу готовит «Раскол»."],
+  ["Стриж","Пикирование","Сокол наносит 90% атаки и ставит метку для Севера. Если метка уже есть, наносит 240% атаки.","Сразу готовит атакующий приём."],
   ["Аки","Парирование","Отменяет следующий удар. В ответ наносит 120% атаки, против усиленного удара — 300%.","После выпада ставит метку."],
-  ["Торн","Разряд","Получите барьер в 15% здоровья. Если барьер уже есть, наносит ещё и двойной урон от атаки.","Восстанавливает «Защиту»."],
+  ["Торн","Разряд","Получите барьер в 15% здоровья. Если барьер уже есть, наносит ещё и двойной урон от атаки.","Восстанавливает приём поддержки."],
   ["Лира","Эхо","Возвращает в руку последнюю сыгранную карту, кроме обета Аурии и самого «Эха». Порядок применения важен.","Вместе с картой возвращает 15% здоровья."],
   ["Риф","Якорь","Бросок цепи наносит 100% атаки. Два следующих удара врага вдвое слабее.","Цепь действует ещё один удар."],
   ["Ива","Корни","Три хода возвращает по 10% здоровья перед ударом врага. Избыток переходит в барьер.","Первый ход опутывает врага и срывает его удар."],
@@ -21,10 +21,10 @@ const allies = [
 
 const schools = ["Стражи", "Авангард"];
 const roles = [
-  ["Стрелок","Помечает цель. Следующий удар по ней нанесёт на 3 больше.","Первый обычный удар становится критическим."],
+  ["Стрелок","Помечает цель. Следующий удар по ней нанесёт на 3 больше.","Герой начинает с меткой на цели."],
   ["Защитник","Даёт 3 щита союзнику с наименьшим здоровьем.","Герой начинает бой с барьером в 12% здоровья."],
   ["Целитель","Лечит самого раненого на 4.","Три хода лечения в начале боя."],
-  ["Дуэлянт","Бьёт на 3 сильнее по цели с половиной здоровья или меньше.","«Раскол» готов сразу."],
+  ["Дуэлянт","Бьёт на 3 сильнее по цели с половиной здоровья или меньше.","атакующий приём готов сразу."],
   ["Чародей","Наносит по 2 урона остальным врагам.","Враг горит первые два хода."],
   ["Ловчий","Ослабляет следующий удар цели на 3.","Первый удар врага вдвое слабее."],
 ];
@@ -46,7 +46,7 @@ function expandCompany(c) {
 function validateCompany(c, check, integer) {
   check(Array.isArray(c?.copies) && [9,allies.length].includes(c.copies.length));
   const size=c.copies.length;
-  const copies=c.copies.map(n=>integer(n,3));
+  const copies=c.copies.map(n=>integer(n));
   function lineup(ids) {
     check(Array.isArray(ids) && ids.length<=3 && new Set(ids).size===ids.length);
     const team=ids.map(i=>integer(i,size-1));
@@ -56,30 +56,32 @@ function validateCompany(c, check, integer) {
   const clean=expandCompany({copies,team:lineup(c.team),seals:integer(c.seals),minutes:integer(c.minutes,119)});
   if(size===9) return clean;
   check(Array.isArray(c.bond) && c.bond.length===size);
-  clean.bond=c.bond.map(n=>integer(n,15));
+  clean.bond=c.bond.map(n=>integer(n));
   clean.school=integer(c.school,1);
-  clean.tour=integer(c.tour,fixtures.length);
+  clean.tour=integer(c.tour);
   check(Array.isArray(c.squads) && c.squads.length===3);
   clean.squads=c.squads.map(lineup);
   if(c.match!=null) {
     const ids=lineup(c.match.ids), history=c.match.history;
     check(ids.length===3 && typeof history==="string" && /^[0-8]{0,17}$/.test(history));
-    const level=integer(c.match.level,Math.min(clean.tour,fixtures.length-1));
+    const level=integer(c.match.level,clean.tour);
     check(Array.isArray(c.match.ranks) && c.match.ranks.length===3);
-    const ranks=c.match.ranks.map(n=>integer(n,4));
-    clean.match={ids,level,history,ranks};
+    const ranks=c.match.ranks.map(n=>integer(n));
+    const boost=c.match.boost??[0,0,0];
+    check(Array.isArray(boost)&&boost.length===3);
+    clean.match={ids,level,history,ranks,boost:boost.map(x=>integer(x))};
     const duel=replayMatch(clean.match);
     check(duel && !duel.result);
   }
   return clean;
 }
 function grantSeals(c, count) {
-  const grant=Math.max(0, Math.min(count, 3*allies.length-c.copies.reduce((a,b)=>a+b,0)-c.seals));
+  const grant=count;
   c.seals+=grant;
   return grant;
 }
 function earnBond(ids,n) {
-  for(const id of ids) s.company.bond[id]=Math.min(15,s.company.bond[id]+n);
+  for(const id of ids) s.company.bond[id]=s.company.bond[id]+n;
 }
 function command(f) {
   const c=s.company, id=c.team[0];
@@ -103,9 +105,9 @@ function schoolIds(group) {
 function allyCard(i) {
   const {team,copies}=s.company;
   const pos=team.indexOf(i);
-  return button("inspectAlly:"+i, face(i) + `<b>${allies[i][0]}</b><small>${roleOf(i)[0]}</small>
-    <span class="pips">${"◆".repeat(copies[i])}${"◇".repeat(3-copies[i])}</span>${pos>=0?`<em>${pos+1}</em>`:""}`,
-    "allyCard"+(copies[i]?"":" fog")+(pos>=0?" chosen":"")+(copies[i]===3?" awake":""));
+  return button("inspectAlly:"+i, face(i) + `<b>${allies[i][0]}</b><small>${copies[i]?"Ур. "+follower(s,i).level+" · ":""}${roleOf(i)[0]}</small>
+    <span class="pips">${"◆".repeat(Math.min(3,copies[i]))}${"◇".repeat(Math.max(0,3-copies[i]))}</span>${pos>=0?`<em>${pos+1}</em>`:""}`,
+    "allyCard"+(copies[i]?"":" fog")+(pos>=0?" chosen":"")+(copies[i]>=3?" awake":""));
 }
 function lineFaces(ids) {
   return Array.from({length:3},(_,k)=>ids[k]===undefined ? '<i class="emptyFace">+</i>' : face(ids[k])).join("");
@@ -114,21 +116,22 @@ function company() {
   const c=s.company, ids=schoolIds(c.school);
   const count=ids.filter(i=>c.copies[i]).length;
   const leader=c.team[0];
-  const full=ids.every(i=>c.copies[i]===3);
+  const full=ids.every(i=>c.copies[i]>=3);
   modal("Спутники",`<section class="roster">
     <div class="companyPanel"><div class="orderLinks">
     ${button("squads",'<span>'+lineFaces(c.team)+'</span><b>Мой отряд</b><small>Составы и командир</small>',"formationLink")}
-    ${button("tourney",'<b>Турнир 3 × 3</b><small>'+(c.match?"Продолжить бой":"Победы · "+c.tour+" / "+fixtures.length)+'</small>',"tourneyLink")}
+    ${button("tourney",'<b>Турнир 3 × 3</b><small>'+(c.match?"Продолжить бой":"Победы · "+c.tour)+'</small>',"tourneyLink")}
     </div>
     <div class="schoolTabs">${schools.map((name,j)=>button("school:"+j,name+" · "+schoolIds(j).filter(i=>c.copies[i]).length+"/9","",'aria-pressed="'+(j===c.school)+'"')).join("")}</div>
     <div class="sealBar"><b>Печати · ${c.seals}</b>${button("summon",full?"Все пробуждены":"Призвать","primary",c.seals&&!full?"":"disabled")}${button("batch","×3","",c.seals>=3&&!full?"":"disabled")}</div>
+    <div class="actions libraryActions">${button("errands",s.growth.errand?"Поручение •":"Поручения")}${button("scribe","Учебники")}</div>
     <div class="commandNote">${leader===undefined?"Призовите тройку, чтобы выйти на турнир.":`Командир · ${allies[leader][0]}<br>${c.bond[leader]>=5?roleOf(leader)[2]:"Верность "+c.bond[leader]+"/5 до открытия умения"}`}</div>
     </div>
     <div class="allyGrid">${ids.map(allyCard).join("")}</div>
     <details><summary>Призыв и печати</summary>
     <p>Призыв идёт из выбранной группы. Первые три карты каждой группы разные. Затем шансы всех карт с менее чем тремя копиями равны. Третья копия пробуждает приём. Массовый призыв стоит по печати за карту.</p>
     <p>Собрано ${count} из 9. Первые три разных спутника вступают в отряд. Нажмите на карту, чтобы узнать её приём или заменить бойца.</p>
-    <p>Печати дают за турнир, охоту, каждые три новых этапа кампании, победу в крепости и каждые 120 минут добычи AFK. До следующей · ${120-c.minutes} мин. Лимит равен числу недостающих копий.</p></details>
+    <p>Печати дают за турнир, охоту, каждые три новых этапа кампании, победу в крепости и каждые 120 минут добычи AFK. До следующей · ${120-c.minutes} мин. После пробуждения печати расходуются на возвышение в разделе обучения.</p></details>
     </section>`,"",true);
 }
 function school(i) {
@@ -175,12 +178,13 @@ function inspectAlly(i,reveal=false) {
   modal(reveal?["","Новый спутник","Вторая копия","Пробуждение"][count]:name,
     `<div class="allyDetail ${reveal?"revealed":""}">${face(i)}
     <h3>${name} · ${r[0]}</h3>
-    <b>${team[0]===i?"Командир · ":team.includes(i)?"В отряде · ":""}Копии ${count}/3</b>
+    <b>${team[0]===i?"Командир · ":team.includes(i)?"В отряде · ":""}${count>=3?"Пробуждён · +"+(count-3):"Копии "+count+"/3"}</b>
+    ${count?button("schoolDesk:"+i,"Обучение · Ур. "+follower(s,i).level+" · "+follower(s,i).xp+"/"+follower(s,i).need+" XP","line primary"):""}
     <div class="swap">${choices}</div>
     ${reveal && seals && schoolIds(s.company.school).some(j=>copies[j]<3)?button("summon","Ещё призыв · "+seals,"primary"):""}
-    <p><b>${skill}.</b> ${info}</p><p class="${count===3?"lit":""}">Пробуждение · ${upgrade}</p>
+    <p><b>${skill}.</b> ${info}</p><p class="${count>=3?"lit":""}">Пробуждение · ${upgrade}</p>
     <p><b>Турнир.</b> ${r[1]}</p>
-    <p class="${bond[i]>=5?"lit":""}"><b>Верность ${bond[i]}/15.</b> Командир с 5 очками даёт эффект в бою. ${r[2]}</p>
+    <p class="${bond[i]>=5?"lit":""}"><b>Верность ${bond[i]}.</b> Командир с 5 очками даёт эффект в бою. ${r[2]}</p>
     ${button("company","К коллекции","line")}</div>`,"company");
 }
 function swap(code) {
@@ -200,12 +204,12 @@ function lead(i) {
 function squads() {
   const c=s.company;
   modal("Мой отряд",`<div class="squads">
-    ${c.team.map((i,j)=>button("inspectAlly:"+i,face(i)+`<span><b>${allies[i][0]}</b> · ${j?"Боец":"Командир"}<small>${roleOf(i)[0]} · Верность ${c.bond[i]}/15</small></span>`+icon("chevron-right"),"trooper")).join("")}
+    ${c.team.map((i,j)=>button("inspectAlly:"+i,face(i)+`<span><b>${allies[i][0]}</b> · ${j?"Боец":"Командир"}<small>${roleOf(i)[0]} · Верность ${c.bond[i]}</small></span>`+icon("chevron-right"),"trooper")).join("")}
     ${c.team.length<3?button("company","+ Выбрать спутника","line"):""}
     ${c.team.length?`<p>Командир · ${c.bond[c.team[0]]>=5?"Активно":"Откроется при верности 5"}. ${roleOf(c.team[0])[2]}</p>`:""}
     <h3>Сохранённые составы</h3>
     ${c.squads.map((ids,j)=>`<div class="squadRow"><span>${lineFaces(ids)}</span>${button("recall:"+j,"Взять","",ids.length?"":"disabled")}${button("storeTeam:"+j,ids.length?"Заменить":"Записать","",c.team.length?"":"disabled")}</div>`).join("")}
-    <p>Первая позиция командует в боях героя. Победа вместе даёт каждому 1 очко верности, на турнире — 2. На турнире каждая повторная копия, а также 5 и 15 очков верности дают по 1 здоровью.</p>
+    <p>Первая позиция командует в боях героя. Победа вместе даёт каждому 1 очко верности, на турнире — 2. На турнире каждая повторная копия, а также каждые 10 очков верности начиная с 5 дают по 1 здоровью.</p>
     ${button("tourney","Турнир · 3 × 3","primary")}</div>`,"company");
 }
 function storeTeam(i) {
@@ -235,13 +239,14 @@ function renderHand(f) {
     f.parry && "Парирование", f.poison && "Яд "+f.poison, f.regen && "Корни "+f.regen,
     f.chain && "Цепь "+f.chain, f.vow && "Обет"].filter(Boolean).join(" · ");
 }
-function awakened(i) { return s.company.copies[i]===3; }
+function awakened(i) { return s.company.copies[i]>=3; }
 function playAlly(i) {
   const f = fight;
   if (!f || f.paused || f.done || f.used.has(i) || !s.company.team.includes(i)) return;
   const plus = awakened(i), a = f.a.attack;
   if(i===12 && f.echo==null) return;
   if(i!==7 && i!==12) f.echo=i;
+  (f.played??=new Set()).add(i);
   f.used.add(i);
   let damage = 0;
   switch(i) {
@@ -313,6 +318,7 @@ function playAlly(i) {
       f.burn+=plus?4:2;
       break;
   }
+  damage+=Math.ceil(a*follower(s,i).skill/100);
   f.cast=allies[i][0]+" · "+allies[i][1]+(damage?" −"+damage:"");
   sound(330+i*54,.28);
   const flash = document.createElement("div");
@@ -321,7 +327,6 @@ function playAlly(i) {
   $(".duel").append(flash);
   setTimeout(()=>flash.remove(),780);
   if(damage) {
-    f.enemy=Math.max(0,f.enemy-damage);
     hit(1,damage,true);
   }
   if(!f.enemy) return finish(true);

@@ -29,7 +29,7 @@ const outposts = [
   },
   {
     name: "Волчий перевал", tab: "Башня", stage: 9,
-    bonus: n => "+" + n + " п. п. к шансу крита",
+    bonus: n => "+" + n + " п. п. к криту, избыток — в урон",
     rate: n => "+" + n * 60 + " опыта/ч",
     works: ["Лестница", "Жаровня", "Караульня", "Сигнальные зеркала", "Цепь маяков"],
     story: [
@@ -58,7 +58,7 @@ function project(i) {
   const gold = (80 + i * 120) * (rank + 1) ** 2;
   const metal = (rank + i) * (rank + 1) * 5;
   const locked = s.stage < site.stage;
-  return { site, rank, gold, metal, locked, ready: !locked && rank < 5 && s.gold >= gold && s.bag.metal >= metal };
+  return { site, rank, gold, metal, locked, ready: !locked && s.gold >= gold && s.bag.metal >= metal };
 }
 
 function north(i) {
@@ -66,18 +66,18 @@ function north(i) {
   const { site, rank, gold, metal, locked, ready } = project(i);
   const active = rank && s.north.duty === i;
   const tabs = outposts.map((o, j) => button("north:" + j, o.tab + "<small>" +
-    (s.stage < o.stage ? "Этап 1–" + o.stage : (s.north.duty === j && s.north.ranks[j] ? "Дозор · " : "") + s.north.ranks[j] + "/5") + "</small>",
+    (s.stage < o.stage ? "Этап 1–" + o.stage : (s.north.duty === j && s.north.ranks[j] ? "Дозор · " : "") + s.north.ranks[j] + " ур.") + "</small>",
     "", 'aria-pressed="' + (i === j) + '"')).join("");
   const price = `${coin} ${num(gold)}${metal ? " · " + metal + " металла" : ""}`;
   modal("Северный тракт", `<section class="north">
     <div class="northTabs">${tabs}</div>
     <div class="northView" style="--pos:${i * 50}%"><h3>${site.name}</h3></div>
-    <p>${site.story[rank]}</p>
+    <p>${site.story[Math.min(rank,5)]}</p>
     ${locked ? `<h3>Пройдите этап 1–${site.stage}</h3><p>Первое улучшение даст ${site.bonus(1)} и откроет дозор · ${site.rate(1)}</p>` : `
-    <div class="northStats"><b>${rank ? site.bonus(rank) : "Без усиления"}</b> ${rank < 5 ? " → " + site.bonus(rank + 1) : " · Готово"}</div>
-    ${rank < 5 ? `<div class="row"><strong>${site.works[rank]}</strong><span>${price}</span></div>
+    <div class="northStats"><b>${rank ? site.bonus(rank) : "Без усиления"}</b> ${" → " + site.bonus(rank + 1)}</div>
+    <div class="row"><strong>${site.works[rank%5]}</strong><span>${price}</span></div>
     ${button("rebuild:" + i, ready ? (rank ? "Улучшить" : "Восстановить") : "Не хватает ресурсов", "primary", ready ? "" : "disabled")}
-    <small>В запасе · ${num(s.gold)} золота · ${num(s.bag.metal)} металла</small>` : ""}
+    <small>В запасе · ${num(s.gold)} золота · ${num(s.bag.metal)} металла</small>
     ${rank ? button("assign:" + i, (active ? "Дозор здесь" : "Отправить дозор") + " · " + site.rate(rank), "", active ? "disabled" : "") : "<p>Дозор после постройки · " + site.rate(1) + "</p>"}`}
     <small>Усиления всех построек действуют вместе. Дозор приносит добычу AFK в одном месте. При смене дозора или его улучшении сундук собирается автоматически.</small>
     </section>`, "realm", true);

@@ -43,8 +43,8 @@ function readyUnit(d,k) {
 }
 function replayMatch(m) {
   const d={
-    us:m.ids.map((i,k)=>makeUnit(i,m.ranks[k],6)),
-    them:fixtures[m.level].slice(1).map(i=>makeUnit(i,Math.floor(m.level/3),3+Math.floor(m.level/3))),
+    us:m.ids.map((i,k)=>makeUnit(i,m.ranks[k],6+(m.boost?.[k]||0))),
+    them:fixtures[m.level%fixtures.length].slice(1).map(i=>makeUnit(i,Math.floor(m.level/3),3+Math.floor(m.level/3))),
     last:-1, text:"Укажите бойца и цель", turn:0, result:0,
   };
   function forecast() {
@@ -71,11 +71,11 @@ function replayMatch(m) {
 function tourney() {
   const c=s.company;
   if(c.match) return showMatch();
-  const level=Math.min(c.tour,fixtures.length-1);
-  const [name,...ids]=fixtures[level];
+  const level=c.tour;
+  const [name,...ids]=fixtures[level%fixtures.length];
   const ready=c.team.length===3;
   modal("Турнир спутников",`<section class="league">
-    <div class="standards"><small>${c.tour===fixtures.length?"Чемпионы · реванш":"Поединок "+(level+1)+" / "+fixtures.length}</small><h3>${name}</h3></div>
+    <div class="standards"><small>${"Лига "+(1+Math.floor(level/12))+" · Поединок "+(level%12+1)+" / 12"}</small><h3>${name}</h3></div>
     <div class="lineup">${ids.map(i=>face(i)).join("")}</div>
     <p>${ids.map(i=>allies[i][0]).join(" · ")}</p>
     <h3>Ваш отряд</h3>
@@ -83,14 +83,15 @@ function tourney() {
     <p>${ready?"Первый боец принимает удары. Дуэлянты ищут самую слабую цель.":"Для турнира выберите трёх спутников."}</p>
     ${ready?button("enterMatch", "Начать бой","primary"):""}
     ${button("squads","Изменить состав","line")}
-    <small>Победа · +2 к верности каждого${c.tour<fixtures.length?" · 10 алмазов и печать, если есть место":""}</small>
+    <small>Победа · +2 к верности каждого · 10 алмазов и печать</small>
     </section>`,"company");
 }
 function enterMatch() {
   const c=s.company;
   if(c.team.length!==3 || c.match) return;
-  c.match={ids:c.team.slice(),level:Math.min(c.tour,fixtures.length-1),history:"",
-    ranks:c.team.map(i=>c.copies[i]-1+Number(c.bond[i]>=5)+Number(c.bond[i]>=15))};
+  c.match={ids:c.team.slice(),level:c.tour,history:"",
+    boost:c.team.map(i=>Math.floor(follower(s,i).force/12)),
+    ranks:c.team.map(i=>c.copies[i]-1+Math.floor((c.bond[i]+5)/10)+Math.floor(follower(s,i).life/6))};
   update(()=>showMatch());
 }
 let actingUnit=0;
@@ -124,14 +125,14 @@ function drawMatch(d) {
     <div class="rivals">${row(false)}</div>
     <div class="turnLog" role="status">${d.text}</div>
     <div class="friends">${row(true)}</div>
-    <div class="orderInfo"><b>${allies[active.i][0]} · ${roleOf(active.i)[0]}</b> · Удар 6<br>${roleOf(active.i)[1]}</div>
+    <div class="orderInfo"><b>${allies[active.i][0]} · ${roleOf(active.i)[0]}</b> · Удар ${active.power}<br>${roleOf(active.i)[1]}</div>
     <small>Выберите своего бойца внизу, затем врага вверху. Числа на врагах показывают потерю здоровья. Победите атакующего, чтобы сорвать ответ.</small>
     <details><summary>Правила и отступление</summary>
     <p>Победите всех противников за 18 ходов. Боец отдыхает один ход, пока у него есть живые союзники. Вражеский удар · ${d.enemy.power}. Число после плюса — щит. Щит принимает урон первым. В журнале показан урон до щита.</p>
     ${roles.map(([role,hint])=>"<p>"+role+" · "+hint+"</p>").join("")}
     ${button("retireMatch","Сдаться","line")}</details></section>`;
   if(dialog.open && $(".field")) $(".body").innerHTML=html;
-  else modal(fixtures[m.level][0],html,"company");
+  else modal(fixtures[m.level%fixtures.length][0],html,"company");
 }
 function challenge(k) {
   const c=s.company, m=c.match;
@@ -153,7 +154,8 @@ function challenge(k) {
   let message="Попробуйте поставить защитника впереди или сменить цель.";
   if(d.result===1) {
     earnBond(m.ids,2);
-    message="Верность каждого бойца +2";
+    for(const id of m.ids)study(s,id,80);
+    message="Каждому +80 XP и +2 верности";
     if(m.level===c.tour) {
       c.tour++;
       s.profile.diamonds+=10;
@@ -164,7 +166,7 @@ function challenge(k) {
   save();
   header();
   modal(d.result===1?"Победа":d.us.some(u=>u.hp)?"Время вышло":"Поражение",
-    `<section class="league"><div class="standards"><h3>${fixtures[m.level][0]}</h3></div>
+    `<section class="league"><div class="standards"><h3>${fixtures[m.level%fixtures.length][0]}</h3></div>
     <p>${d.text}</p><div class="lineup">${lineFaces(m.ids)}</div>
     <p>${message}</p>${button("tourney","К турниру","primary")}${button("company","К спутникам","line")}</section>`,"company");
 }

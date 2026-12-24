@@ -28,12 +28,12 @@ const coin = '<i class="coin"></i>',
   gem = '<i class="gem"></i>';
 const portrait = () => portraits[s.profile.gender].src;
 const art = (it) => createItemIcon(it).outerHTML;
-const roman = ["I", "II", "III"];
+const roman="I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX XXI XXII XXIII XXIV XXV".split(" ");
 const zone = (i) =>
   `background-position:${(i % 2) * 100}% ${Math.floor(i / 2) * 100}%`;
 const mob = (i) =>
   `background-position:${(i % 3) * 50}% ${Math.floor((i % 9) / 3) * 50}%;--foe:var(--${i >= 9 ? "wild" : "old"})`;
-let selected = Math.floor(s.stage / 9) % 3;
+let selected = locate(s.stage).chapter;
 let audio,
   noticeTimer,
   fight,
@@ -102,11 +102,11 @@ function quests() {
     ],
     ["Кузнец", "Улучшите снаряжение", s.forge, 1, 150, 5],
     ["Гладиатор", "Получите первый ранг арены", s.arena, 1, 250, 10],
-    ...chapters.map((c, i) => [
+    ...chapters.slice(0,3).map((c, i) => [
       c.name,
       "Пройдите главу " + roman[i],
       s.stage,
-      9 * (i + 1),
+      regions[i].end,
       400 * (i + 1),
       15,
     ]),
@@ -128,6 +128,7 @@ function quests() {
       20,
     ],
     ["Наставник", "Достигните 30 уровня", s.level, 30, 1400, 15],
+    ...chapters.slice(3).map((c,i)=>[c.name,"Победите в главе "+roman[i+3],s.stage,regions[i+3].end,500*(i+4),20]),
   ];
 }
 function header() {
@@ -136,7 +137,8 @@ function header() {
  <div class="logo"><img src="art/crest.svg" alt="">GOAFK</div>
  <div class="wallet">${button("idle", coin + num(s.gold), "currency", 'aria-label="Золото и доход"')}${button("quests", gem + num(s.profile.diamonds), "currency", 'aria-label="Алмазы и задания"')}
  ${tiny("sound", s.sound ? "volume-2" : "volume-x", "Звук")}${tiny("settings", "settings", "Настройки")}</div>`;
-  const ready = quests().some(
+  countDaily(s,0,0);
+  const ready = goals.some((goal,i)=>s.growth.daily[i]>=goal[1]&&!s.growth.paid.includes(i)) || quests().some(
     ([, , v, n], j) => v >= n && !s.claimed.includes(j),
   );
   $("nav").innerHTML = menus
@@ -144,7 +146,7 @@ function header() {
       const signal =
         (action === "quests" && ready) ||
         (action === "hero" && unspent(s) > 0) ||
-        (action === "company" && s.company.seals>0) ||
+        (action === "company" && (s.company.seals>0 || s.growth.errand?.until<=Date.now())) ||
         (action === "realm" && (s.trip || s.trailRun));
       return button(
         action,
@@ -153,56 +155,6 @@ function header() {
       );
     })
     .join("");
-}
-function currentStage() {
-  return Math.floor(s.stage / 27) * 27 + selected * 9;
-}
-function home() {
-  header();
-  const start = currentStage(),
-    done = Math.min(9, Math.max(0, s.stage - start)),
-    locked = start > s.stage;
-  const { name } = chapters[selected];
-  $("#sky").className = selected ? "world w" + selected : "";
-  stage.innerHTML = `
- <section class="intro">
- <button data-a="map" class="eyebrow"><span></span>Глава ${roman[selected]}${s.stage >= 27 ? " · Круг " + (1 + Math.floor(s.stage / 27)) : ""}${icon("chevron-right")}</button>
- <h1>${name.replace(" ", "<br>")}</h1>
- <div class="step">${icon("compass")} ${locked ? "Глава закрыта" : done === 9 ? "Глава пройдена" : "Этап " + (selected + 1) + "–" + (done + 1)}<em></em>${locked ? "Пройдите главу " + roman[selected - 1] : opponent(start + Math.min(done, 8), 0).name}</div>
- <div class="road">${Array.from({ length: 9 }, (_, i) => button("node:" + i, i === 8 ? icon("skull") : "<i></i>", i < done ? "passed" : !locked && i === done ? "here" : "", `aria-label="Этап ${i + 1}"`)).join("")}</div>
- <div class="battleStart">${button(locked ? "return" : "battle", icon(locked ? "lock-keyhole" : "swords") + (locked ? "К текущей главе" : done === 9 ? "Повторить" : "В бой"), "primary enter")}${tiny("story", "circle-help", "История и правила")}</div>
- ${locked ? "" : `<div class="previewLoot">Награда <b>+${battleXP(s, start + Math.min(done, 8))} XP</b> ${coin} ${(30 + (start + Math.min(done, 8)) * 5) * (done === 8 ? 3 : 1)} ${icon("sparkles")} Предмет</div>`}
- </section>
- ${button("idle", painted(6) + 'Добыча AFK<small id="idleTime"></small>', "chest")}
-`;
-  clock();
-}
-function worldMap() {
-  modal(
-    "Карта мира",
-    ` <section class="chapters">
- <div class="cards">${chapters
-   .map(({ name }, i) => {
-     const progress = Math.min(9, Math.max(0, (s.stage % 27) - i * 9)),
-       closed = i * 9 > s.stage % 27;
-     return button(
-       "select:" + i,
-       `<span class="scene" style="${zone(i)}"></span><span class="caption"><small>Глава ${roman[i]}</small><b>${name}</b></span>${closed ? icon("lock-keyhole") : progress === 9 ? icon("circle-check") : '<span class="count">' + progress + " / 9</span>"}`,
-       "card " + (selected === i ? "chosen " : "") + (closed ? "closed" : ""),
-     );
-   })
-   .join("")}</div></section>` +
-      button(
-        "journal:" + selected,
-        icon("scroll-text") +
-          "Бестиарий · " +
-          s.kills.filter(Boolean).length +
-          "/18",
-        "line",
-      ),
-    "realm",
-    true,
-  );
 }
 function clock() {
   const el = $("#idleTime");
@@ -227,13 +179,13 @@ function modal(title, html, back = "", wide = false) {
   dialog.scrollTop = 0;
 }
 function income() {
-  const { minutes, gold, xp, metal } = idleReward(s);
-  return `<p>${minutes} из 480 минут · ${goldPerMinute(s)} золота в минуту</p><h3>${coin} ${gold} &nbsp; +${xp} опыта ${metal ? " · +" + metal + " металла" : ""}</h3>${button("collect", minutes ? "Забрать" : "Доход через минуту", "primary", minutes ? "" : "disabled")}`;
+  const { minutes, gold, xp, metal,lesson,units } = idleReward(s);
+  return `<p>${minutes} из 480 минут · ${goldPerMinute(s)*(s.growth.focus===1?2:1)} золота в минуту</p><h3>${coin} ${gold} &nbsp; +${xp} опыта ${metal ? " · +" + metal + " металла" : ""}</h3><p>Спутникам по ${num(lesson)} XP · Записи ×${units} · Билеты ×${units}</p>${button("collect", minutes ? "Забрать" : "Доход через минуту", "primary", minutes ? "" : "disabled")}`;
 }
 function idle() {
   modal(
     "Награда AFK",
-    `<div class="center">${painted(6)}<p>Пока вас нет, отряд собирает золото и опыт. Забирайте добычу каждые 8 часов.</p><div id="income">${income()}</div>${button("north", dutyLabel(), "line")}</div>`,
+    `<div class="center">${painted(6)}<p>Пока вас нет, отряд собирает золото и опыт. Забирайте добычу каждые 8 часов.</p><div class="modes">${modes.map((n,i)=>button("setFocus:"+i,n,s.growth.focus===i?"on":"")).join("")}</div><small>${["Двойной опыт отряду","Двойной доход золота","Дополнительная добыча металла"][s.growth.focus]}. Смена собирает добычу.</small><div id="income">${income()}</div>${button("north", dutyLabel(), "line")}</div>`,
   );
 }
 function hero() {
@@ -241,7 +193,7 @@ function hero() {
   const slots = s.bag.equipped.map((it, i) =>
     button(
       it ? "worn:" + i : "bag",
-      it ? art(it) : art({ set: 0, type: i }),
+      (it ? art(it) : art({ set: 0, type: i }))+(s.growth.slots[i]?`<small class="slotRank">+${s.growth.slots[i]}</small>`:""),
       "slot " + (it ? "" : "empty"),
       (it ? color(it) : "") +
         ' title="' +
@@ -257,7 +209,8 @@ function hero() {
  <div class="doll ${s.profile.gender}"><div>${slots.slice(0, 5).join("")}</div><div>${slots.slice(5).join("")}${tiny("settings", "settings", "Настройки")}</div></div>
  <div class="sheet"><h3>${esc(s.profile.nickname)}</h3>
  ${xpBar()}<div class="power">${icon("zap")} Мощь · ${num(a.power)}</div>
- <div class="stats">${["Урон", "Здоровье", "Шанс крита", "Поглощение", ...itemStatNames].map((k, i) => `<span>${k}<b>${[a.attack, a.health, Math.round(a.crit * 100) + "%", Math.round(a.block * 100) + "%", ...a.attributes][i]}</b></span>`).join("")}</div>
+ <div class="stats">${["Урон", "Здоровье", "Шанс крита", "Поглощение", "Урон крита", ...itemStatNames].map((k, i) => `<span>${k}<b>${[a.attack, a.health, Math.round(a.crit * 100) + "%", Math.round(a.block * 100) + "%", Math.round(a.critical*100)+"%", ...a.attributes][i]}</b></span>`).join("")}</div>
+ ${button("training","Тренировка и слоты","line primary")}
  ${button("mastery", icon("sparkles") + "Мастерство · " + unspent(s), "line primary")}
  <div class="actions">${button("bag", icon("backpack") + "Рюкзак")}${button("album", "Оружейная")}</div></div></div>`,
     "",
@@ -327,43 +280,16 @@ function forge() {
   const cost = 25 * (1 + s.forge);
   modal(
     "Кузница",
+    button("slots","Усиление слотов","line")+
     `<div class="center">${icon("anvil")}<h3>Закалка • ур. ${s.forge}</h3><p>Каждый уровень навсегда добавляет 5 к урону и 12 к здоровью до учёта умений.</p><p>Металл в запасе • ${s.bag.metal}</p>${button("upgrade", "Улучшить за " + cost + icon("anvil"), "primary")}</div>`,
     "bag",
-  );
-}
-function skills() {
-  modal(
-    "Умения",
-    button(
-      "mastery",
-      icon("sparkles") + "Очки мастерства · " + unspent(s),
-      "line",
-    ) +
-      `<p>Золото в запасе • ${num(s.gold)}</p>` +
-      talents
-        .map(
-          ([k, t, d, b], i) =>
-            `<div class="row">${icon(k)}<div><b>${t} · ${s.skills[i]}</b><p>${d} +${b} за уровень</p></div>${button("learn:" + i, coin + num(50 * (s.skills[i] + 1)))}</div>`,
-        )
-        .join("") +
-      "<p>В бою нажмите «Раскол», когда клинок зарядится. Круговая защита снижает следующий удар врага на 80% и восстанавливает 12% здоровья.</p>",
-  );
-}
-function arena() {
-  const next = s.arena + 1;
-  modal(
-    "Арена",
-    `<div class="banner" style="${zone(3)}"></div><h3>${icon("trophy")} ${ranks[s.arena - 1] || "Без ранга"} · ${s.arena}/8</h3>` +
-      (next > 8
-        ? "<p>Вы победили всех восьмерых бойцов и стали чемпионом арены.</p>"
-        : `<p>Дуэль с бойцом арены за ранг «${ranks[next - 1]}». Соперник управляется игрой.</p>${enemyRow(opponent(0, next))}<p>Награда • ${coin} ${next * 120} &nbsp; ${gem} 10 &nbsp; +${battleXP(s, 0, next)} опыта</p>${button("duel", "Вызвать на поединок", "primary")}`),
-    "realm",
   );
 }
 function tasks() {
   modal(
     "Задания",
-    `<div class="row">${icon("users-round")}<div>Гильдия странников · ${s.guild}/5<p>+1 золото в минуту за уровень</p></div>${s.guild < 5 ? button("guild", gem + "15") : "Макс."}</div>` +
+    button("hunts",s.trailRun?"Продолжить охоту":"Событие · Охота","line")+button("contracts","Ежедневные контракты","line primary")+
+    `<div class="row">${icon("users-round")}<div>Гильдия странников · ур. ${s.guild}<p>+1 золото в минуту за уровень</p></div>${button("guild",gem+guildCost())}</div>` +
       quests()
         .map(
           ([name, desc, v, n, g, d], i) =>
@@ -388,12 +314,12 @@ function trait(e) {
   );
 }
 function enemyRow(e) {
-  return `<div class="row"><div class="foe" style="${mob(e.id)}"></div><div><h3>${e.name}</h3>${icon("heart")} ${e.health} &nbsp; ${icon("sword")} ${e.attack}</div></div>${trait(e)}`;
+  return `<div class="row"><div class="foe" style="${portraitFor(e)}"></div><div><h3>${e.name}</h3>${icon("heart")} ${e.health} &nbsp; ${icon("sword")} ${e.attack}</div></div>${trait(e)}${condition(e)}`;
 }
 function help() {
   modal(
     "Как играть",
-    `<h3>Три осколка короны</h3><p>Победите девять врагов в каждой главе. За новых врагов начисляется полный опыт, за повторный бой — 34%. Боссы дают на 60% больше. Каждые три уровня открывают очко мастерства в меню героя.</p><h3>Тактика</h3><p>Обычные удары автоматические. Ручной «Раскол» добавляет 50% базового урона. Заряжайте «Раскол» и защищайтесь от мощных ударов с красной отметкой. Включите «Авто», чтобы герой сам применял умения и переходил к следующему бою до поражения или конца главы.</p><h3>Развитие</h3><p>Усиливайте героя в рюкзаке, кузнице и меню умений. При полном рюкзаке новая добыча превращается в металл. После трёх глав начнётся новый круг с более сильными противниками.</p>`,
+    `<h3>25 глав</h3><p>Знак вопроса у кнопки боя открывает историю и все этапы главы. Пройденные этапы дают 34% опыта. После победы в последней главе начинается следующий круг.</p><h3>Развитие</h3><p>Собирайте добычу AFK и тратьте учебники в карточках спутников. В меню героя тренируйте характеристики и усиливайте ячейки навсегда. Каждые три уровня дают очко мастерства.</p><h3>Бой</h3><p>Выберите две техники в умениях. Ручная атака добавляет половину базового урона. «Авто» запускает следующий этап до конца главы или поражения.</p>`,
   );
 }
 function node(i) {
@@ -402,20 +328,20 @@ function node(i) {
   modal(
     "Этап " + (selected + 1) + "–" + (i + 1),
     enemyRow(opponent(n, 0)) +
-      `<p>Награда • ${battleXP(s, n)} опыта и предмет</p>${button("start:" + n, icon("swords") + "В бой", "primary")}`,
+      `<p>Награда • ${battleXP(s, n)} опыта и предмет</p>${button("start:" + n, icon("swords") + "В бой", "primary")}${sweepOffer(n)}`,
   );
 }
-function start(n, arena = 0, trip = null) {
+function start(n, arena = 0, trip = null, echo=false) {
   dialog.close();
   clearTimeout(repeatTimer);
-  const e = trip ? encounter(trip, trip.path) : opponent(n, arena),
+  const e = trip ? encounter(trip, trip.path) : echo?echoEnemy():opponent(n, arena),
     a = trip ? journeyStats(trip) : stats(s);
   fight = {
     n,
     arena,
     e,
     a,
-    trip,
+    trip,isEcho:echo,
     hp: trip ? Math.ceil((a.health * trip.vitality) / 1000) : a.health,
     enemy: e.health,
     poison: 0, regen: 0, chain: 0,
@@ -429,14 +355,12 @@ function start(n, arena = 0, trip = null) {
   };
   command(fight);
   document.body.classList.add("fighting");
-  $("#sky").className =
-    "world w" +
-    (trip ? Math.floor(e.id / 3) : arena ? 3 : Math.floor(n / 9) % 3);
+  skyFor(trip ? tripRegion(trip) : arena ? -1 : locate(n).chapter);
   stage.innerHTML = `<section class="battle">
- <div class="row">${tiny("leave", "x", "Отступить")}<strong>${trip ? stops[trip.step] : arena ? "Арена" : chapters[Math.floor(n / 9) % 3].name + " · " + ((n % 9) + 1) + "/9"}</strong>${tiny("pause", "pause", "Пауза")}</div>
+ <div class="row">${tiny("leave", "x", "Отступить")}<strong>${trip ? tripTitle(trip) : echo?"Эхо стражей":arena ? "Арена" : chapters[locate(n).chapter].name+" · "+(locate(n).index+1)+"/"+locate(n).length}</strong>${tiny("pause", "pause", "Пауза")}</div>
  <div class="duel">
- ${[s.profile.nickname, e.name].map((name, i) => `<div class="fighter" id="f${i}"><div class="photo ${i ? "foe" : ""}" style="${i ? mob(e.id) : "background-image:url(" + portrait() + ")"}"></div><h3>${esc(name)}</h3><div class="meter"><i></i><b></b></div></div>`).join('<span class="vs">' + icon("swords") + "</span>")}
- </div><div class="intent"></div><div class="trait">${traits[e.id][0]} · ${traits[e.id][1]}</div><div id="combatLog" role="status"></div>
+ ${[s.profile.nickname, e.name].map((name, i) => `<div class="fighter" id="f${i}"><div class="photo ${i ? "foe" : ""}" style="${i ? portraitFor(e) : "background-image:url(" + portrait() + ")"}"></div><h3>${esc(name)}</h3><div class="meter"><i></i><b></b></div></div>`).join('<span class="vs">' + icon("swords") + "</span>")}
+ </div><div class="intent"></div><div class="trait">${traits[e.id][0]} · ${traits[e.id][1]}${condition(e)}</div><div id="combatLog" role="status"></div>
  ${s.company.team.length ? `<div class="effects" role="status"></div><div class="hand">${hand()}</div>` : ""}
  <div class="controls">${button("speed", s.speed + "×")}${button("strike", icon("sword") + "Раскол", "primary")}${button("guard", icon("shield") + "Защита")}${button("auto", "Авто")}</div></section>`;
   renderFight("Бой начался");
@@ -484,8 +408,8 @@ function renderFight(msg) {
     ? "Пауза"
     : msg + (heavy ? "<strong>Следующий удар усилен!</strong>" : "");
   for (const [key, text, cd] of [
-    ["strike", "Раскол", f.charge],
-    ["guard", "Защита", f.guard],
+    ["strike", moveset[s.growth.equip[0]][0], f.charge],
+    ["guard", moveset[s.growth.equip[1]][0], f.guard],
   ]) {
     const el = $("[data-a=" + key + "]");
     el.disabled = cd > 0 || f.paused;
@@ -499,6 +423,10 @@ function renderFight(msg) {
   $("[data-a=speed]").textContent = s.speed + "×";
 }
 function hit(i, n, critical = false) {
+  const hpKey=i?"enemy":"hp";
+  n=Math.min(n,fight[hpKey]);
+  fight[hpKey]-=n;
+  const key=i?"dealt":"received"; fight[key]=(fight[key]||0)+n;
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const target = $("#f" + i + " .photo");
     target.animate(
@@ -522,28 +450,6 @@ function hit(i, n, critical = false) {
   $("#f" + i).append(el);
   setTimeout(() => el.remove(), 770);
 }
-function special(manual = false) {
-  const f = fight;
-  f.charge = 3;
-  const dmg = Math.ceil(
-    f.a.attack * (2 + (manual ? 0.5 : 0) + s.skills[2] * 0.25),
-  );
-  f.enemy = Math.max(0, f.enemy - dmg);
-  hit(1, dmg, true);
-  sound(210, 0.32, "triangle");
-  if (!f.enemy) finish(true);
-  else renderFight("Раскол • " + dmg + " урона");
-}
-function guard() {
-  const f = fight;
-  f.guard = 4;
-  f.shield = true;
-  f.hp = Math.min(
-    f.a.health,
-    f.hp + Math.ceil(f.a.health * (f.e.id === 13 ? 0.06 : 0.12)),
-  );
-  renderFight("Щит поднят");
-}
 function tick() {
   const f = fight;
   if (!f || f.paused || f.done) return;
@@ -554,11 +460,12 @@ function tick() {
   if (s.auto && !f.charge) special();
   if (f.done) return;
   const cancelled = f.freeze > 0 || f.reflect || f.parry;
-  if (s.auto && !f.guard && heavy && !cancelled) guard();
+  if (s.auto && !f.guard && (s.growth.equip[1]===5?f.hp<=f.a.health*.7:heavy&&!cancelled)) guard();
+  if(f.done)return;
   const crit = f.e.id !== 17 && (f.mark || Math.random() < f.a.crit),
-    dmg = Math.ceil(
+    raw = Math.ceil(
       f.a.attack *
-        (crit ? 2 : 1) *
+        (crit ? f.a.critical : 1) *
         (f.e.id === 11 && f.turn < 2
           ? 0.5
           : f.e.id === 14
@@ -567,6 +474,7 @@ function tick() {
               ? 0.7
               : 1),
     );
+  const dmg=landDamage(f,raw);
   f.mark = false;
   const fire = f.burn ? Math.ceil(f.a.attack * .7) : 0;
   const venom = f.poison ? Math.ceil(f.a.attack*55/100) : 0;
@@ -578,7 +486,6 @@ function tick() {
     f.barrier += Math.max(0,total-f.a.health);
     f.hp = Math.min(total,f.a.health);
   }
-  f.enemy = Math.max(0, f.enemy - dmg - fire - venom);
   hit(1, dmg + fire + venom, crit);
   sound(95, 0.15, "triangle");
   if (!f.enemy) return finish(true);
@@ -603,6 +510,8 @@ function tick() {
       f.enemy = Math.min(f.e.health, f.enemy + Math.ceil(0.07 * f.e.health));
     if (id === 7) f.charge += 2;
   }
+  multiplier*=landAttack(f,cancelled,venom,fire);
+  if(f.e.law===5 && f.turn%5===4)armor=0;
   let taken = Math.ceil(f.e.attack * multiplier * (1 - armor) * (f.shield ? 0.2 : 1));
   if (f.freeze) {
     f.freeze--;
@@ -612,7 +521,6 @@ function tick() {
     f.parry=false;
     taken=0;
     const riposte=Math.ceil(f.a.attack*(heavy?3:1.2));
-    f.enemy=Math.max(0,f.enemy-riposte);
     if(awakened(10)) f.mark=true;
     hit(1,riposte,true);
     f.cast="Парирование · "+riposte;
@@ -621,7 +529,6 @@ function tick() {
     f.reflect = false;
     taken = 0;
     const reflected = Math.ceil(f.e.attack * multiplier);
-    f.enemy = Math.max(0,f.enemy-reflected);
     hit(1,reflected,true);
     f.cast = "Отражено · " + reflected;
     if (!f.enemy) return finish(true);
@@ -633,7 +540,6 @@ function tick() {
   const absorbed = Math.min(taken,f.barrier);
   f.barrier -= absorbed;
   taken -= absorbed;
-  f.hp = Math.max(0, f.hp - taken);
   if (taken) hit(0, taken);
   if (!f.hp && f.vow) {
     f.vow = false;
@@ -658,12 +564,14 @@ function finish(win) {
   if (f.done) return;
   clearInterval(loop);
   f.done = true;
+  logFight(f,win);
   if (win) earnBond(s.company.team,1);
   if (win && !f.arena) s.kills[f.e.id]++;
+  if(f.isEcho)return finishEcho(win);
   if (f.trip) return finishJourney(f, win);
   const fresh = f.n === s.stage && !f.arena;
   const unlocked = win && fresh && outposts.find(o => o.stage === s.stage + 1);
-  const end = fresh && f.n % 9 === 8;
+  const end = fresh && locate(f.n).boss;
   const reward = win ? victory(s, f.n, f.arena) : null;
   save();
   header();
@@ -672,20 +580,21 @@ function finish(win) {
   const chain = s.auto && win && fresh && !end;
   stage.innerHTML = `<section class="result center">
  <div class="eyebrow">${f.e.name}</div>
- <h2>${win ? (end ? (s.stage % 27 ? "Глава пройдена" : "Корона собрана") : "Победа") : "Поражение"}</h2>
+ <h2>${win ? (end ? (s.stage % cycleSize ? "Глава пройдена" : "Корона собрана") : "Победа") : "Поражение"}</h2>
  ${
    win
      ? `<h3>${coin} ${reward.gold} &nbsp; +${reward.xp} опыта ${reward.diamonds ? gem + " " + reward.diamonds : ""}</h3>
  ${reward.item ? `<div class="drop" ${color(reward.item)}>${art(reward.item)} ${itemName(reward.item)} · ${itemRarities[reward.item.rarity].name}</div>` : `<p>Добыча разобрана · +${reward.metal} металла</p>`}
  ${unlocked ? "<p>Северный тракт · открыто место «" + unlocked.name + "»</p>" : ""}
  ${reward.seals ? "<h3>+1 печать призыва</h3>" : ""}
+ ${reward.study ? "<small>"+reward.study+"</small>":""}
  ${reward.discovered ? "<p>Новая запись в оружейной</p>" : ""}
  ${reward.levels ? "<h3>Новый уровень · " + s.level + "</h3>" : ""}${xpBar()}
- <p>${end ? (s.stage % 27 ? "Осколок короны получен. Открыта следующая глава!" : "Корона восстановлена. Впереди новый круг испытаний!") : ""}</p>`
+ <p>${end ? (s.stage % cycleSize ? "Путь в следующую главу открыт!" : "Корона восстановлена. Впереди новый круг испытаний!") : ""}</p>`
      : "<p>Наденьте добычу в рюкзаке или улучшите умения. За поражение вы ничего не теряете.</p>"
  }
  ${button(again, win ? (chain ? "Далее через 3 с" : f.arena ? "На арену" : fresh ? "Продолжить" : "К главам") : "Ещё раз", "primary")}
- <div class="actions">${button("home", "В лагерь")}${button("resultBag", "Рюкзак")}</div></section>`;
+ <div class="actions">${button("home", "В лагерь")}${button("resultBag", "Рюкзак")}${button("report","Отчёт")}</div></section>`;
   if (chain) repeatTimer = setTimeout(() => start(s.stage), 3000);
 }
 function leave() {
@@ -693,7 +602,7 @@ function leave() {
   clearTimeout(repeatTimer);
   fight = null;
   document.body.classList.remove("fighting");
-  selected = Math.floor(s.stage / 9) % 3;
+  selected = locate(s.stage).chapter;
   home();
 }
 function act(k, i) {
@@ -704,10 +613,12 @@ function act(k, i) {
       if (k === "retry") return start(fight.n, fight.arena);
       leave();
       if (k === "resultBag") bag();
+      if(k==="report") reports();
       if (k === "arena") arena();
       return;
     }
     if (k === "leave") {
+      if(fight.isEcho){leave();echoes();return}
       const trip = fight.trip;
       leave();
       if (trip) journey();
@@ -716,7 +627,7 @@ function act(k, i) {
     if (k === "playAlly") return playAlly(i);
     if (k === "pause") fight.paused = !fight.paused;
     if (k === "auto") s.auto = !s.auto;
-    if (k === "speed") s.speed = s.speed === 1 ? 2 : 1;
+    if (k === "speed") s.speed = s.speed === 1 ? 2 : s.speed===2 ? 4 : 1;
     if (k === "strike" && !fight.charge && !fight.paused) return special(true);
     if (k === "guard" && !fight.guard && !fight.paused) return guard();
     if (k === "pause" || k === "speed") schedule();
@@ -785,17 +696,10 @@ function act(k, i) {
       home();
     },
     return: leave,
-    battle: () => start(Math.min(s.stage, currentStage() + 8)),
+    battle: () => start(Math.min(s.stage, currentStage()+regions[selected].length-1)),
     start: (i) => start(i),
     duel: () => start(0, s.arena + 1),
-    story: () =>
-      modal(
-        chapters[selected].name,
-        "<p>" +
-          chapters[selected].lore +
-          "</p>" +
-          button("help", "Как играть", "line"),
-      ),
+    story,
     sound: () => {
       s.sound = !s.sound;
       save();
@@ -851,13 +755,9 @@ function act(k, i) {
       s.forge++;
       update(forge);
     },
-    learn: (i) => {
-      const cost = 50 * (1 + s.skills[i]);
-      if (s.gold < cost) return warn("Не хватает золота");
-      s.gold -= cost;
-      s.skills[i]++;
-      update(skills);
-    },
+    ...growthActions,
+    ...travelActions,
+    echoes,echoFight:()=>{const e=echoEnemy();if(s.stage>e.stage)start(e.stage,0,null,true)},
     claim: (i) => {
       const [, , v, n, g, d] = quests()[i];
       if (v < n || s.claimed.includes(i)) return;
@@ -867,11 +767,11 @@ function act(k, i) {
       update(tasks);
     },
     guild: () => {
-      if (s.profile.diamonds < 15) return warn("Нужно 15 алмазов");
-      if (s.guild < 5) {
+      if (s.profile.diamonds < guildCost()) return warn("Недостаточно алмазов");
+      {
         const reward = collectIdle(s);
+        s.profile.diamonds -= guildCost();
         s.guild++;
-        s.profile.diamonds -= 15;
         update(tasks);
         if (reward.minutes) notify(receipt(reward));
       }

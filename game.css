@@ -2508,3 +2508,142 @@ nav button:hover .wildArt { transform:translateY(-4px) }
   }
   .roster .allyCard.fog .pips {display:none}
 }
+
+/* Атлас, школа и караваны */
+:root {
+  --frontier:url(art/atlas.webp);
+  --lords:url(art/lords.webp);
+}
+#sky.landscape:before {
+  background-image:var(--frontier);
+  background-size:510%;
+  background-position:var(--region);
+}
+body:not(.fighting) #sky.landscape:after {
+  background:linear-gradient(180deg,#040911ab,transparent 34%,#06101a73 54%,#05101bf2 94%),linear-gradient(90deg,#030c16b0,transparent 75%);
+}
+.sigil,.regionPic,.lordPic {
+  display:block;
+  flex:none;
+  aspect-ratio:1;
+  width:60px;
+  background:var(--frontier) var(--region)/510%;
+  border-radius:5px;
+}
+.lordPic {background-image:var(--lords);width:min(28vw,130px)}
+.sigil {
+  width:48px;
+  background-image:url(art/disciplines.webp);
+  background-size:406%;
+  mix-blend-mode:screen;
+}
+.skillTabs,.worldPages,.bulk,.modes,.library,.huntClock,.libraryActions {
+  display:flex;
+  align-items:stretch;
+  gap:5px;
+  margin:8px 0;
+}
+.skillTabs button,.worldPages button,.modes button,.library button,.libraryActions button {
+  flex:1;
+  min-width:0;
+  padding:10px 2px;
+  font-size:13px;
+}
+.stageGrid {display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-block:14px}
+.stageGrid button {padding:9px 0}
+.province,.eventLink {
+  width:100%;
+  justify-content:flex-start;
+  text-align:left;
+  padding:0;
+  margin-bottom:8px;
+  overflow:hidden;
+  gap:14px;
+}
+.province .regionPic {width:75px}
+.province b,.eventLink b {display:block;font:16px Book;color:#ffe1a0}
+.province small,.trainRow small,.travel small,.eventLink small {
+  display:block;
+  color:#b5cbd1;
+  font-size:12px;
+  line-height:1.55;
+  margin-top:3px;
+}
+.province .icon,.eventLink .icon {margin-left:auto;margin-right:10px;flex:none}
+.province.chosen {border-color:#e3b86e;background:#efb34f14}
+.province+.province {margin-top:0}
+.echoArt,.trainRow,.techCost,.pupil {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  padding:13px 0;
+}
+.trainRow {border-bottom:1px solid var(--line);font-size:14px}
+.trainRow b,.tech b,.pupil b,.bulk b {color:#ffd892}
+.trainRow button,.techCost button {margin-left:auto;flex:none;font-size:13px;padding:10px 12px}
+.trainRow .item-art {width:50px;height:50px}
+.tech {border-bottom:1px solid var(--line);padding-bottom:10px}
+.tech .trainRow {border:none;padding-bottom:0}
+.techCost {padding:6px 0;line-height:1.55;color:#ccd8dc}
+.techCost button {color:#ffdc95}
+.bulk {align-items:center;padding:5px 0;font-size:14px}
+.bulk b {margin-right:auto;display:flex;align-items:center;gap:6px}
+.bulk button {padding:7px 10px}
+.slotRank {position:absolute;bottom:0;right:0;color:#ffe28c;background:#060c17dc;border-radius:4px;padding:1px 3px}
+.library button {flex-direction:column;justify-content:flex-start;font-weight:600;color:#ffdc9b}
+.library small {color:#ccdadf;font-size:11px}
+.pupil .allyFace {width:90px;border:1px solid #ca9357;border-radius:50%}
+.pupil>div {flex:1}
+.pupil p {margin:5px 0}
+.pupil .exp {width:100%;display:block}
+.agentList {display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.agentList button {font-size:12px;flex-direction:column;padding:6px 2px}
+.agentList .allyFace {width:42px}
+.travel summary,.huntBoard summary,.hunt summary {color:#ffd98e;cursor:pointer;margin:12px 0}
+.travel p,.huntBoard p {font-size:13px}
+.tripScene {display:flex;align-items:center;gap:14px;margin:12px 0;background:linear-gradient(90deg,#2c4752,#0e192300)}
+.tripScene .regionPic {width:min(29vw,122px)}
+.tripScene h3 {margin:3px 0}
+.waypoints {display:flex;justify-content:space-between;font-size:13px;color:#779097;gap:2px}
+.waypoints .crossed {color:#8cdbb5}
+.waypoints .now,.huntClock .now {color:#ffdb78;text-shadow:0 0 8px #f69a2d}
+.travel .route {margin-top:8px}
+.travel .bounty {display:flex;flex-wrap:wrap;font-size:13px}
+.eventLink {background:linear-gradient(110deg,#352c22,#10222a);border-color:#af8c51}
+.eventLink i {width:76px}
+.eventLink small {letter-spacing:1.8px;font-size:10px;color:#ffce85;margin-bottom:4px}
+.huntEvent {display:flex;align-items:center;gap:14px;background:#08151e;border:1px solid var(--line);border-radius:8px;padding:10px}
+.huntEvent i {width:39%;border-radius:5px}
+.huntEvent small {color:#f3c58a;font-size:11px}
+.huntEvent h3 {margin:6px 0}
+.huntEvent .primary {min-width:0;padding:9px;font-size:14px}
+.huntClock {justify-content:center;gap:4px}
+.huntClock span {flex:1;padding:6px 0;border:1px solid var(--line);border-radius:4px;color:#bdd1df}
+.huntClock .now {border-color:#d8aa5e;background:#643c2255}
+.huntClock .spent {opacity:.33}
+.hunt details {text-align:left}
+@media(max-width:540px){
+  .trainRow,.techCost,.pupil,.tripScene,.eventLink {gap:8px}
+  .trainRow button,.techCost button,.bulk button {padding:9px 7px;font-size:12px}
+  .trainRow {font-size:13px}
+  .sigil,.trainRow .item-art {width:40px;height:40px}
+  .modes {flex-wrap:wrap}
+  .modes button {flex:auto;font-size:12px;padding:8px 4px}
+  .worldPages button,.skillTabs button {font-size:11px}
+  .province b,.eventLink b {font-size:14px}
+  .province .regionPic,.eventLink i {width:61px}
+  .waypoints {font-size:10px;gap:1px}
+  .tripScene h3 {font-size:16px}
+  .huntEvent {gap:8px}
+  .intro h1 {font-size:clamp(23px,min(8.7vw,5.7svh),48px)}
+  .step {max-width:87vw}
+  .battle .row strong {font-size:13px}
+  .result .actions {gap:5px}
+  .result .actions button {padding:10px 6px;font-size:12px}
+  .travel .route span {min-width:0}
+  .huntEvent p {font-size:12px;margin:4px 0}
+  .commandNote {display:none}
+}
+.law summary {color:#ffd18a;cursor:pointer;margin-top:3px}
+.trait .law {margin:3px 0;padding:0;border:none;text-align:center;font-size:12px}
+.trait .law p {margin:5px 0}
