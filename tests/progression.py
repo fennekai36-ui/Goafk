@@ -16,13 +16,14 @@ with sync_playwright() as pw:
     p.goto(url)
     if len(sys.argv)==1 or url.startswith("https://"):
         p.evaluate("""async () => {
-          for(const name of ["atlas","lords","disciplines"]){
+          for(const name of ["atlas","lords","disciplines","tide","frost","dune"]){
             const img=new Image()
             img.src="art/"+name+".webp"
             await img.decode()
           }
         }""")
     p.set_default_timeout(9000)
+    p.set_default_navigation_timeout(60000)
     def click(action):
         parent="dialog " if p.locator("dialog").is_visible() else ""
         p.locator(f'{parent}[data-a="{action}"]').first.click()
@@ -36,6 +37,7 @@ with sync_playwright() as pw:
       old.gold=1000000
       old.bag.metal=100000
       old.company.copies.fill(3)
+      old.company.shards[0]=60
       old.company.team=[0,5,7]
       old.trip={step:2,seed:0,level:51,vitality:827,risks:1,choices:[1,2],path:0}
       const restored=parseSave(JSON.stringify(old))
@@ -48,7 +50,8 @@ with sync_playwright() as pw:
     click('hero')
     click('training')
     click('trainHero:0')
-    click('slots')
+    click('hero')
+    click('socket:8')
     click('bulk:110')
     click('trainSlot:8')
     click('bulk:101')
@@ -73,7 +76,9 @@ with sync_playwright() as pw:
     click('schoolDesk:0')
     click('readBook:1')
     click('drill:0')
+    click('inspectAlly:0')
     click('ascend:0')
+    click('schoolDesk:0')
     click('scribe')
     click('bindBooks:0')
     click('errands')
@@ -189,6 +194,94 @@ with sync_playwright() as pw:
       bad.growth.equip=[7,0]
       try{parseSave(JSON.stringify(bad))}catch(e){if(e.message==='Invalid save')return}
       throw Error('Bad build imported')
+    }""")
+    # Previously published profile, including a companion ascended past awakening.
+    p.evaluate("""() => {
+      const old=newGame(),c=old.company
+      c.copies.length=c.bond.length=old.growth.xp.length=old.growth.drills.length=18
+      delete c.shards
+      c.copies[17]=7;c.team=[17];c.bond[17]=91
+      old.growth.xp[17]=500;old.growth.drills[17]=[2,3,4]
+      const raw=JSON.stringify(old)
+      const imported=parseSave(raw)
+      if(imported.company.copies.length!==45||imported.company.copies[17]!==7||
+        imported.growth.drills[17][2]!==4||imported.growth.drills[44][2]!==0)throw Error('Legacy import 18')
+      localStorage.setItem(saveKey,raw)
+    }""")
+    p.reload()
+    check('s.company.shards.length===45 && s.company.bond[17]===91 && s.growth.xp[17]===500 && s.growth.xp[44]===0')
+    p.evaluate("""() => {
+      Object.assign(s,newGame(),{sound:false})
+      s.company.seals=12
+      s.bag.items.push(generateItem(40,()=>.4))
+      s.bag.metal=99
+      home()
+    }""")
+    slot=p.evaluate('s.bag.items[0].type')
+    click('hero')
+    click('socket:'+str(slot))
+    click('trainSlot:'+str(slot))
+    click('fit:0')
+    check('s.bag.metal===87 && s.bag.items.length===0')
+    click('remove:'+str(slot))
+    check(f's.bag.items.length===1 && s.growth.slots[{slot}]===1')
+    click('close')
+    click('company')
+    click('school:4')
+    click('batch')
+    check('s.company.team.length===3 && s.company.team.every(i=>i>=36)')
+    who=str(p.evaluate('s.company.team[0]'))
+    click('inspectAlly:'+who)
+    click('shardTrade:'+who)
+    check('document.querySelector(".rise").disabled')
+    click('shardTrade:'+who)
+    click('ascend:'+who)
+    check('s.company.shards.every(n=>n===0) && s.company.seals===7 && s.company.copies[s.company.team[0]]===2')
+    p.reload()
+    p.evaluate("""() => {
+      function assert(ok,name){if(!ok)throw Error(name)}
+      const c=s.company
+      assert(c.copies[c.team[0]]===2,'stored star')
+      c.copies.fill(1)
+      s.idle=0
+      collectIdle(s,3600000)
+      assert(c.shards.every((n,i)=>n===Number(c.team.includes(i))),'idle shards')
+      c.team=[36,37,44]
+      enterMatch()
+      assert(parseSave(JSON.stringify(s)).company.match.ids[2]===44,'winter tournament')
+      retireMatch()
+      for(let i=0;i<45;i++){
+        c.shards[i]=40
+        ascend(i)
+        ascend(i)
+        ascend(i)
+        assert(c.copies[i]===3&&c.shards[i]===0&&awakened(i),'stars '+i)
+      }
+      assert(new Set(allies.map(a=>a[0])).size===45,'unique heroes')
+      for(let i=18;i<45;i++)for(const rank of [1,3]){
+        c.team=[i];c.copies[i]=rank
+        start(0)
+        clearInterval(loop)
+        const f=fight
+        f.hp=100;f.a.health=200;f.a.attack=100
+        f.enemy=8000;f.e.health=10000
+        f.mark=true;f.freeze=1;f.regen=1;f.poison=3;f.burn=2;f.barrier=40;f.chain=1
+        playAlly(i)
+        assert(f.used.has(i)&&[f.enemy,f.hp,f.barrier,f.burn,f.freeze,f.chain].every(Number.isFinite),'cast '+i)
+        const prev=f.enemy
+        playAlly(i)
+        assert(prev===f.enemy,'double cast '+i)
+        leave()
+      }
+      c.team=[37,36,44]
+      start(0)
+      clearInterval(loop)
+      fight.a.attack=100;fight.enemy=fight.e.health=10000;fight.mark=true
+      s.growth.xp.fill(0)
+      autoPlay(fight,false)
+      assert(fight.enemy===9210&&fight.freeze===1,'ice combo '+fight.enemy)
+      fight.enemy=1;tick();leave()
+      assert(parseSave(JSON.stringify(s)).growth.reports[0].cards.includes(44),'legend log')
     }""")
     assert not errors,errors
     print('Progression OK')

@@ -19,7 +19,8 @@ const allies = [
   ["Искра","Пламя","Дракон наносит 140% атаки и поджигает цель на два хода. На отравленной цели взрывает все остатки яда.","Добавляет два хода горения."],
 ];
 
-const schools = ["Стражи", "Авангард"];
+for(const {name,skill,info,awake} of legends)allies.push([name,skill,info,awake]);
+const schools = ["Стражи", "Авангард","Прилив","Дюны","Стужа"];
 const roles = [
   ["Стрелок","Помечает цель. Следующий удар по ней нанесёт на 3 больше.","Герой начинает с меткой на цели."],
   ["Защитник","Даёт 3 щита союзнику с наименьшим здоровьем.","Герой начинает бой с барьером в 12% здоровья."],
@@ -29,10 +30,11 @@ const roles = [
   ["Ловчий","Ослабляет следующий удар цели на 3.","Первый удар врага вдвое слабее."],
 ];
 const rolesById = [0,1,2,3,3,4,5,2,1,0,3,1,2,5,2,5,0,4];
+rolesById.push(...legends.map(entry=>entry.role));
 const roleOf = i => roles[rolesById[i]];
 const blankRoster = () => Array(allies.length).fill(0);
 function newCompany() {
-  return { copies:blankRoster(), team:[], seals:3, minutes:0, bond:blankRoster(),
+  return { copies:blankRoster(), shards:blankRoster(), team:[], seals:3, minutes:0, bond:blankRoster(),
     school:1, tour:0, squads:[[],[],[]], match:null };
 }
 function expandCompany(c) {
@@ -41,10 +43,12 @@ function expandCompany(c) {
     c.seals+=3;
     c.school=1;
   }
+  while(c.copies.length<allies.length)c.copies.push(0);
+  if(c.bond)while(c.bond.length<allies.length)c.bond.push(0);
   return {...newCompany(),...c};
 }
 function validateCompany(c, check, integer) {
-  check(Array.isArray(c?.copies) && [9,allies.length].includes(c.copies.length));
+  check(Array.isArray(c?.copies) && [9,18,allies.length].includes(c.copies.length));
   const size=c.copies.length;
   const copies=c.copies.map(n=>integer(n));
   function lineup(ids) {
@@ -57,7 +61,12 @@ function validateCompany(c, check, integer) {
   if(size===9) return clean;
   check(Array.isArray(c.bond) && c.bond.length===size);
   clean.bond=c.bond.map(n=>integer(n));
-  clean.school=integer(c.school,1);
+  while(clean.bond.length<allies.length)clean.bond.push(0);
+  if(size===allies.length){
+    check(Array.isArray(c.shards)&&c.shards.length===size);
+    clean.shards=c.shards.map(n=>integer(n));
+  }
+  clean.school=integer(c.school,size/9-1);
   clean.tour=integer(c.tour);
   check(Array.isArray(c.squads) && c.squads.length===3);
   clean.squads=c.squads.map(lineup);
@@ -97,7 +106,7 @@ function command(f) {
   }
 }
 function face(i) {
-  return `<i class="allyFace${i>=9?" vanguard":""}" style="background-position:${i%3*50}% ${Math.floor(i%9/3)*50}%"></i>`;
+  return `<i class="allyFace${" "+["guardians","vanguard","tide","dune","frost"][Math.floor(i/9)]}" style="background-position:${i%3*50}% ${Math.floor(i%9/3)*50}%"></i>`;
 }
 function schoolIds(group) {
   return Array.from({length:9},(_,j)=>group*9+j);
@@ -106,7 +115,7 @@ function allyCard(i) {
   const {team,copies}=s.company;
   const pos=team.indexOf(i);
   return button("inspectAlly:"+i, face(i) + `<b>${allies[i][0]}</b><small>${copies[i]?"Ур. "+follower(s,i).level+" · ":""}${roleOf(i)[0]}</small>
-    <span class="pips">${"◆".repeat(Math.min(3,copies[i]))}${"◇".repeat(Math.max(0,3-copies[i]))}</span>${pos>=0?`<em>${pos+1}</em>`:""}`,
+    <span class="pips">${copies[i]?"★ "+copies[i]+(s.company.shards[i]>=starPrice(copies[i])?" ↑":""):""}</span>${pos>=0?`<em>${pos+1}</em>`:""}`,
     "allyCard"+(copies[i]?"":" fog")+(pos>=0?" chosen":"")+(copies[i]>=3?" awake":""));
 }
 function lineFaces(ids) {
@@ -116,22 +125,19 @@ function company() {
   const c=s.company, ids=schoolIds(c.school);
   const count=ids.filter(i=>c.copies[i]).length;
   const leader=c.team[0];
-  const full=ids.every(i=>c.copies[i]>=3);
+
   modal("Спутники",`<section class="roster">
-    <div class="companyPanel"><div class="orderLinks">
-    ${button("squads",'<span>'+lineFaces(c.team)+'</span><b>Мой отряд</b><small>Составы и командир</small>',"formationLink")}
-    ${button("tourney",'<b>Турнир 3 × 3</b><small>'+(c.match?"Продолжить бой":"Победы · "+c.tour)+'</small>',"tourneyLink")}
-    </div>
-    <div class="schoolTabs">${schools.map((name,j)=>button("school:"+j,name+" · "+schoolIds(j).filter(i=>c.copies[i]).length+"/9","",'aria-pressed="'+(j===c.school)+'"')).join("")}</div>
-    <div class="sealBar"><b>Печати · ${c.seals}</b>${button("summon",full?"Все пробуждены":"Призвать","primary",c.seals&&!full?"":"disabled")}${button("batch","×3","",c.seals>=3&&!full?"":"disabled")}</div>
-    <div class="actions libraryActions">${button("errands",s.growth.errand?"Поручение •":"Поручения")}${button("scribe","Учебники")}</div>
-    <div class="commandNote">${leader===undefined?"Призовите тройку, чтобы выйти на турнир.":`Командир · ${allies[leader][0]}<br>${c.bond[leader]>=5?roleOf(leader)[2]:"Верность "+c.bond[leader]+"/5 до открытия умения"}`}</div>
+    <div class="companyPanel">
+    ${toolsRow([["squads","Мой отряд",atlas(3)],["tourney","Турнир",painted(3),c.match?"•":""],["errands","Поручения",painted(4),s.growth.errand?"•":""],["scribe","Книги",sigil(9)]])}
+    <div class="schoolTabs">${schools.map((name,j)=>button("school:"+j,face(j*9)+"<small>"+name+"</small>","",'aria-pressed="'+(j===c.school)+'"')).join("")}</div>
+    <div class="sealBar"><b>Печати · ${c.seals}</b>${button("summon",icon("sparkles")+"Призвать","primary",c.seals?"":"disabled")}${button("batch","×3","",c.seals>=3?"":"disabled")}</div>
+    <div class="captainNote">${schools[c.school]} · ${count}/9${leader===undefined?"":" · Командир "+allies[leader][0]}</div>
     </div>
     <div class="allyGrid">${ids.map(allyCard).join("")}</div>
     <details><summary>Призыв и печати</summary>
-    <p>Призыв идёт из выбранной группы. Первые три карты каждой группы разные. Затем шансы всех карт с менее чем тремя копиями равны. Третья копия пробуждает приём. Массовый призыв стоит по печати за карту.</p>
+    <p>Призыв идёт из выбранной группы. Первые три карты каждой группы разные. Дальше все девять карт равновероятны. Повтор даёт 10 личных осколков. Третья звезда пробуждает приём. Массовый призыв стоит по печати за карту.</p>
     <p>Собрано ${count} из 9. Первые три разных спутника вступают в отряд. Нажмите на карту, чтобы узнать её приём или заменить бойца.</p>
-    <p>Печати дают за турнир, охоту, каждые три новых этапа кампании, победу в крепости и каждые 120 минут добычи AFK. До следующей · ${120-c.minutes} мин. После пробуждения печати расходуются на возвышение в разделе обучения.</p></details>
+    <p>Печати дают за турнир, охоту, каждые три новых этапа кампании, победу в крепости и каждые 120 минут добычи AFK. До следующей · ${120-c.minutes} мин. На карточке можно обменять печать на 5 личных осколков.</p></details>
     </section>`,"",true);
 }
 function school(i) {
@@ -142,30 +148,36 @@ function school(i) {
 function drawCard() {
   const c=s.company, ids=schoolIds(c.school);
   const first=ids.filter(i=>c.copies[i]).length<3;
-  const pool=ids.filter(i=>c.copies[i]<(first?1:3));
+  const pool=first?ids.filter(i=>!c.copies[i]):ids;
   if(!c.seals || !pool.length) return null;
   const i=pool[Math.floor(Math.random()*pool.length)];
   c.seals--;
-  if(++c.copies[i]===1 && c.team.length<3) c.team.push(i);
+  if(c.copies[i]) c.shards[i]+=10;
+  else {
+    c.copies[i]=1;
+    if(c.team.length<3)c.team.push(i);
+  }
   return i;
 }
 function summon() {
+  const owned=s.company.copies.slice();
   const i=drawCard();
   if(i===null) return;
-  update(()=>inspectAlly(i,true));
+  update(()=>inspectAlly(i,owned[i]?2:1));
   sound(820,.6);
 }
 function batch() {
   const pulls=[];
   for(let n=0;n<3;n++) {
+    const owned=s.company.copies.slice();
     const i=drawCard();
     if(i===null) break;
-    pulls.push([i,s.company.copies[i]]);
+    pulls.push([i,owned[i]?2:1]);
   }
   if(!pulls.length) return;
   save();
   header();
-  modal("Призыв",`<div class="triple">${pulls.map(([i,n])=>button("inspectAlly:"+i,face(i)+"<b>"+allies[i][0]+"</b><small>"+["","Новая карта","Копия · 2/3","Пробуждение"][n]+"</small>","allyCard")).join("")}</div>
+  modal("Призыв",`<div class="triple">${pulls.map(([i,n])=>button("inspectAlly:"+i,face(i)+"<b>"+allies[i][0]+"</b><small>"+["","Новая карта","+10 осколков"][n]+"</small>","allyCard")).join("")}</div>
     <p>Потрачено печатей · ${pulls.length}. Осталось · ${s.company.seals}</p>
     ${button("squads","Собрать отряд","primary")}${button("company","К коллекции","line")}`,"company");
 }
@@ -173,19 +185,20 @@ function inspectAlly(i,reveal=false) {
   const [name,skill,info,upgrade]=allies[i];
   const {team,copies,seals,bond}=s.company;
   const count=copies[i], r=roleOf(i);
-  const choices=!count?"":team.includes(i)?button("swap:"+i,"Из отряда")+(team[0]!==i?button("lead:"+i,"В командиры"):""):
-    team.length<3?button("swap:"+i,"В отряд"):team.map((j,k)=>button("swap:"+(i+allies.length*(k+1)),"Вместо<br>"+allies[j][0])).join("");
-  modal(reveal?["","Новый спутник","Вторая копия","Пробуждение"][count]:name,
-    `<div class="allyDetail ${reveal?"revealed":""}">${face(i)}
-    <h3>${name} · ${r[0]}</h3>
-    <b>${team[0]===i?"Командир · ":team.includes(i)?"В отряде · ":""}${count>=3?"Пробуждён · +"+(count-3):"Копии "+count+"/3"}</b>
-    ${count?button("schoolDesk:"+i,"Обучение · Ур. "+follower(s,i).level+" · "+follower(s,i).xp+"/"+follower(s,i).need+" XP","line primary"):""}
-    <div class="swap">${choices}</div>
-    ${reveal && seals && schoolIds(s.company.school).some(j=>copies[j]<3)?button("summon","Ещё призыв · "+seals,"primary"):""}
+  const choices=!count?"":team.includes(i)?button("swap:"+i,icon("minus")+"Из отряда")+(team[0]!==i?button("lead:"+i,icon("crown")+"В командиры"):""):
+    team.length<3?button("swap:"+i,icon("plus")+"В отряд"):`<small>Заменить</small>`+team.map((j,k)=>button("swap:"+(i+allies.length*(k+1)),face(j)+"<small>"+allies[j][0]+"</small>","swapTarget",'aria-label="Вместо '+allies[j][0]+'"')).join("");
+  modal(reveal?["","Новый спутник","+10 осколков"][reveal]:name,
+    `<div class="allyDetail ${reveal?"revealed":""}"><div class="bio">${face(i)}
+    <div><h3>${name} · ${r[0]}</h3>
+    <small>${team[0]===i?"Командир · ":team.includes(i)?"В отряде · ":""}${count>=3?"Пробуждён":count?"Пробуждение на 3 ★":"Не призван"}</small></div></div>
     <p><b>${skill}.</b> ${info}</p><p class="${count>=3?"lit":""}">Пробуждение · ${upgrade}</p>
+    ${count?starPanel(i):""}
+    ${count?button("schoolDesk:"+i,sigil(9)+"Обучение · Ур. "+follower(s,i).level+" "+icon("chevron-right"),"studyLink"):""}
+    <div class="swap">${choices}</div>
+    ${reveal && seals?button("summon","Ещё призыв · "+seals,"primary"):""}
     <p><b>Турнир.</b> ${r[1]}</p>
     <p class="${bond[i]>=5?"lit":""}"><b>Верность ${bond[i]}.</b> Командир с 5 очками даёт эффект в бою. ${r[2]}</p>
-    ${button("company","К коллекции","line")}</div>`,"company");
+    </div>`,"company");
 }
 function swap(code) {
   const c=s.company, i=code%allies.length, slot=Math.floor(code/allies.length)-1;
@@ -246,10 +259,14 @@ function playAlly(i) {
   const plus = awakened(i), a = f.a.attack;
   if(i===12 && f.echo==null) return;
   if(i!==7 && i!==12) f.echo=i;
-  (f.played??=new Set()).add(i);
+  const context=i>=18?legendContext(f,false,i):null;
   f.used.add(i);
   let damage = 0;
-  switch(i) {
+  (f.played??=new Set()).add(i);
+  if(context){
+    legends[i-18].cast(context,plus);
+    damage=context.damage;
+  } else switch(i) {
     case 0: damage=a; f.mark=true; break;
     case 1: f.reflect=true; if(plus) f.guard=0; break;
     case 2: {
@@ -336,6 +353,7 @@ function autoPlay(f,heavy) {
   function tryCard(i,ready=true) {
     if(!f.done && ready && s.company.team.includes(i) && !f.used.has(i)) playAlly(i);
   }
+  tryCard(34);
   tryCard(7);
   tryCard(8);
   tryCard(14);
@@ -347,6 +365,12 @@ function autoPlay(f,heavy) {
   tryCard(3);
   tryCard(13);
   tryCard(15);
+  // Marks and poison precede their consumers. Finishers spend remaining effects last.
+  for(const id of [24,27,37,31,22,19,23,25,28,29,30,32,33,38,39,40,41,42,43,21,35,26,36,44,20,18]){
+    if(f.done || !s.company.team.includes(id) || f.used.has(id))continue;
+    const when=legends[id-18].ready;
+    tryCard(id,!when||when(legendContext(f,heavy,id)));
+  }
   tryCard(17);
   tryCard(5);
   tryCard(6,heavy || f.burn);

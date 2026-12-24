@@ -2647,3 +2647,78 @@ body:not(.fighting) #sky.landscape:after {
 .law summary {color:#ffd18a;cursor:pointer;margin-top:3px}
 .trait .law {margin:3px 0;padding:0;border:none;text-align:center;font-size:12px}
 .trait .law p {margin:5px 0}
+
+/* Compact command rows and in-place equipment selection */
+.toolsRow {display:flex;justify-content:space-evenly;gap:3px;margin:9px 0;padding:7px 0;border-block:1px solid #e8c87a47;background:linear-gradient(90deg,transparent,#bb86301a,transparent)}
+.toolsRow .tool {flex:1;min-width:0;gap:3px;flex-direction:column;background:none;border:none;padding:2px 0;color:#ffe7bd}
+.tool small,.schoolTabs small {font-size:clamp(9px,2.7vw,12px);letter-spacing:-.25px}
+.toolsRow .tool :is(.sigil,.paint,.wildArt){width:clamp(34px,10vw,46px);height:auto;aspect-ratio:1;border:0;box-shadow:none;filter:drop-shadow(0 3px 4px #0009)}
+.tool em {position:absolute;top:-2px;right:4%;font:700 11px Manrope;color:#ffeab2;background:#722e19;padding:1px 5px;border:1px solid #e9bd73;border-radius:12px}
+.nameplate,.slotBoost,.wornName,.exchange {display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0}
+.nameplate h3 {margin:0;overflow-wrap:anywhere}
+.nameplate b {color:#ffd98e;white-space:nowrap;display:flex;align-items:center}
+.sheet {min-width:0}
+.sheet .stats span {gap:3px;flex-wrap:wrap}
+.doll button.slot {border-color:var(--rarity,#908675);background:radial-gradient(#294157ad,#030a12);box-shadow:inset 0 0 0 2px #101e26}
+.doll button.slot[aria-pressed=true] {border-color:#ffe080;box-shadow:0 0 9px #fbc054,inset 0 0 14px #f2923a96}
+.doll .slotRank {line-height:1;font-size:12px;color:#ffe2a6;text-shadow:0 1px 2px black}
+.socketPanel .bulk b {display:none}
+.socketPanel .bulk button {flex:1}
+.socketPanel .slotBoost b,.starPanel b {display:block;color:#ffdd91}
+.socketPanel .trooper img {width:42px}
+.socketPanel small,.starPanel small,.exchange small {color:#b4cad7;font-size:12px}
+.socketPanel .upgradeSlot,.starPanel .rise {color:#ffdc95;border-color:#deb576;background:linear-gradient(#52412c,#271d16);min-height:44px}
+.socketPanel .upgradeSlot {padding:8px;gap:3px}
+.wornName {border-top:1px solid #b394664d;padding-top:10px;color:#fbdba7}
+.wornName button {padding:9px;font-size:13px}
+@media(max-width:760px){
+ dialog.wide:has(.character){width:min(96vw,470px)}
+ dialog:has(.character) .body {padding:9px 14px}
+ .character .doll{width:min(100%,max(232px,35svh));aspect-ratio:.96;padding:4px}
+ .character .doll>div{width:19%}
+ .character .doll .slot {padding:0}
+ .character .sheet .stats {margin-bottom:4px}
+ .character .sheet .toolsRow {padding:4px 0}
+}
+.allyFace.tide{background-image:url(art/tide.webp)}
+.allyFace.dune{background-image:url(art/dune.webp)}
+.allyFace.frost{background-image:url(art/frost.webp)}
+.roster .schoolTabs{grid-template-columns:repeat(5,minmax(0,1fr));margin:6px 0 10px}
+.schoolTabs button {flex-direction:column;gap:6px;padding:5px 0}
+.schoolTabs .allyFace {width:min(11vw,49px);border:1px solid #93908a;border-radius:50%;filter:saturate(.6)}
+.schoolTabs [aria-pressed=true] .allyFace{filter:none;box-shadow:0 0 8px #f9ba5891;border-color:#ffdb91}
+.companyPanel .toolsRow {margin:0 0 6px;border-top:0;padding:0 0 6px}
+.captainNote {color:#f3d9aa;font-size:12px;text-align:center;margin:10px 0}
+.roster .allyCard.awake b:before {display:none}
+.roster .allyCard .pips {font-size:12px;color:#ffda77;letter-spacing:0}
+.allyDetail .allyFace {width:min(43vw,23svh,200px);border-radius:50%;border:2px solid #f3cb84}
+.allyDetail h3 {margin:9px 0 3px}
+.allyDetail> b,.allyDetail small {font-size:12px}
+.starPanel {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:12px auto 4px}
+.starPanel strong {color:#ffdc79;font:700 22px Book;text-shadow:0 0 9px #de890b80}
+.starPanel b {font-size:13px;margin:0 0 6px}
+.starPanel .rise {padding:7px 9px;gap:3px}
+.exchange {justify-content:center;margin:6px 0}
+.exchange button {color:#ffdca2;font-size:13px;padding:10px}
+.allyDetail details {font-size:13px}
+.studyLink {background:none;border:0;color:#ffdc99;margin:5px auto;padding:2px 6px;font-size:14px}
+.studyLink .sigil{width:38px;height:38px}
+.agentList {max-height:28svh;overflow:auto}
+dialog .body button.line,dialog .body .actions>button:not(.primary),.swap button,.sealBar button:not(.primary),.trainRow button,.exchange button,.wornName button {
+  background:linear-gradient(#223745,#0e202e);
+  border:1px solid #ae9260a6;border-radius:14px 5px;
+  box-shadow:inset 0 0 0 2px #081621,0 2px 4px #0004;color:#ffdda1;
+}
+dialog .body button.line {display:flex;width:fit-content;max-width:100%;margin:10px auto;padding:10px 16px;font-size:14px}
+dialog .body button.primary:not(.line) {border-radius:15px 5px}
+dialog .body button.line.on {background:#574126;border-color:#fed08b}
+.toolsRow .tool>.icon{width:clamp(34px,10vw,46px);height:clamp(34px,10vw,46px);color:#f8cc80;filter:drop-shadow(0 2px 2px #000)}
+.allyDetail .bio{display:flex;align-items:center;text-align:left;gap:14px}
+.allyDetail .bio h3{margin:0 0 6px;font-size:clamp(16px,4vw,20px)}
+.allyDetail .bio .allyFace{width:min(28vw,15svh,132px);flex:none;margin:0}
+.allyDetail p {text-align:left;margin:8px 0;line-height:1.45}
+.allyDetail .swap .swapTarget{flex-direction:column;gap:3px;padding:2px;border:0;background:none;box-shadow:none}
+.allyDetail .swapTarget .allyFace{width:44px}
+.allyDetail .swap small {font-size:11px}
+.allyDetail .swap{padding:7px 0;border-block:1px solid #e8c87a47}
+.allyDetail .swap:empty{display:none}

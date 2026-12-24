@@ -13,8 +13,11 @@ const menus = [
 const painted = (i) => `<i class="paint p${i}" aria-hidden="true"></i>`;
 const icon = (k) =>
   `<svg class="icon" aria-hidden="true"><use href="#${k}"/></svg>`;
-const button = (a, title, c = "", extra = "") =>
-  `<button data-a="${a}" class="${c}" ${extra}>${title}</button>`;
+const commandIcons={help:"circle-help",respec:"rotate-ccw",company:"users-round",withdraw:"backpack",contracts:"scroll-text",scribe:"sparkles",errands:"compass",mastery:"crown",badges:"user-round",badge:"user-round",abandon:"x",hunts:"swords",squads:"shield-user",retireMatch:"x",filter:"shield",north:"castle"};
+function button(a,title,c="",extra=""){
+  const glyph=c.includes("line")&&commandIcons[a.split(":")[0]];
+  return `<button data-a="${a}" class="${c}" ${extra}>${glyph&&!String(title).includes("<svg")?icon(glyph):""}${title}</button>`;
+}
 const tiny = (a, k, title) =>
   button(a, icon(k), "tiny", `title="${title}" aria-label="${title}"`);
 const esc = (str) =>
@@ -180,7 +183,7 @@ function modal(title, html, back = "", wide = false) {
 }
 function income() {
   const { minutes, gold, xp, metal,lesson,units } = idleReward(s);
-  return `<p>${minutes} из 480 минут · ${goldPerMinute(s)*(s.growth.focus===1?2:1)} золота в минуту</p><h3>${coin} ${gold} &nbsp; +${xp} опыта ${metal ? " · +" + metal + " металла" : ""}</h3><p>Спутникам по ${num(lesson)} XP · Записи ×${units} · Билеты ×${units}</p>${button("collect", minutes ? "Забрать" : "Доход через минуту", "primary", minutes ? "" : "disabled")}`;
+  return `<p>${minutes} из 480 минут · ${goldPerMinute(s)*(s.growth.focus===1?2:1)} золота в минуту</p><h3>${coin} ${gold} &nbsp; +${xp} опыта ${metal ? " · +" + metal + " металла" : ""}</h3><p>${s.company.team.length?"Каждому в отряде · "+num(lesson)+" XP · Осколки ×"+units+"<br>":""}Записи ×${units} · Билеты ×${units}</p>${button("collect", minutes ? "Забрать" : "Доход через минуту", "primary", minutes ? "" : "disabled")}`;
 }
 function idle() {
   modal(
@@ -188,34 +191,45 @@ function idle() {
     `<div class="center">${painted(6)}<p>Пока вас нет, отряд собирает золото и опыт. Забирайте добычу каждые 8 часов.</p><div class="modes">${modes.map((n,i)=>button("setFocus:"+i,n,s.growth.focus===i?"on":"")).join("")}</div><small>${["Двойной опыт отряду","Двойной доход золота","Дополнительная добыча металла"][s.growth.focus]}. Смена собирает добычу.</small><div id="income">${income()}</div>${button("north", dutyLabel(), "line")}</div>`,
   );
 }
-function hero() {
-  const a = stats(s);
-  const slots = s.bag.equipped.map((it, i) =>
-    button(
-      it ? "worn:" + i : "bag",
-      (it ? art(it) : art({ set: 0, type: i }))+(s.growth.slots[i]?`<small class="slotRank">+${s.growth.slots[i]}</small>`:""),
-      "slot " + (it ? "" : "empty"),
-      (it ? color(it) : "") +
-        ' title="' +
-        itemTypes[i].name +
-        '" aria-label="' +
-        itemTypes[i].name +
-        '"',
-    ),
-  );
-  modal(
-    "Герой",
-    `<div class="character">
- <div class="doll ${s.profile.gender}"><div>${slots.slice(0, 5).join("")}</div><div>${slots.slice(5).join("")}${tiny("settings", "settings", "Настройки")}</div></div>
- <div class="sheet"><h3>${esc(s.profile.nickname)}</h3>
- ${xpBar()}<div class="power">${icon("zap")} Мощь · ${num(a.power)}</div>
- <div class="stats">${["Урон", "Здоровье", "Шанс крита", "Поглощение", "Урон крита", ...itemStatNames].map((k, i) => `<span>${k}<b>${[a.attack, a.health, Math.round(a.crit * 100) + "%", Math.round(a.block * 100) + "%", Math.round(a.critical*100)+"%", ...a.attributes][i]}</b></span>`).join("")}</div>
- ${button("training","Тренировка и слоты","line primary")}
- ${button("mastery", icon("sparkles") + "Мастерство · " + unspent(s), "line primary")}
- <div class="actions">${button("bag", icon("backpack") + "Рюкзак")}${button("album", "Оружейная")}</div></div></div>`,
-    "",
-    true,
-  );
+function toolsRow(entries){
+  return `<div class="toolsRow">${entries.map(([key,label,art,badge,disabled])=>
+    button(key,art+"<small>"+label+"</small>"+(badge?`<em>${badge}</em>`:""),"tool",disabled?"disabled":"")).join("")}</div>`;
+}
+let openSlot=-1;
+function hero(){showHero(-1)}
+function showHero(index){
+  openSlot=index;
+  const a=stats(s),g=s.growth;
+  const cells=s.bag.equipped.map((it,i)=>{
+    const label=itemTypes[i].name+" · Усиление +"+g.slots[i];
+    return button("socket:"+i,art(it||{set:0,type:i})+`<small class="slotRank">+${g.slots[i]}</small>`,
+      "slot "+(it?"":"empty"),(it?color(it):"")+` title="${label}" aria-label="${label}" aria-pressed="${index===i}"`);
+  });
+  const labels=["Урон","Здоровье","Шанс крита","Поглощение","Урон крита",...itemStatNames];
+  const values=[num(a.attack),num(a.health),...[a.crit,a.block,a.critical].map(x=>Math.round(x*100)+"%"),...a.attributes.map(x=>num(x))];
+  const statsView=`<div class="nameplate"><h3>${esc(s.profile.nickname)}</h3><b>${icon("zap")} ${num(a.power)}</b></div>
+    ${xpBar()}
+    ${toolsRow([["training","Тренировка",sigil(13)],["mastery","Таланты",sigil(15),unspent(s)],["bag","Рюкзак",painted(0)],["album","Коллекция",painted(1)],["reports","Журнал",painted(4)]])}
+    <div class="stats">${labels.map((k,i)=>`<span>${k}<b>${values[i]}</b></span>`).join("")}</div>`;
+  modal("Герой",`<div class="character">
+    <div class="doll ${s.profile.gender}"><div>${cells.slice(0,5).join("")}</div><div>${cells.slice(5).join("")}${tiny("settings","settings","Настройки")}</div></div>
+    <div class="sheet">${index<0?statsView:slotView(index)}</div></div>`,index<0?"":"hero",true);
+}
+function slotView(i){
+  const g=s.growth,level=g.slots[i],attr=slotType[i],inc=slotBonus[attr],it=s.bag.equipped[i];
+  const low=Math.min(...g.slots),step=Math.floor(low/5),cost=priceOf("slots",i);
+  const items=s.bag.items.map((obj,key)=>({obj,key})).filter(x=>x.obj.type===i)
+    .sort((a,b)=>totalItemStats(b.obj)-totalItemStats(a.obj));
+  return `<section class="socketPanel">
+    <div class="nameplate"><h3>${itemTypes[i].name} +${level}</h3><b>${icon("anvil")} ${num(s.bag.metal)}</b></div>
+    <div class="slotBoost"><div><small>${itemStatNames[attr]} слота</small><b>+${level*inc} → +${(level+batchSize)*inc}</b></div>
+    ${button("trainSlot:"+i,icon("chevrons-up")+num(cost)+icon("anvil"),"upgradeSlot",`aria-label="Усилить слот за ${cost} металла" ${cost>s.bag.metal?"disabled":""}`)}</div>
+    ${bulk(1,true)}
+    <small>Резонанс +${step*30} ко всем · До +${(step+1)*30} нужно +${(step+1)*5} во всех слотах</small>
+    ${it?`<div class="wornName"><b>${itemName(it)}</b>${button("remove:"+i,icon("minus")+"Снять")}</div>
+      <div class="stats">${it.rolls.map((v,k)=>`<span>${itemStatNames[k]}<b>${itemStatValue(it,v)}</b></span>`).join("")}</div>`:"<p>Пусто · Усиление действует и без вещи</p>"}
+    ${items.map(({obj,key})=>button("fit:"+key,art(obj)+`<span>${itemName(obj)}<small>Сумма характеристик · ${totalItemStats(obj)}</small></span>`+icon("chevrons-up"),"trooper",color(obj)+' aria-label="Надеть '+itemName(obj)+'"')).join("")}
+    </section>`;
 }
 function color(it) {
   return 'style="--rarity:' + itemRarities[it.rarity].color + '"';
@@ -226,7 +240,7 @@ function bag() {
     "Рюкзак",
     `<div class="row">${list.length}/25 предметов <span>${icon("anvil")} ${s.bag.metal} металла</span></div>
  ${list.length ? "" : "<p>Побеждайте в боях, чтобы получить снаряжение. При полном рюкзаке новая добыча автоматически разбирается.</p>"}
- <div class="actions">${button("album", "Коллекция · " + s.collection.length + "/72")}${button("filters", "Фильтр" + (s.filter ? " ✓" : ""))}</div><div class="grid">${Array.from(
+ ${toolsRow([["album","Коллекция",painted(1)],["filters","Фильтр",icon("shield"),s.filter?"✓":""],["best","Лучшее",sigil(13),0,!list.length],["scrap","Разбор",sigil(3),0,!list.length],["forge","Кузница",icon("anvil"),s.forge]])}<div class="grid">${Array.from(
    { length: 25 },
    (_, i) => {
      const it = list[i],
@@ -246,13 +260,12 @@ function bag() {
        : '<div class="slot"></div>';
    },
  ).join("")}</div>
- <div class="actions">${button("best", "Надеть лучшее", "primary", list.length ? "" : "disabled")}${button("scrap", "Разобрать всё", "", list.length ? "" : "disabled")}</div>
- ${button("forge", icon("anvil") + "Кузница • ур. " + s.forge, "line")}`,
+`,
     "hero",
   );
 }
-function item(i, worn) {
-  const it = (worn ? s.bag.equipped : s.bag.items)[i],
+function item(i) {
+  const it = s.bag.items[i],
     old = s.bag.equipped[it.type];
   modal(
     itemName(it),
@@ -260,13 +273,13 @@ function item(i, worn) {
  <div class="stats">${it.rolls
    .map((v, j) => {
      const n = itemStatValue(it, v),
-       diff = old && !worn ? n - itemStatValue(old, old.rolls[j]) : 0;
+       diff = old ? n - itemStatValue(old, old.rolls[j]) : 0;
      return `<span>${itemStatNames[j]}<b>${n} ${diff ? '<small style="color:' + (diff > 0 ? "#99dfa0" : "#ff967c") + '">' + (diff > 0 ? "+" : "") + diff + "</small>" : ""}</b></span>`;
    })
    .join(
      "",
-   )}</div><div class="actions">${worn ? button("remove:" + i, "Снять", "primary") : button("equip:" + i, "Надеть", "primary") + (it.pinned ? "" : button("destroy:" + i, "Разобрать +" + metalValue(it) + " " + icon("anvil")))}</div>${worn ? "" : button("pin:" + i, icon("lock-keyhole") + (it.pinned ? "Снять защиту" : "Защитить от разбора"), "line")}`,
-    worn ? "hero" : "bag",
+   )}</div><div class="actions">${button("equip:" + i, "Надеть", "primary") + (it.pinned ? "" : button("destroy:" + i, "Разобрать +" + metalValue(it) + " " + icon("anvil")))}</div>${button("pin:" + i, icon("lock-keyhole") + (it.pinned ? "Снять защиту" : "Защитить от разбора"), "line")}`,
+    "bag",
   );
 }
 function equip(it) {
@@ -280,7 +293,6 @@ function forge() {
   const cost = 25 * (1 + s.forge);
   modal(
     "Кузница",
-    button("slots","Усиление слотов","line")+
     `<div class="center">${icon("anvil")}<h3>Закалка • ур. ${s.forge}</h3><p>Каждый уровень навсегда добавляет 5 к урону и 12 к здоровью до учёта умений.</p><p>Металл в запасе • ${s.bag.metal}</p>${button("upgrade", "Улучшить за " + cost + icon("anvil"), "primary")}</div>`,
     "bag",
   );
@@ -288,7 +300,7 @@ function forge() {
 function tasks() {
   modal(
     "Задания",
-    button("hunts",s.trailRun?"Продолжить охоту":"Событие · Охота","line")+button("contracts","Ежедневные контракты","line primary")+
+    toolsRow([["hunts",s.trailRun?"Продолжить охоту":"Охота дня",atlas(today()%3)],["contracts","Контракты",painted(4)]])+
     `<div class="row">${icon("users-round")}<div>Гильдия странников · ур. ${s.guild}<p>+1 золото в минуту за уровень</p></div>${button("guild",gem+guildCost())}</div>` +
       quests()
         .map(
@@ -304,7 +316,7 @@ function settings() {
     `<form id="profileForm"><label>Имя героя<input required name="nickname" maxlength="24" value="${esc(s.profile.nickname)}"></label><label>Портрет<select name="gender"><option value="male">Странник</option><option value="female" ${s.profile.gender === "female" ? "selected" : ""}>Странница</option></select></label>
  <p>${s.renamed ? "Смена имени стоит 25 алмазов, портрета — 10." : "Первая настройка героя бесплатна."} В наличии ${s.profile.diamonds} ${gem}</p><button class="primary">Сохранить</button></form>
  <div class="row">Звуковые эффекты ${button("sound", s.sound ? "Вкл" : "Выкл")}</div>
- <p>${unsaved ? "Хранилище недоступно!" : "Игра сохраняется в этом браузере."}</p><div class="actions">${button("download", "Скачать прогресс")}${button("upload", "Загрузить файл")}</div><input hidden type="file" id="loadFile" accept=".json,application/json">${button("help", "Как играть", "line")}`,
+ <p>${unsaved ? "Хранилище недоступно!" : "Игра сохраняется в этом браузере."}</p>${toolsRow([["download","Скачать прогресс",painted(4)],["upload","Загрузить файл",painted(0)],["help","Как играть",painted(2)]])}<input hidden type="file" id="loadFile" accept=".json,application/json">`,
   );
 }
 function trait(e) {
@@ -684,7 +696,13 @@ function act(k, i) {
     help,
     node,
     item,
-    worn: (i) => item(i, true),
+    socket:i=>{batchSize=1;showHero(openSlot===i?-1:i)},
+    fit:i=>{
+      const it=s.bag.items[i];
+      if(!it||it.type!==openSlot)return;
+      equip(it);
+      update(()=>showHero(openSlot));
+    },
     close: () => dialog.close(),
     home: () => {
       dialog.close();
@@ -721,7 +739,7 @@ function act(k, i) {
       if (s.bag.items.length >= 25) return warn("Освободите место в рюкзаке");
       s.bag.items.push(s.bag.equipped[i]);
       s.bag.equipped[i] = null;
-      update(hero);
+      update(()=>showHero(i));
     },
     best: () => {
       for (const it of [...s.bag.items]) {

@@ -239,7 +239,7 @@ with sync_playwright() as pw:
       old.company={copies:Array(9).fill(3),team:[8,2],seals:0,minutes:41}
       const migrated=parseSave(JSON.stringify(old))
       const c=migrated.company
-      if(c.seals!==3 || c.minutes!==41 || c.copies.length!==18 || c.team.join()!=='8,2' || c.copies[8]!==3)throw Error('Legacy v1')
+      if(c.seals!==3 || c.minutes!==41 || c.copies.length!==45 || c.team.join()!=='8,2' || c.copies[8]!==3)throw Error('Legacy v1')
       if(migrate(migrated).company.seals!==3) throw Error('Repeated migration')
       c.team.push(8)
       try {parseSave(JSON.stringify(migrated));throw Error('Duplicate team')} catch(e) {if(e.message!=='Invalid save')throw e}
@@ -247,11 +247,15 @@ with sync_playwright() as pw:
       collectIdle(s,119*60000)
       if(s.company.seals || collectIdle(s,120*60000).seals!==1) throw Error('Seal')
       grantSeals(s.company,50)
+      const c2=s.company
+      if(c2.shards.reduce((a,b)=>a+b,0)!==6)throw Error("Idle shards")
       for(let j=0;j<24;j++) drawCard()
-      if(drawCard()!==null || s.company.seals!==27)throw Error('Completed school')
+      const draws=()=>c2.copies.filter(Boolean).length+(c2.shards.reduce((a,b)=>a+b,0)-6)/10
+      if(draws()!==27 || c2.seals!==27)throw Error('Shard accounting')
       school(0)
       for(let j=0;j<27;j++) drawCard()
-      if(s.company.copies.some(n=>n!==3) || s.company.seals) throw Error('Pool')
+      if(draws()!==54 || c2.seals) throw Error('Pool')
+      c2.copies.fill(3)
       s.growth.xp.fill(0)
       const setup = (...team) => {
         s.auto=false

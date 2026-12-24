@@ -124,6 +124,7 @@ function migrate(state) {
     state.stage=convertStage(state.stage);
     if(state.trip) state.trip=extendTrip(state.trip);
   }
+  expandLessons(state.growth);
   state.hunts ??= [0,0,0];
   state.badge ??= 3;
   state.trailRun ??= null;
