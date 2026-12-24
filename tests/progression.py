@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     p.goto(url)
     if len(sys.argv)==1 or url.startswith("https://"):
         p.evaluate("""async () => {
-          for(const name of ["atlas","lords","disciplines","tide","frost","dune"]){
+          for(const name of ["atlas","lords","disciplines","tide","frost","dune","relics","familiars","altar"]){
             const img=new Image()
             img.src="art/"+name+".webp"
             await img.decode()
@@ -115,8 +115,9 @@ with sync_playwright() as pw:
       sweep(1)
       verify(s.stage===before && s.growth.tickets===0,'sweeps')
       const gems=s.profile.diamonds
-      payDaily(1);payDaily(1)
-      verify(s.profile.diamonds===gems+5,'contract once')
+      s.vault.counts.fill(100)
+      claim(s.vault.epoch*3);claim(s.vault.epoch*3)
+      verify(s.profile.diamonds===gems+3,'contract once')
       s.trip=null
       s.skills=[100,90,10]
       s.auto=true
@@ -214,7 +215,7 @@ with sync_playwright() as pw:
       Object.assign(s,newGame(),{sound:false})
       s.company.seals=12
       s.bag.items.push(generateItem(40,()=>.4))
-      s.bag.metal=99
+      s.bag.metal=399
       home()
     }""")
     slot=p.evaluate('s.bag.items[0].type')
@@ -222,13 +223,16 @@ with sync_playwright() as pw:
     click('socket:'+str(slot))
     click('trainSlot:'+str(slot))
     click('fit:0')
-    check('s.bag.metal===87 && s.bag.items.length===0')
+    check('s.bag.metal===99 && s.bag.items.length===0')
     click('remove:'+str(slot))
     check(f's.bag.items.length===1 && s.growth.slots[{slot}]===1')
     click('close')
     click('company')
     click('school:4')
-    click('batch')
+    for _ in range(3):
+        click('altar')
+        click('invoke:1')
+        click('company')
     check('s.company.team.length===3 && s.company.team.every(i=>i>=36)')
     who=str(p.evaluate('s.company.team[0]'))
     click('inspectAlly:'+who)
@@ -282,6 +286,107 @@ with sync_playwright() as pw:
       assert(fight.enemy===9210&&fight.freeze===1,'ice combo '+fight.enemy)
       fight.enemy=1;tick();leave()
       assert(parseSave(JSON.stringify(s)).growth.reports[0].cards.includes(44),'legend log')
+    }""")
+    p.evaluate("""() => {
+      Object.assign(s,newGame(),{sound:false})
+      s.company.seals=10
+      const old=JSON.parse(JSON.stringify(s))
+      delete old.vault
+      if(parseSave(JSON.stringify(old)).vault.active!==-1)throw Error('Missing vault migration')
+      home()
+    }""")
+    click('company')
+    click('altar')
+    click('odds')
+    check('document.querySelectorAll(".oddsRow").length===5')
+    click('altar')
+    click('invoke:10')
+    check('document.querySelectorAll(".drawn").length===10 && !s.company.seals')
+    click('skipRite')
+    check('!!document.querySelector(".instant")')
+    p.reload()
+    check('s.company.copies.filter(Boolean).length+s.company.shards.reduce((a,b)=>a+b)/10===10')
+    click('hero')
+    check('!dialog.querySelector("[data-a=bag],[data-a=settings]") && !!dialog.querySelector(".heroTitle")')
+    click('pets')
+    click('petTrain:0')
+    check('s.vault.active===0 && s.vault.levels[0]===1 && s.vault.stock[2]===0')
+    click('pets:15')
+    click('attune:3')
+    click('close')
+    click('bag')
+    click('supplies')
+    check('dialog.querySelectorAll(".lootGrid button").length>=15')
+    click('close')
+    p.evaluate("""() => {
+      function assert(ok,msg){if(!ok)throw Error(msg)}
+      const v=s.vault,c=s.company
+      c.copies.fill(1)
+      for(let j=0;j<5;j++){
+        c.school=j
+        assert(pools(c).map(p=>p.percent).join()==='50,30,14,5,1','odds')
+        for(const [k,n] of [0,.5,.8,.94,.99].entries()){
+          c.seals=1
+          assert(quality[drawCard(()=>n)]===k,'grade '+k)
+        }
+      }
+      assert(follower(s,7).force>follower(s,0).force,'rarity scaling')
+      const before=v.stock[6]
+      s.idle=0
+      collectIdle(s,7200000)
+      assert(v.stock[6]===before+2 && v.stock[2]===6 && v.stock[0]===3,'hourly pet resources')
+      const gold=s.gold
+      s.skills[1]=4;v.stock[0]=5;v.stock[1]=0;batchSize=1
+      trainBook('skills',1)
+      assert(s.skills[1]===4&&v.stock[0]===5,'requires codex')
+      v.stock[1]=1;trainBook('skills',1)
+      assert(s.skills[1]===5&&!v.stock[1]&&!v.stock[0]&&s.gold===gold,'books only')
+      batchSize=10
+      assert(bookCost('arts',0).join()==='55,3','ten levels')
+      v.stock[0]=55;v.stock[1]=3
+      trainBook('arts',0)
+      assert(!v.stock[0]&&!v.stock[1]&&s.growth.arts[0]===10&&s.gold===gold,'bulk books')
+      batchSize=1
+      const oldEpoch=v.epoch
+      v.counts.fill(99)
+      for(let i=0;i<3;i++){claim(oldEpoch*3+i);claim(oldEpoch*3+i)}
+      assert(v.stock[0]===3&&v.stock[1]===1,'all quests bonus')
+      const names=jobList(v).map(r=>r[0]).join()
+      const now=Date.now
+      try{
+        Date.now=()=>(oldEpoch+1)*period
+        clock()
+        assert(jobList(v).map(r=>r[0]).join()!==names && !v.taken.some(Boolean)&&!v.counts.some(Boolean),'quest change')
+        claim(oldEpoch*3)
+        assert(v.stock[0]===3,'expired')
+      }finally{Date.now=now}
+      for(let t=0;t<100;t++){
+        const a=jobList({...v,epoch:t}),b=jobList({...v,epoch:t+1})
+        assert(a.every((j,k)=>j!==b[k]),'repeat quest')
+      }
+      v.stock.fill(50000)
+      c.team=[]
+      for(let i=0;i<20;i++){
+        for(let k=v.levels[i];k<5;k++)petTrain(i)
+        petStance(i+20)
+        if(v.active!==i)petEquip(i)
+        start(0)
+        clearInterval(loop)
+        const f=fight
+        f.enemy=f.e.health=100000
+        f.a.attack=100
+        petTurn(f)
+        assert(f.enemy<100000&&f.barrier>0&&f.petLog.includes(petNames[i]),'pet turn '+i)
+        const hp=f.enemy
+        f.turn=1;petTurn(f)
+        assert(f.enemy===hp,'pet cooldown')
+        leave()
+      }
+      const restored=parseSave(JSON.stringify(s))
+      assert(restored.vault.levels.every(n=>n===5)&&restored.vault.active===19,'pet import')
+      restored.vault.stock[1]=-1
+      try{parseSave(JSON.stringify(restored))}catch(e){if(e.message==='Invalid save')return}
+      throw Error('Invalid resources')
     }""")
     assert not errors,errors
     print('Progression OK')

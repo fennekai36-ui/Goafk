@@ -132,9 +132,9 @@ function bank(){
   s.gold+=b.gold;s.bag.metal+=b.metal;s.profile.diamonds+=b.diamonds;s.growth.books[1]+=b.books;
   const xp=(t.step+t.risks)*(22+5*t.level)*t.tier;
   addXP(s,xp);
-  if(win){s.trips++;grantSeals(s.company,1+t.map)}
+  if(win){s.vault.stock[1]++;s.vault.stock[3+s.vault.path]+=t.map+1;s.trips++;grantSeals(s.company,1+t.map)}
   s.trip=null;
-  update(()=>modal(win?"Поход завершён":"Возвращение",`<div class="center"><img class="treasure" src="art/chest.svg" alt=""><h3>+${num(xp)} опыта</h3>${bounty(t)}<p>${win?"Печати · "+(1+t.map):"Добыча доставлена в лагерь."}</p>${button("journey","Новый поход","primary")}</div>`));
+  update(()=>modal(win?"Поход завершён":"Возвращение",`<div class="center"><img class="treasure" src="art/chest.svg" alt=""><h3>+${num(xp)} опыта</h3>${bounty(t)}<p>${win?"Кодекс мастера · "+goods[3+s.vault.path]+" ×"+(1+t.map)+" · Печати · "+(1+t.map):"Добыча доставлена в лагерь."}</p>${button("journey","Новый поход","primary")}</div>`));
 }
 function finishJourney(f,win){
   const t=s.trip;
@@ -145,7 +145,7 @@ function finishJourney(f,win){
     if(t.path===2)t.cache++;
     if(t.path===3)t.food+=2;
     t.path=null;t.vitality=Math.ceil(1000*f.hp/f.a.health);s.wins++;
-    countDaily(s,2);
+    countJob(s,2);
     for(const id of s.company.team)study(s,id,30*t.tier);
   }
   leave();

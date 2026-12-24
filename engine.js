@@ -82,7 +82,7 @@ function newGame() {
     hunts: [0,0,0], badge: 3, trailRun: null,
     company: newCompany(),
     north: newNorth(),
-    growth: newGrowth(),
+    growth: newGrowth(),vault:newVault(),
     gold: 120,
     level: 1,
     kills: Array(18).fill(0),
@@ -124,6 +124,7 @@ function migrate(state) {
     state.stage=convertStage(state.stage);
     if(state.trip) state.trip=extendTrip(state.trip);
   }
+  state.vault??=newVault();
   expandLessons(state.growth);
   state.hunts ??= [0,0,0];
   state.badge ??= 3;
@@ -281,6 +282,7 @@ function victory(s, stage, arena) {
   let gold = 30 + stage * 5,
     xp = battleXP(s, stage, arena),
     diamonds = 0;
+  const fresh=!arena&&stage===s.stage;
   const seals = !arena && stage === s.stage && (stage+1)%3 === 0 ? grantSeals(s.company,1) : 0;
   s.wins++;
   if (arena) {
@@ -302,7 +304,14 @@ function victory(s, stage, arena) {
     known = s.collection.length;
   addXP(s, xp);
   const item = loot(s);
-  const study=rewardStudy(s,stage,arena);
+  let study=rewardStudy(s,stage,arena,fresh);
+  countJob(s,6);
+  if(!arena)countJob(s,5);
+  if(fresh&&(stage+1)%5===0){s.vault.stock[0]++;study+=" · Книга приёмов"}
+  if(fresh&&locate(stage).boss){
+    s.vault.stock[1]++;s.vault.stock[3+s.vault.path]+=3;
+    study+=" · Кодекс мастера · "+goods[3+s.vault.path]+" ×3";
+  }
   return {
     gold,
     xp,
@@ -380,6 +389,7 @@ function parseSave(raw) {
   for (const key of ["gold", "wins", "forge"]) state[key] = integer(data[key]);
   for (const key of ["sound", "auto", "renamed"])
     state[key] = Boolean(data[key]);
+  if(data.vault!==undefined)state.vault=readVault(data.vault,check,integer);
   if(data.growth) state.growth=readGrowth(data.growth,check,integer);
   if (data.kills !== undefined) {
     check(Array.isArray(data.kills) && data.kills.length === 18);

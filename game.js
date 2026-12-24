@@ -91,59 +91,14 @@ function save() {
     notify("Не удалось сохранить игру. Проверьте доступ к хранилищу.");
   }
 }
-function quests() {
-  return [
-    ["Письмо из столицы", "Припасы для дороги", 1, 1, 80, 5],
-    ["Первый трофей", "Победите в бою", s.wins, 1, 100, 5],
-    [
-      "Во всеоружии",
-      "Наденьте 3 предмета",
-      s.bag.equipped.filter(Boolean).length,
-      3,
-      200,
-      5,
-    ],
-    ["Кузнец", "Улучшите снаряжение", s.forge, 1, 150, 5],
-    ["Гладиатор", "Получите первый ранг арены", s.arena, 1, 250, 10],
-    ...chapters.slice(0,3).map((c, i) => [
-      c.name,
-      "Пройдите главу " + roman[i],
-      s.stage,
-      regions[i].end,
-      400 * (i + 1),
-      15,
-    ]),
-    ["Легенда", "Одержите 100 побед", s.wins, 100, 2000, 50],
-    [
-      "Следопыт",
-      "Победите разные виды врагов",
-      s.kills.filter(Boolean).length,
-      18,
-      1800,
-      25,
-    ],
-    [
-      "Хранитель реликвий",
-      "Соберите полный комплект",
-      trophies(s),
-      1,
-      1000,
-      20,
-    ],
-    ["Наставник", "Достигните 30 уровня", s.level, 30, 1400, 15],
-    ...chapters.slice(3).map((c,i)=>[c.name,"Победите в главе "+roman[i+3],s.stage,regions[i+3].end,500*(i+4),20]),
-  ];
-}
 function header() {
   $("#bar").innerHTML = `
  ${button("hero", `<span class="avatar">${s.badge<3 ? atlas(s.badge) : `<img src="${portrait()}" alt="">`}<b>${s.level}</b></span><span class="player"><strong>${esc(s.profile.nickname)}</strong><span class="exp"><i style="width:${(s.xp * 100) / needed(s.level)}%"></i></span><small>${icon("zap")}${num(stats(s).power)} <span class="headXP">${s.xp} / ${needed(s.level)} XP</span></small></span>`, "profile")}
  <div class="logo"><img src="art/crest.svg" alt="">GOAFK</div>
  <div class="wallet">${button("idle", coin + num(s.gold), "currency", 'aria-label="Золото и доход"')}${button("quests", gem + num(s.profile.diamonds), "currency", 'aria-label="Алмазы и задания"')}
  ${tiny("sound", s.sound ? "volume-2" : "volume-x", "Звук")}${tiny("settings", "settings", "Настройки")}</div>`;
-  countDaily(s,0,0);
-  const ready = goals.some((goal,i)=>s.growth.daily[i]>=goal[1]&&!s.growth.paid.includes(i)) || quests().some(
-    ([, , v, n], j) => v >= n && !s.claimed.includes(j),
-  );
+  rotateJobs(s.vault);
+  const ready=hasPrize(s.vault);
   $("nav").innerHTML = menus
     .map(([action, label, id]) => {
       const signal =
@@ -160,6 +115,9 @@ function header() {
     .join("");
 }
 function clock() {
+  const view=dialog.open&&$("#jobClock");
+  if(rotateJobs(s.vault)){save();header();if(view)tasks()}
+  else if(view)view.textContent=jobClock();
   const el = $("#idleTime");
   const { minutes } = idleReward(s);
   if (el)
@@ -183,7 +141,8 @@ function modal(title, html, back = "", wide = false) {
 }
 function income() {
   const { minutes, gold, xp, metal,lesson,units } = idleReward(s);
-  return `<p>${minutes} из 480 минут · ${goldPerMinute(s)*(s.growth.focus===1?2:1)} золота в минуту</p><h3>${coin} ${gold} &nbsp; +${xp} опыта ${metal ? " · +" + metal + " металла" : ""}</h3><p>${s.company.team.length?"Каждому в отряде · "+num(lesson)+" XP · Осколки ×"+units+"<br>":""}Записи ×${units} · Билеты ×${units}</p>${button("collect", minutes ? "Забрать" : "Доход через минуту", "primary", minutes ? "" : "disabled")}`;
+  const tomes=Math.floor((s.company.minutes+minutes)/120);
+  return `<p>${minutes} из 480 минут · ${goldPerMinute(s)*(s.growth.focus===1?2:1)} золота в минуту</p><h3>${coin} ${gold} &nbsp; +${xp} опыта ${metal ? " · +" + metal + " металла" : ""}</h3><p>${s.company.team.length?"Каждому в отряде · "+num(lesson)+" XP · Осколки ×"+units+"<br>":""}Записи ×${units} · Билеты ×${units}<br>Книги приёмов ×${tomes} · Корм ×${3*units} · ${goods[3+s.vault.path]} ×${units}</p>${button("collect", minutes ? "Забрать" : "Доход через минуту", "primary", minutes ? "" : "disabled")}`;
 }
 function idle() {
   modal(
@@ -207,12 +166,12 @@ function showHero(index){
   });
   const labels=["Урон","Здоровье","Шанс крита","Поглощение","Урон крита",...itemStatNames];
   const values=[num(a.attack),num(a.health),...[a.crit,a.block,a.critical].map(x=>Math.round(x*100)+"%"),...a.attributes.map(x=>num(x))];
-  const statsView=`<div class="nameplate"><h3>${esc(s.profile.nickname)}</h3><b>${icon("zap")} ${num(a.power)}</b></div>
-    ${xpBar()}
-    ${toolsRow([["training","Тренировка",sigil(13)],["mastery","Таланты",sigil(15),unspent(s)],["bag","Рюкзак",painted(0)],["album","Коллекция",painted(1)],["reports","Журнал",painted(4)]])}
+  const statsView=`
+    ${toolsRow([["training","Тренировка",sigil(13)],["mastery","Таланты",sigil(15),unspent(s)],["album","Коллекция",painted(1)],["reports","Журнал",painted(4)]])}
     <div class="stats">${labels.map((k,i)=>`<span>${k}<b>${values[i]}</b></span>`).join("")}</div>`;
-  modal("Герой",`<div class="character">
-    <div class="doll ${s.profile.gender}"><div>${cells.slice(0,5).join("")}</div><div>${cells.slice(5).join("")}${tiny("settings","settings","Настройки")}</div></div>
+  const title=`<span class="heroTitle"><b>${esc(s.profile.nickname)}</b><small>Ур. ${s.level} · БР ${num(a.power)}</small><span class="exp" title="${s.xp} / ${needed(s.level)} XP"><i style="width:${100*s.xp/needed(s.level)}%"></i></span></span>`;
+  modal(title,`<div class="character">
+    <div class="doll ${s.profile.gender}"><div>${cells.slice(0,5).join("")}</div><div>${cells.slice(5).join("")}${petSlot()}</div></div>
     <div class="sheet">${index<0?statsView:slotView(index)}</div></div>`,index<0?"":"hero",true);
 }
 function slotView(i){
@@ -238,7 +197,7 @@ function bag() {
   const list = s.bag.items;
   modal(
     "Рюкзак",
-    `<div class="row">${list.length}/25 предметов <span>${icon("anvil")} ${s.bag.metal} металла</span></div>
+    `${goodsTabs(false)}<div class="row">Снаряжение <span>${icon("anvil")} ${s.bag.metal} металла</span></div>
  ${list.length ? "" : "<p>Побеждайте в боях, чтобы получить снаряжение. При полном рюкзаке новая добыча автоматически разбирается.</p>"}
  ${toolsRow([["album","Коллекция",painted(1)],["filters","Фильтр",icon("shield"),s.filter?"✓":""],["best","Лучшее",sigil(13),0,!list.length],["scrap","Разбор",sigil(3),0,!list.length],["forge","Кузница",icon("anvil"),s.forge]])}<div class="grid">${Array.from(
    { length: 25 },
@@ -297,19 +256,6 @@ function forge() {
     "bag",
   );
 }
-function tasks() {
-  modal(
-    "Задания",
-    toolsRow([["hunts",s.trailRun?"Продолжить охоту":"Охота дня",atlas(today()%3)],["contracts","Контракты",painted(4)]])+
-    `<div class="row">${icon("users-round")}<div>Гильдия странников · ур. ${s.guild}<p>+1 золото в минуту за уровень</p></div>${button("guild",gem+guildCost())}</div>` +
-      quests()
-        .map(
-          ([name, desc, v, n, g, d], i) =>
-            `<div class="row"><div><b>${name}</b><p>${desc} · ${Math.min(v, n)}/${n}</p>${coin} ${g} &nbsp; ${gem} ${d}</div>${s.claimed.includes(i) ? icon("check") : button("claim:" + i, "Забрать", "", v < n ? "disabled" : "")}</div>`,
-        )
-        .join(""),
-  );
-}
 function settings() {
   modal(
     "Настройки",
@@ -331,7 +277,7 @@ function enemyRow(e) {
 function help() {
   modal(
     "Как играть",
-    `<h3>25 глав</h3><p>Знак вопроса у кнопки боя открывает историю и все этапы главы. Пройденные этапы дают 34% опыта. После победы в последней главе начинается следующий круг.</p><h3>Развитие</h3><p>Собирайте добычу AFK и тратьте учебники в карточках спутников. В меню героя тренируйте характеристики и усиливайте ячейки навсегда. Каждые три уровня дают очко мастерства.</p><h3>Бой</h3><p>Выберите две техники в умениях. Ручная атака добавляет половину базового урона. «Авто» запускает следующий этап до конца главы или поражения.</p>`,
+    `<h3>25 глав</h3><p>Знак вопроса у кнопки боя открывает историю и все этапы главы. Пройденные этапы дают 34% опыта. После победы в последней главе начинается следующий круг.</p><h3>Развитие</h3><p>Собирайте добычу AFK и тратьте учебники в карточках спутников. Книги приёмов и кодексы лежат в рюкзаке во вкладке «Добыча». В меню героя тренируйте характеристики и усиливайте ячейки навсегда. Каждые три уровня дают очко мастерства.</p><h3>Бой</h3><p>Выберите две техники в умениях. Ручная атака добавляет половину базового урона. «Авто» запускает следующий этап до конца главы или поражения.</p>`,
   );
 }
 function node(i) {
@@ -371,7 +317,7 @@ function start(n, arena = 0, trip = null, echo=false) {
   stage.innerHTML = `<section class="battle">
  <div class="row">${tiny("leave", "x", "Отступить")}<strong>${trip ? tripTitle(trip) : echo?"Эхо стражей":arena ? "Арена" : chapters[locate(n).chapter].name+" · "+(locate(n).index+1)+"/"+locate(n).length}</strong>${tiny("pause", "pause", "Пауза")}</div>
  <div class="duel">
- ${[s.profile.nickname, e.name].map((name, i) => `<div class="fighter" id="f${i}"><div class="photo ${i ? "foe" : ""}" style="${i ? portraitFor(e) : "background-image:url(" + portrait() + ")"}"></div><h3>${esc(name)}</h3><div class="meter"><i></i><b></b></div></div>`).join('<span class="vs">' + icon("swords") + "</span>")}
+ ${[s.profile.nickname, e.name].map((name, i) => `<div class="fighter" id="f${i}"><div class="photo ${i ? "foe" : ""}" style="${i ? portraitFor(e) : "background-image:url(" + portrait() + ")"}">${!i&&s.vault.active>=0?`<span class="petBadge" title="${petNames[s.vault.active]}">${petFace(s.vault.active)}<small></small></span>`:""}</div><h3>${esc(name)}</h3><div class="meter"><i></i><b></b></div></div>`).join('<span class="vs">' + icon("swords") + "</span>")}
  </div><div class="intent"></div><div class="trait">${traits[e.id][0]} · ${traits[e.id][1]}${condition(e)}</div><div id="combatLog" role="status"></div>
  ${s.company.team.length ? `<div class="effects" role="status"></div><div class="hand">${hand()}</div>` : ""}
  <div class="controls">${button("speed", s.speed + "×")}${button("strike", icon("sword") + "Раскол", "primary")}${button("guard", icon("shield") + "Защита")}${button("auto", "Авто")}</div></section>`;
@@ -385,6 +331,8 @@ function schedule() {
 function renderFight(msg) {
   const f = fight;
   renderHand(f);
+  const marker=$(".petBadge small");
+  if(marker)marker.textContent=f.turn%4?4-f.turn%4:"✦";
   [f.hp, f.enemy].forEach((value, i) => {
     const max = i ? f.e.health : f.a.health;
     $("#f" + i + " .meter i").style.width = (100 * value) / max + "%";
@@ -418,7 +366,7 @@ function renderFight(msg) {
 
   $("#combatLog").innerHTML = f.paused
     ? "Пауза"
-    : msg + (heavy ? "<strong>Следующий удар усилен!</strong>" : "");
+    : (f.petLog?f.petLog+" · ":"")+msg + (heavy ? "<strong>Следующий удар усилен!</strong>" : "");
   for (const [key, text, cd] of [
     ["strike", moveset[s.growth.equip[0]][0], f.charge],
     ["guard", moveset[s.growth.equip[1]][0], f.guard],
@@ -467,6 +415,9 @@ function tick() {
   if (!f || f.paused || f.done) return;
   const heavy = f.turn % 4 === 3;
   f.cast = "";
+  f.petLog="";
+  petTurn(f);
+  if(f.done)return;
   if (s.auto) autoPlay(f,heavy);
   if (f.done) return;
   if (s.auto && !f.charge) special();
@@ -486,6 +437,7 @@ function tick() {
               ? 0.7
               : 1),
     );
+  if(crit)countJob(s,8);
   const dmg=landDamage(f,raw);
   f.mark = false;
   const fire = f.burn ? Math.ceil(f.a.attack * .7) : 0;
@@ -649,7 +601,7 @@ function act(k, i) {
   }
   const actions = {
     realm, hunts: huntBoard, track, bolt, abandon, badges, badge,
-    company, summon, batch, school, inspectAlly, swap, lead, squads, storeTeam, recall,
+    company, altar, odds, invoke, skipRite, school, inspectAlly, swap, lead, squads, storeTeam, recall,
     tourney, enterMatch, chooseUnit, challenge, retireMatch,
     north, rebuild, assign,
     map: worldMap,
@@ -776,14 +728,7 @@ function act(k, i) {
     ...growthActions,
     ...travelActions,
     echoes,echoFight:()=>{const e=echoEnemy();if(s.stage>e.stage)start(e.stage,0,null,true)},
-    claim: (i) => {
-      const [, , v, n, g, d] = quests()[i];
-      if (v < n || s.claimed.includes(i)) return;
-      s.claimed.push(i);
-      s.gold += g;
-      s.profile.diamonds += d;
-      update(tasks);
-    },
+    claim,supplies,pets,petTrain,petEquip,petStance,attune,
     guild: () => {
       if (s.profile.diamonds < guildCost()) return warn("Недостаточно алмазов");
       {

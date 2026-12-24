@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     p.evaluate("localStorage.clear()")
     p.reload()
     click('quests')
-    click('claim:0')
+    check('document.querySelectorAll(".job").length===3')
     click('close')
     click('skills')
     click('skillTab:2')
@@ -123,6 +123,7 @@ with sync_playwright() as pw:
     p.evaluate("""() => {
         Object.assign(s,newGame(),{auto:true,sound:false,forge:0});
         Math.random=()=>.44;
+        petTrain(0);dialog.close()
         for(let i=0;i<30;i++){
             start(i);
             while(!fight.done)tick();
@@ -227,7 +228,9 @@ with sync_playwright() as pw:
     p.evaluate('Object.assign(s,newGame());home()')
     click('company')
     for _ in range(3):
-        click('summon')
+        click('altar')
+        click('invoke:1')
+        click('skipRite')
     click('close')
     p.reload()
     check('s.company.copies.filter(Boolean).length===3 && s.company.team.length===3')
@@ -314,7 +317,10 @@ with sync_playwright() as pw:
     }""")
     p.evaluate('Object.assign(s,newGame());home()')
     click('company')
-    click('batch')
+    for _ in range(3):
+        click('altar')
+        click('invoke:1')
+        click('company')
     click('squads')
     click('storeTeam:0')
     click('inspectAlly:'+str(p.evaluate('s.company.team[1]')))

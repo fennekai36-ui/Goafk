@@ -134,7 +134,7 @@ function bolt(action) {
   s.trailRun=null;
   let prize=h.hearts?"Зверь ушёл с тропы.":"Вы потеряли все сердца.";
   if(won){
-    countDaily(s,3);
+    countJob(s,3);
     const wins=++s.hunts[i];
     if(wins<=3){
       s.profile.diamonds+=10;grantSeals(s.company,1);

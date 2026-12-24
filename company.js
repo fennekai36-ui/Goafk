@@ -114,7 +114,7 @@ function schoolIds(group) {
 function allyCard(i) {
   const {team,copies}=s.company;
   const pos=team.indexOf(i);
-  return button("inspectAlly:"+i, face(i) + `<b>${allies[i][0]}</b><small>${copies[i]?"Ур. "+follower(s,i).level+" · ":""}${roleOf(i)[0]}</small>
+  return button("inspectAlly:"+i, face(i) + grade(quality[i]) + `<b>${allies[i][0]}</b><small>${copies[i]?"Ур. "+follower(s,i).level+" · ":""}${roleOf(i)[0]}</small>
     <span class="pips">${copies[i]?"★ "+copies[i]+(s.company.shards[i]>=starPrice(copies[i])?" ↑":""):""}</span>${pos>=0?`<em>${pos+1}</em>`:""}`,
     "allyCard"+(copies[i]?"":" fog")+(pos>=0?" chosen":"")+(copies[i]>=3?" awake":""));
 }
@@ -130,12 +130,12 @@ function company() {
     <div class="companyPanel">
     ${toolsRow([["squads","Мой отряд",atlas(3)],["tourney","Турнир",painted(3),c.match?"•":""],["errands","Поручения",painted(4),s.growth.errand?"•":""],["scribe","Книги",sigil(9)]])}
     <div class="schoolTabs">${schools.map((name,j)=>button("school:"+j,face(j*9)+"<small>"+name+"</small>","",'aria-pressed="'+(j===c.school)+'"')).join("")}</div>
-    <div class="sealBar"><b>Печати · ${c.seals}</b>${button("summon",icon("sparkles")+"Призвать","primary",c.seals?"":"disabled")}${button("batch","×3","",c.seals>=3?"":"disabled")}</div>
+    ${button("altar",icon("sparkles")+"Алтарь призыва <small>Печати · "+c.seals+"</small>"+icon("chevron-right"),"altarLink")}
     <div class="captainNote">${schools[c.school]} · ${count}/9${leader===undefined?"":" · Командир "+allies[leader][0]}</div>
     </div>
     <div class="allyGrid">${ids.map(allyCard).join("")}</div>
     <details><summary>Призыв и печати</summary>
-    <p>Призыв идёт из выбранной группы. Первые три карты каждой группы разные. Дальше все девять карт равновероятны. Повтор даёт 10 личных осколков. Третья звезда пробуждает приём. Массовый призыв стоит по печати за карту.</p>
+    <p>Призыв идёт из выбранной группы. Первые три карты каждой группы разные. Шансы зависят от редкости и показаны на алтаре. Повтор даёт 10 личных осколков. Третья звезда пробуждает приём. Массовый призыв стоит по печати за карту.</p>
     <p>Собрано ${count} из 9. Первые три разных спутника вступают в отряд. Нажмите на карту, чтобы узнать её приём или заменить бойца.</p>
     <p>Печати дают за турнир, охоту, каждые три новых этапа кампании, победу в крепости и каждые 120 минут добычи AFK. До следующей · ${120-c.minutes} мин. На карточке можно обменять печать на 5 личных осколков.</p></details>
     </section>`,"",true);
@@ -145,57 +145,22 @@ function school(i) {
   s.company.school=i;
   update(company);
 }
-function drawCard() {
-  const c=s.company, ids=schoolIds(c.school);
-  const first=ids.filter(i=>c.copies[i]).length<3;
-  const pool=first?ids.filter(i=>!c.copies[i]):ids;
-  if(!c.seals || !pool.length) return null;
-  const i=pool[Math.floor(Math.random()*pool.length)];
-  c.seals--;
-  if(c.copies[i]) c.shards[i]+=10;
-  else {
-    c.copies[i]=1;
-    if(c.team.length<3)c.team.push(i);
-  }
-  return i;
-}
-function summon() {
-  const owned=s.company.copies.slice();
-  const i=drawCard();
-  if(i===null) return;
-  update(()=>inspectAlly(i,owned[i]?2:1));
-  sound(820,.6);
-}
-function batch() {
-  const pulls=[];
-  for(let n=0;n<3;n++) {
-    const owned=s.company.copies.slice();
-    const i=drawCard();
-    if(i===null) break;
-    pulls.push([i,owned[i]?2:1]);
-  }
-  if(!pulls.length) return;
-  save();
-  header();
-  modal("Призыв",`<div class="triple">${pulls.map(([i,n])=>button("inspectAlly:"+i,face(i)+"<b>"+allies[i][0]+"</b><small>"+["","Новая карта","+10 осколков"][n]+"</small>","allyCard")).join("")}</div>
-    <p>Потрачено печатей · ${pulls.length}. Осталось · ${s.company.seals}</p>
-    ${button("squads","Собрать отряд","primary")}${button("company","К коллекции","line")}`,"company");
-}
-function inspectAlly(i,reveal=false) {
+function inspectAlly(i) {
   const [name,skill,info,upgrade]=allies[i];
-  const {team,copies,seals,bond}=s.company;
+  const {team,copies,bond}=s.company;
   const count=copies[i], r=roleOf(i);
   const choices=!count?"":team.includes(i)?button("swap:"+i,icon("minus")+"Из отряда")+(team[0]!==i?button("lead:"+i,icon("crown")+"В командиры"):""):
     team.length<3?button("swap:"+i,icon("plus")+"В отряд"):`<small>Заменить</small>`+team.map((j,k)=>button("swap:"+(i+allies.length*(k+1)),face(j)+"<small>"+allies[j][0]+"</small>","swapTarget",'aria-label="Вместо '+allies[j][0]+'"')).join("");
-  modal(reveal?["","Новый спутник","+10 осколков"][reveal]:name,
-    `<div class="allyDetail ${reveal?"revealed":""}"><div class="bio">${face(i)}
-    <div><h3>${name} · ${r[0]}</h3>
+  modal(name,
+    `<div class="allyDetail"><div class="bio">${face(i)}
+    <div><h3>${grade(quality[i])} ${name} · ${r[0]}</h3>
+    <small>${gradeNames[quality[i]]} · Рост +${bonuses[quality[i]]}%</small><br>
     <small>${team[0]===i?"Командир · ":team.includes(i)?"В отряде · ":""}${count>=3?"Пробуждён":count?"Пробуждение на 3 ★":"Не призван"}</small></div></div>
     <p><b>${skill}.</b> ${info}</p><p class="${count>=3?"lit":""}">Пробуждение · ${upgrade}</p>
     ${count?starPanel(i):""}
     ${count?button("schoolDesk:"+i,sigil(9)+"Обучение · Ур. "+follower(s,i).level+" "+icon("chevron-right"),"studyLink"):""}
     <div class="swap">${choices}</div>
-    ${reveal && seals?button("summon","Ещё призыв · "+seals,"primary"):""}
+
     <p><b>Турнир.</b> ${r[1]}</p>
     <p class="${bond[i]>=5?"lit":""}"><b>Верность ${bond[i]}.</b> Командир с 5 очками даёт эффект в бою. ${r[2]}</p>
     </div>`,"company");
@@ -261,6 +226,7 @@ function playAlly(i) {
   if(i!==7 && i!==12) f.echo=i;
   const context=i>=18?legendContext(f,false,i):null;
   f.used.add(i);
+  countJob(s,7);
   let damage = 0;
   (f.played??=new Set()).add(i);
   if(context){

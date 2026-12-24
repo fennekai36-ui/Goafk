@@ -7,7 +7,7 @@ function newGrowth(){
   return {
     hero:[0,0,0,0], slots:Array(9).fill(0), arts:Array(8).fill(0),equip:[0,4],
     builds:[null,null,null], xp:blankRoster(), drills:Array.from({length:allies.length},()=>[0,0,0]),
-    books:[5,1,0], focus:0, minutes:0, tickets:2, reports:[], day:0, daily:[0,0,0,0], paid:[],
+    books:[5,1,0], focus:0, minutes:0, tickets:2, reports:[],
     errand:null, huntDay:0, bosses:Array(25).fill(0), elite:0, patrols:0
   };
 }
@@ -23,13 +23,11 @@ function readGrowth(data,check,int){
     return v.map(x=>int(x,max));
   };
   expandLessons(data);
-  for(const key of ["hero","slots","arts","xp","books","daily","bosses"]) g[key]=vector(data[key],g[key].length);
-  for(const key of ["tickets","day","huntDay","elite","patrols"])g[key]=int(data[key]);
+  for(const key of ["hero","slots","arts","xp","books","bosses"]) g[key]=vector(data[key],g[key].length);
+  for(const key of ["tickets","huntDay","elite","patrols"])g[key]=int(data[key]);
   g.focus=int(data.focus,2);g.minutes=int(data.minutes,59);
   check(Array.isArray(data.drills)&&data.drills.length===allies.length);
   g.drills=data.drills.map(v=>vector(v,3));
-  check(Array.isArray(data.paid)&&data.paid.length<=4);
-  g.paid=vector(data.paid,data.paid.length,3);
   const pair=v=>{
     const ids=vector(v,2,7);
     check(ids[0]<4&&ids[1]>=4);
@@ -59,18 +57,19 @@ function trainingStats(state,i){
   return g.hero[i]*[5,7,9,9][i]+resonance*30+g.slots.reduce((a,n,k)=>a+(slotType[k]===i?n*slotBonus[i]:0),0);
 }
 function trainingPrice(kind,k,rank){
-  const start={hero:35,slots:12,arts:65,skills:50}[kind];
-  return start*(rank+1)+Math.floor(rank*rank*(kind==="slots"?.6:2));
+  // Exponential early progression, then quadratic to keep long saves playable.
+  if(kind==="slots")return Math.ceil(300*1.22**Math.min(rank,25)*(1+Math.max(0,rank-25)/9)**2)+75*rank;
+  return 35*(rank+1)+2*rank*rank;
 }
 let batchSize=1;
 function priceOf(kind,k){
-  const rank=(kind==="skills"?s.skills:s.growth[kind])[k];
+  const rank=s.growth[kind][k];
   let total=0;
   for(let n=0;n<batchSize;n++)total+=trainingPrice(kind,k,rank+n);
   return total;
 }
 function buyRank(kind,i,view){
-  const ranks=kind==="skills"?s.skills:s.growth[kind];
+  const ranks=s.growth[kind];
   if(!Number.isInteger(ranks[i]))return;
   const price=priceOf(kind,i);
   const metal=kind==="slots";
@@ -85,7 +84,7 @@ function stay(view){
   dialog.scrollTop=top;
 }
 function bulk(view,metal=false){
-  return `<div class="bulk"><b>${metal?icon("anvil")+num(s.bag.metal):coin+num(s.gold)}</b>${[1,10,50].map(n=>button("bulk:"+(100*view+n),"×"+n,n===batchSize?"on":"")).join("")}</div>`;
+  return `<div class="bulk"><b>${view===2?relic(9)+num(s.vault.stock[0])+relic(10)+num(s.vault.stock[1]):metal?icon("anvil")+num(s.bag.metal):coin+num(s.gold)}</b>${[1,10,50].map(n=>button("bulk:"+(100*view+n),"×"+n,n===batchSize?"on":"")).join("")}</div>`;
 }
 function training(){
   modal("Тренировка",xpBar()+bulk(0)+itemStatNames.map((name,i)=>
@@ -99,9 +98,11 @@ function follower(state,i){
   const g=state.growth, xp=g.xp[i], earned=Math.floor((Math.sqrt(9+.4*xp)-3)/2);
   const [force,life,skill]=g.drills[i],tier=Math.floor(earned/5);
   const star=Math.max(0,state.company.copies[i]-1);
+  const boost=bonuses[quality[i]];
+  const scaled=n=>Math.ceil(n*(100+boost)/100);
   return {level:earned+1,tier,xp:xp-xpFloor(earned),need:xpFloor(earned+1)-xpFloor(earned),
-    force:earned+force*3+tier*2+star*5,life:earned*2+life*6+tier*4+star*10,
-    skill:earned+skill*3+tier*2+Math.max(0,star-2)*5};
+    force:scaled(earned+force*3+tier*2+star*5)+quality[i],life:scaled(earned*2+life*6+tier*4+star*10)+2*quality[i],
+    skill:scaled(earned+skill*3+tier*2+Math.max(0,star-2)*5)};
 }
 function study(state,i,amount){
   if(!state.company.copies[i])return;
@@ -119,13 +120,13 @@ function partyBoost(state){
   }
   return {damage,life};
 }
-function rewardStudy(state,stage,arena){
+function rewardStudy(state,stage,arena,fresh){
   const boss=!arena&&locate(stage).boss, amount=arena?45:boss?60:12+Math.floor(stage/10);
   for(const i of state.company.team)study(state,i,amount);
-  const book=arena?1:boss?2:(stage+1)%5===0?0:-1;
+  const book=arena?1:!fresh?-1:boss?2:(stage+1)%5===0?0:-1;
   if(book>=0)state.growth.books[book]++;
   if(boss)state.growth.bosses[locate(stage).chapter]++;
-  countDaily(state,0);
+  countJob(state,0);
   return [state.company.team.length?("Отряд +"+amount+" XP"):"",manuals[book]].filter(Boolean).join(" · ");
 }
 function schoolDesk(i){
@@ -139,7 +140,7 @@ function schoolDesk(i){
     <h3>Характеристики</h3><small>В запасе ${coin} ${num(s.gold)}</small>
     ${attrNames.map((name,j)=>{
       const value=[f.force,f.life,f.skill][j],price=drillCost(g.drills[i][j]);
-      return `<div class="trainRow">${sigil([13,12,15][j])}<div><b>${name} · ${value}</b><small>${["+3 · Урон героя и турнир","+6 · Здоровье героя и турнир","+3 · Поддержка при розыгрыше"][j]}</small></div>${button("drill:"+(i*3+j),coin+num(price))}</div>`;
+      return `<div class="trainRow">${sigil([13,12,15][j])}<div><b>${name} · ${value}</b><small>${["Урон героя и турнир","Здоровье героя и турнир","Удар при розыгрыше"][j]}</small></div>${button("drill:"+(i*3+j),coin+num(price))}</div>`;
     }).join("")}
     <p>В отряде · +${(f.force*.35).toFixed(1)}% урона и +${(f.life*.2).toFixed(1)}% здоровья. При розыгрыше ещё ${f.skill}% атаки героя урона.</p>
     `,"inspectAlly:"+i);
@@ -207,13 +208,14 @@ function skills(){
   modal("Умения",`<div class="skillTabs">${["Атака","Поддержка","Основы","Наборы"].map((n,i)=>button("skillTab:"+i,n,i===skillTab?"on":"")).join("")}</div>`+
     (skillTab===3?g.builds.map((pair,i)=>`<div class="row"><div><b>Набор ${i+1}</b><p>${pair?pair.map(j=>moveset[j][0]).join(" + "):"Свободен"}</p></div>${button("loadArts:"+i,"Взять","",pair?"":"disabled")}${button("saveArts:"+i,"Записать")}</div>`).join(""):
     bulk(2)+(skillTab===2?[["Клинок","8% урона",13],["Стойкость","10% здоровья",12],["Ярость","25% атаки к любой атакующей технике",11]].map(([name,label,id],i)=>
-      `<div class="trainRow">${sigil(id)}<div><b>${name} · ${s.skills[i]}</b><small>+${label} за уровень</small></div>${button("learn:"+i,coin+num(priceOf("skills",i)))}</div>`).join("")+button("mastery","Мастерство · "+unspent(s),"line"):
+      `<div class="trainRow">${sigil(id)}<div><b>${name} · ${s.skills[i]}</b><small>+${label} за уровень</small></div>${button("learn:"+i,bookPrice("skills",i))}</div>`).join("")+button("mastery","Мастерство · "+unspent(s),"line"):
     moveset.map(([name,cd,desc],i)=>Math.floor(i/4)!==skillTab?"":`<div class="tech"><div class="trainRow">${sigil(i)}<div><b>${name} · ${g.arts[i]}</b><small>Перезарядка · ${cd} хода</small></div>
     ${button("equipArt:"+i,g.equip.includes(i)?"Выбрано":"Взять",g.equip.includes(i)?"on":"")}</div>
-    <div class="techCost"><small>${desc}</small>${button("trainArt:"+i,coin+num(priceOf("arts",i)))}</div></div>`).join("")))+
-    `<p>В бою · ${g.equip.map(i=>moveset[i][0]).join(" и ")}. Ручная атака добавляет 50% базового урона. «Основы» действуют с любым набором.</p>`);
+    <div class="techCost"><small>${desc}</small>${button("trainArt:"+i,bookPrice("arts",i))}</div></div>`).join("")))+
+    `<p>Книги приёмов нужны на каждом уровне, кодексы — на каждом пятом. Источники в рюкзаке → Добыча.</p><p>В бою · ${g.equip.map(i=>moveset[i][0]).join(" и ")}. Ручная атака добавляет 50% базового урона. «Основы» действуют с любым набором.</p>`);
 }
 function special(manual=false){
+  countJob(s,4);
   const f=fight,i=s.growth.equip[0],n=s.growth.arts[i];
   f.charge=moveset[i][1];
   const damage=Math.ceil(f.a.attack*([2,1.2,1.4,1.8][i]+n*[.18,.15,.14,.22][i]+(manual?.5:0)+s.skills[2]*.25));
@@ -228,6 +230,7 @@ function strikeTechnique(f,i,damage){
   else renderFight(moveset[i][0]+" · "+damage+" урона");
 }
 function guard(){
+  countJob(s,4);
   const f=fight,i=s.growth.equip[1],n=s.growth.arts[i];
   f.guard=moveset[i][1];
   f.shield=i===4||i===6;
@@ -259,8 +262,10 @@ function settleExtras(state,r){
   g.minutes=(g.minutes+r.minutes)%60;
   g.tickets+=r.units;
   g.books[0]+=r.units;
+  const v=state.vault;
+  v.stock[0]+=r.seals;v.stock[2]+=3*r.units;v.stock[3+v.path]+=r.units;
   for(const id of state.company.team){study(state,id,r.lesson);state.company.shards[id]+=r.units}
-  countDaily(state,1,r.minutes);
+  countJob(state,1,r.minutes);
 }
 function setFocus(i){
   if(!modes[i]||i===s.growth.focus)return;
@@ -277,6 +282,7 @@ function sweepOffer(n){
 function sweep(code){
   const n=Math.floor(code/3),count=[1,5,10][code%3],g=s.growth;
   if(n<0||n>=s.stage||!count||g.tickets<count)return;
+  countJob(s,6,count);
   g.tickets-=count;g.patrols+=count;
   let items=0;
   const before=s.bag.metal,level=s.level;
@@ -288,26 +294,6 @@ function sweep(code){
   update(()=>modal("Рейд завершён",`<h3>${count} побед · ${coin} ${num(stageGold(n,s.stage)*count)}</h3><p>Опыт героя +${num(battleXP(s,n)*count)} · уровни +${s.level-level}. Спутники +${count*10} XP. В рюкзаке новых вещей · ${items}. Металл +${s.bag.metal-before}.</p>${button("bag","Рюкзак","primary")}${sweepOffer(n)}`,"story"));
 }
 const today=()=>Math.floor(Date.now()/86400000);
-function countDaily(state,i,amount=1){
-  const g=state.growth;
-  if(g.day<today()){g.day=today();g.daily.fill(0);g.paid=[]}
-  g.daily[i]+=amount;
-}
-const goals=[["Победы в кампании или на арене",5],["Минуты добычи AFK",60],["Переходы похода",3],["Победа на охоте",1]];
-function contracts(){
-  countDaily(s,0,0);
-  const g=s.growth;
-  modal("Контракты",`<p>Обновление в полночь UTC. Каждый контракт даёт учебник тактики и 5 алмазов. За все четыре — ещё трактат мастера.</p>`+
-    goals.map(([name,n],i)=>`<div class="trainRow">${sigil(9)}<div>${name}<small>${Math.min(n,g.daily[i])}/${n}</small></div>${g.paid.includes(i)?icon("check"):button("payDaily:"+i,"Забрать","",g.daily[i]<n?"disabled":"")}</div>`).join(""),"quests");
-}
-function payDaily(i){
-  countDaily(s,0,0);
-  const g=s.growth;
-  if(!goals[i]||g.paid.includes(i)||g.daily[i]<goals[i][1])return;
-  g.paid.push(i);s.profile.diamonds+=5;g.books[1]++;
-  if(g.paid.length===4)g.books[2]++;
-  update(contracts);
-}
 function logFight(f,win){
   s.growth.reports.unshift({name:f.e.name,turn:f.turn+Number(win),win,damage:f.dealt||0,taken:f.received||0,cards:[...f.played||[]]});
   s.growth.reports.length=Math.min(10,s.growth.reports.length);
@@ -346,10 +332,10 @@ function retrieve(){
   update(()=>schoolDesk(e.id));
 }
 const growthActions={
-  training,skills,contracts,payDaily,reports,sweep,errands,sendScout,retrieve,schoolDesk,bindBooks,scribe,readBook,drill,ascend,shardTrade,setFocus,
+  training,skills,reports,sweep,errands,sendScout,retrieve,schoolDesk,bindBooks,scribe,readBook,drill,ascend,shardTrade,setFocus,
   bulk:code=>{batchSize=code%100;stay([training,()=>showHero(openSlot),skills][Math.floor(code/100)])},
   trainHero:i=>buyRank("hero",i,training),trainSlot:i=>i===openSlot&&buyRank("slots",i,()=>showHero(i)),
-  trainArt:i=>buyRank("arts",i,skills),learn:i=>buyRank("skills",i,skills),
+  trainArt:i=>trainBook("arts",i),learn:i=>trainBook("skills",i),
   skillTab:i=>{skillTab=i;skills()},
   equipArt:i=>{s.growth.equip[Math.floor(i/4)]=i;stay(skills)},
   saveArts:i=>{s.growth.builds[i]=s.growth.equip.slice();update(skills)},
