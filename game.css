@@ -2113,22 +2113,8 @@ dialog.wide {
 }
 .sealBar,.swap,.hand {display:flex;align-items:center;justify-content:center;gap:8px}
 .sealBar {justify-content:space-between;color:#ffde9e}
-.allyGrid {display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.allyCard {
-  display:flex;
-  flex-direction:column;
-  gap:2px;
-  padding:0 0 7px;
-  background:#101f29;
-  border:1px solid #867355;
-  overflow:hidden;
-}
-.allyCard .allyFace {width:100%;margin-bottom:3px;border-radius:0}
-.allyCard b {font: bold 15px Book;color:#ffe1aa}
-.allyCard small,.playCard small {font-size:11px;color:#b9d1da;display:block}
-.allyCard.fog .allyFace {filter:grayscale(.85) brightness(.65)}
-.allyCard.chosen {border-color:#ffce71;background:#543616;box-shadow:0 0 12px #f4ac3738}
-.allyCard.awake b:before {content:"✦ ";color:#f6cb65}
+.allyGrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 9px}
+.playCard small {font-size:11px;color:#b9d1da;display:block}
 .roster summary {color:#ffd787;cursor:pointer}
 .roster p,.allyDetail p {font-size:14px}
 .allyDetail {text-align:center}
@@ -2158,8 +2144,6 @@ dialog.wide {
   .playCard {padding:3px;gap:4px;font-size:13px}
   .playCard i {width:38px}
   .allyGrid {gap:6px}
-  .allyCard b {font-size:13px}
-  .allyCard small {font-size:10px}
   .sealBar .primary {padding:9px;font-size:14px}
   .sealBar b {font-size:13px}
 }
@@ -2352,22 +2336,10 @@ nav button:hover .wildArt { transform:translateY(-4px) }
 .roster .sealBar button {width:auto;min-width:0;padding:9px 13px;font-size:14px}
 .roster .sealBar .primary {flex:1}
 .roster .sealBar b {margin-right:6px}
-.roster .allyCard {
-  background:linear-gradient(135deg,#20363e,#08141a);
-  border-radius:6px;
-  gap:0;
-  padding:0 0 6px;
-}
-.roster .allyCard .allyFace {mask-image:linear-gradient(black 74%,transparent);margin:0 0 -7px}
-.roster .allyCard.fog .allyFace {filter:saturate(.6) brightness(.77)}
-.roster .allyCard.chosen {border-color:#edc882;box-shadow:0 0 0 1px #eebe6b}
-.roster .allyCard b {position:relative;text-shadow:0 1px 5px #000}
-.roster .allyCard em,.unit em {
+.unit em {
   position:absolute;left:0;top:0;background:#081823e6;padding:2px 6px;
   font:12px Man,sans-serif;color:#ffd782;border-radius:0 0 5px;
 }
-.pips {letter-spacing:2px;font-size:10px;color:#edc17a}
-.roster .allyCard.fog .pips {color:#87969e}
 .roster details,.field details {margin-top:16px}
 .field summary,.roster summary {color:#f5ce8c;cursor:pointer}
 .allyDetail .swap {margin-top:10px}
@@ -2457,29 +2429,10 @@ nav button:hover .wildArt { transform:translateY(-4px) }
   .roster .allyGrid {grid-area:1/2/3/3;align-self:start}
   .commandNote {display:block;padding:12px 0;border-block:1px solid var(--line);margin-top:18px}
   .roster details {align-self:start;margin:0}
-  .roster .allyCard .allyFace {width:min(100%,17vh)}
-  .roster .allyCard {justify-content:flex-start}
+
 }
 @media(max-width:760px) {
   dialog.wide:has(.roster) {width:min(94vw,480px)}
-  .roster .allyCard {
-    position:relative;
-    aspect-ratio:.86;
-    justify-content:flex-end;
-    overflow:hidden;
-    padding:0 0 4px;
-  }
-  .roster .allyCard .allyFace {
-    position:absolute;
-    inset:0 0 auto;
-    mask-image:linear-gradient(black 49%,transparent 93%);
-  }
-  .roster .allyCard small,.roster .allyCard b {position:relative;text-shadow:0 1px 5px #000}
-  .roster .allyCard .pips {
-    position:absolute;top:0;right:0;
-    padding:2px 3px;background:#081823bd;border-bottom-left-radius:5px;font-size:9px;
-  }
-  .roster .allyCard.fog .pips {display:none}
 }
 
 /* Атлас, школа и караваны */
@@ -2662,8 +2615,6 @@ body:not(.fighting) #sky.landscape:after {
 .schoolTabs [aria-pressed=true] .allyFace{filter:none;box-shadow:0 0 8px #f9ba5891;border-color:#ffdb91}
 .companyPanel .toolsRow {margin:0 0 6px;border-top:0;padding:0 0 6px}
 .captainNote {color:#f3d9aa;font-size:12px;text-align:center;margin:10px 0}
-.roster .allyCard.awake b:before {display:none}
-.roster .allyCard .pips {font-size:12px;color:#ffda77;letter-spacing:0}
 .allyDetail .allyFace {width:min(43vw,23svh,200px);border-radius:50%;border:2px solid #f3cb84}
 .allyDetail h3 {margin:9px 0 3px}
 .allyDetail> b,.allyDetail small {font-size:12px}
@@ -2686,9 +2637,6 @@ dialog .body button.line {display:flex;width:fit-content;max-width:100%;margin:1
 dialog .body button.primary:not(.line) {border-radius:15px 5px}
 dialog .body button.line.on {background:#574126;border-color:#fed08b}
 .toolsRow .tool>.icon{width:clamp(34px,10vw,46px);height:clamp(34px,10vw,46px);color:#f8cc80;filter:drop-shadow(0 2px 2px #000)}
-.allyDetail .bio{display:flex;align-items:center;text-align:left;gap:14px}
-.allyDetail .bio h3{margin:0 0 6px;font-size:clamp(16px,4vw,20px)}
-.allyDetail .bio .allyFace{width:min(28vw,15svh,132px);flex:none;margin:0}
 .allyDetail p {text-align:left;margin:8px 0;line-height:1.45}
 .allyDetail .swap .swapTarget{flex-direction:column;gap:3px;padding:2px;border:0;background:none;box-shadow:none}
 .allyDetail .swapTarget .allyFace{width:44px}
@@ -2735,8 +2683,7 @@ body .item-art,.doll .slot img,.grid .slot img,.sigil,.wildArt:not(.wArt0,.wArt1
 .familiar.noPet:after {content:"+";position:absolute;right:4px;bottom:2px;font:bold 20px Manrope;text-shadow:0 1px 5px #000}
 .grade {font:bold 12px Manrope;display:inline-grid;place-items:center;min-width:23px;padding:1px 4px;color:var(--ink);border:1px solid currentColor;border-radius:4px;background:#07131ee8}
 .q0{--ink:#d0dce1}.q1{--ink:#78e7ae}.q2{--ink:#65caff}.q3{--ink:#e0a1ff}.q4{--ink:#ffd05c}
-.roster .allyCard b.grade,.pack .grade,.drawn .grade {position:absolute;top:3px;left:3px;font:700 11px Manrope;color:var(--ink);z-index:2}
-.roster .allyCard em{top:29px;left:3px}
+.pack .grade {position:absolute;top:3px;left:3px;font:700 11px Manrope;color:var(--ink);z-index:2}
 .altarLink {width:100%;min-height:57px;justify-content:flex-start;background:linear-gradient(90deg,#051423ed,#06132344,#071324c7),var(--altar) center 54%/cover;color:#ffdf9a;border-color:#bc955e;font:700 16px Book;gap:6px;padding:9px}
 .altarLink small {margin-left:auto;font:600 12px Manrope;color:#ffedc5}
 dialog:has(.sanctuary,.unveil) {width:min(97vw,530px);max-height:97svh}
@@ -2770,14 +2717,6 @@ dialog:has(.sanctuary,.unveil) .body {padding:0}
 .pulls{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:7px;perspective:1000px}
 .pulls .drawn {width:calc(25% - 6px);padding:0;border:none;position:relative;transform-style:preserve-3d;animation:openCard .68s var(--delay) cubic-bezier(.15,.7,.25,1.1) both}
 .pulls.single .drawn{width:min(67%,31svh)}
-.drawn:before {content:"✧";background:radial-gradient(#236260,#092638 65%);box-shadow:inset 0 0 0 3px #162134,inset 0 0 0 4px #b08a51;color:#f6cb86;font:28px Book;display:grid;place-items:center;position:absolute;inset:0;transform:rotateY(180deg);border:1px solid;border-radius:6px;backface-visibility:hidden}
-.revealFace{width:100%;overflow:hidden;display:block;padding-bottom:4px;border:1px solid var(--ink);border-radius:7px;background:#091621;backface-visibility:hidden;box-shadow:0 0 10px color-mix(in srgb,var(--ink) 45%,transparent)}
-.revealFace .allyFace{width:100%;margin-bottom:3px}
-.revealFace>b:not(.grade),.revealFace small {display:block;font-size:clamp(10px,2.8vw,13px);color:var(--ink)}
-.revealFace small {font-size:10px;color:#f5e1c4}
-.single .revealFace>b:not(.grade){font:700 21px Book}
-.single .revealFace small{font-size:15px}
-.single .drawn .grade{font-size:18px}
 @keyframes openCard{from{transform:rotateY(180deg) scale(.9)}65%{transform:rotateY(-12deg) translateZ(30px)}to{transform:none}}
 .unveil .rites{width:100%}
 .instant .drawn,.instant:before{animation:none}
@@ -2822,3 +2761,130 @@ dialog:has(.sanctuary,.unveil) .body {padding:0}
 .battle #f0 .photo{position:relative}
 .petBadge{position:absolute;bottom:-4px;right:-6px;width:clamp(34px,30%,60px);border:1px solid #fbce89;border-radius:50%;box-shadow:0 2px 6px #000}
 .petBadge small{position:absolute;bottom:-1px;left:-4px;line-height:1;font-size:12px;padding:3px;border-radius:50%;background:#10232c;color:#ffd392}
+
+/* Companion portraits share the same scale in the album, gallery and summons. */
+.q0 {--alloy:grayscale(1) brightness(1.16);--enamel:#44505a}
+.q1 {--alloy:hue-rotate(110deg) brightness(1.16);--enamel:#095443}
+.q2 {--alloy:hue-rotate(166deg) brightness(1.27);--enamel:#0b4575}
+.q3 {--alloy:hue-rotate(235deg) brightness(1.32);--enamel:#592975}
+.q4 {--alloy:saturate(1.45) brightness(1.14);--enamel:#7b3512}
+.folio,.pulls .drawn {background:none;padding:0;min-width:0;border:none;display:block}
+.relicCard {
+  display:block;position:relative;width:100%;aspect-ratio:2/3;container-type:inline-size;
+  background:linear-gradient(180deg,var(--enamel),#070f16 74%);isolation:isolate;
+  border-radius:5px;text-align:center;backface-visibility:hidden;
+  box-shadow:0 4px 8px #000b,0 0 8px color-mix(in srgb,var(--ink) 24%,transparent);
+}
+.relicCard .allyFace {
+  position:absolute;inset:1% 1.5% auto;width:97%;height:auto;aspect-ratio:1;
+  mask-image:linear-gradient(black 74%,transparent);transition:filter .25s;
+}
+.relicCard.undiscovered .allyFace {filter:saturate(.48) brightness(.77)}
+.gallery .undiscovered .allyFace,.folio:hover .allyFace {filter:none}
+.relicCard .gilt {
+  position:absolute;inset:-1.1% -1.3%;z-index:1;pointer-events:none;
+  background:url(art/gilt.webp) center/100% 100% no-repeat;
+  filter:var(--alloy) drop-shadow(0 1px 1px #000a);
+}
+.relicCard:before {
+  content:"";position:absolute;inset:58% 1.5% 1%;
+  background:radial-gradient(ellipse at 50% 30%,var(--enamel),transparent 80%);opacity:.68;
+}
+.relicCard :is(.bannerGrade,.cardLevel,.crewMark) {
+  position:absolute;z-index:2;display:grid;place-items:center;
+  text-shadow:0 1px 3px #000;color:white;line-height:1;
+}
+.bannerGrade {
+  top:1%;left:5%;width:23%;height:21%;padding-bottom:6%;
+  font:700 clamp(10px,13cqw,26px) Book;
+  background:linear-gradient(100deg,#02121e,var(--enamel) 55%,#05131c);
+  clip-path:polygon(0 0,100% 0,100% 73%,50% 100%,0 73%);
+}
+.bannerGrade:before {
+  content:"";position:absolute;inset:0;
+  background:var(--ink);clip-path:polygon(0 0,100% 0,100% 73%,50% 100%,0 73%,0 0,5% 0,5% 70%,50% 94%,95% 70%,95% 4%,0 4%);
+}
+.cardLevel {
+  right:4%;top:4%;background:#030b14d6;border-radius:4px;
+  padding:3% 3.5%;font:700 clamp(9px,9.5cqw,18px) Manrope;
+}
+.crewMark {
+  top:44%;left:2%;width:28%;height:14%;font:700 10cqw Manrope;
+  background:linear-gradient(120deg,#bc8739,#ffe4a3,#ac7421);clip-path:polygon(0 0,76% 0,100% 50%,76% 100%,0 100%);
+}
+.relicCard .crewMark {color:#352007;text-shadow:none;padding-right:4%}
+.crewMark .icon {width:15cqw;height:15cqw;stroke-width:2.5}
+.starLine {
+  position:absolute;top:58%;height:14%;left:0;right:0;
+  display:flex;align-items:center;justify-content:center;gap:2%;font:700 13cqw Manrope;
+  color:#ffdf7b;letter-spacing:.03em;text-shadow:0 1px 2px #190e00,0 0 5px #ff8a1266;
+}
+.starLine:before,.starLine:after {
+  content:"";width:14%;height:1px;background:linear-gradient(90deg,transparent,var(--ink));
+}
+.starLine:after {transform:rotate(180deg)}
+.starLine .icon {width:14cqw;height:14cqw;color:#73ffb0}
+.undiscovered .starLine .icon {color:#dbd8cb;width:12cqw}
+.inscription {
+  position:absolute;inset:72% 2% 5%;display:flex;flex-direction:column;justify-content:space-evenly;
+  text-shadow:0 1px 2px #000;
+}
+.inscription strong {font:700 clamp(10px,13.2cqw,28px)/1.2 Book;color:#fff4d6}
+.inscription>span {display:flex;align-items:center;justify-content:center;gap:3%;font:600 clamp(9px,10.3cqw,18px)/1.2 Manrope;color:var(--ink)}
+.inscription .icon {width:11cqw;height:11cqw;flex:none}
+.drawn:before {
+  content:"";position:absolute;inset:0;transform:rotateY(180deg);border-radius:5px;
+  background:url(art/card-back.webp) center/100% 100%;backface-visibility:hidden;
+}
+.pulled .starLine {font-size:clamp(10px,11cqw,21px)}
+.pulled .starLine:before,.pulled .starLine:after {width:9%}
+.pulls:not(.single) .inscription .icon {display:none}
+.pulls:not(.single) .inscription strong {font-size:clamp(10px,14cqw,15px)}
+.pulls:not(.single) .inscription>span {font-size:clamp(8px,11cqw,12px)}
+.pulls .relicCard {transform:translateZ(1px)}
+.pulls .drawn:before {transform:rotateY(180deg) translateZ(1px)}
+.gallery {touch-action:pan-y pinch-zoom;display:grid;grid-template-columns:1fr min(52vw,31svh,226px) 1fr;align-items:center;justify-items:center;position:relative;padding:10px 0}
+.gallery:before {content:"";position:absolute;inset:0 -10px;background:radial-gradient(ellipse,var(--enamel),transparent 72%);opacity:.72;pointer-events:none}
+.gallery .tiny {border-radius:50%;background:#04101f88;border:1px solid #dcb77977;color:#f4d396}
+.allyDetail .gallery .allyFace {border:none;border-radius:5px;box-shadow:none;width:97%;margin:0}
+.allyDetail .provenance {font-size:13px;color:var(--ink);margin:7px auto 12px}
+.cardAttrs {display:flex;padding:9px 0;border-block:1px solid #e8c87a44;background:linear-gradient(90deg,transparent,#c37a191a,transparent)}
+.cardAttrs span {flex:1}
+.cardAttrs span+span {border-left:1px solid #e8c87a44}
+.cardAttrs small {display:block;color:#cad9e2;margin-top:3px}
+.cardAttrs .icon {color:var(--ink);width:16px;height:16px;vertical-align:middle;margin-right:5px}
+.cardLore {padding:5px 0;border-bottom:1px solid #e8c87a44}
+.cardLore .icon {vertical-align:middle;width:16px;height:16px}
+.cardLore p:first-child b {color:var(--ink)}
+.hand .playCard,.field .unit:not(.selected) {border-color:var(--ink);background:linear-gradient(140deg,var(--enamel),#07121d 68%)}
+.hand .playCard {text-shadow:0 1px 3px #000}
+.hand .playCard .allyFace {box-shadow:0 0 0 1px var(--ink)}
+.hand .playCard small {color:#f5eee1}
+@media(min-width:761px){
+ .roster .allyGrid {max-width:435px;width:100%;justify-self:center}
+ .roster .companyPanel {align-self:start}
+ .roster {grid-template-rows:auto 1fr}
+}
+@media(max-width:480px){
+ .roster .schoolTabs .allyFace {width:34px}
+ .roster .altarLink {min-height:44px;padding-block:5px}
+ .roster .schoolTabs {margin:3px auto 6px}
+ .roster .captainNote {margin:6px auto 10px}
+ .roster .toolsRow {margin:0;padding:0}
+ .roster .allyGrid {gap:10px 7px}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .gallery .relicCard {animation:turnPage .32s ease-out}
+ @keyframes turnPage {from {transform:perspective(700px) rotateY(-26deg);opacity:.45}}
+ .gallery .gilt:after,.pulled .gilt:after {
+   content:"";position:absolute;inset:0;
+   background:linear-gradient(115deg,transparent 38%,#fff5 50%,transparent 62%) 120% 0/400% 100% no-repeat;
+   animation:cardGlint 1.6s ease-out calc(var(--delay,0s) + .22s) both;
+ }
+ @keyframes cardGlint {to{background-position:-25% 0}}
+}
+
+@media(max-width:360px) {
+  .roster .altarLink {font-size:14px;gap:4px;padding-inline:8px}
+  .roster .altarLink small {white-space:nowrap;font-size:11px}
+}

@@ -117,7 +117,7 @@ function drawMatch(d) {
     return button((ours?"chooseUnit:":"challenge:")+k,face(u.i)+forecast+`
       <div class="unitBar"><i style="width:${100*u.hp/u.max}%"></i></div><b>${allies[u.i][0]}</b><span>${u.hp}/${u.max} ♥${u.shield?" +"+u.shield:""}</span>
       <small>${label}</small>${u.weak||u.mark?`<em>${u.mark?"Метка":""} ${u.weak?"−3":""}</em>`:""}`,
-      "unit"+(selected?" selected":"")+(!u.hp?" fallen":""),
+      "unit q"+quality[u.i]+(selected?" selected":"")+(!u.hp?" fallen":""),
       (!u.hp || (ours&&!readyUnit(d,k)))?"disabled":"");
   }).join("");
   const html=`<section class="field">

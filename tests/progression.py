@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     p.goto(url)
     if len(sys.argv)==1 or url.startswith("https://"):
         p.evaluate("""async () => {
-          for(const name of ["atlas","lords","disciplines","tide","frost","dune","relics","familiars","altar"]){
+          for(const name of ["atlas","lords","disciplines","tide","frost","dune","relics","familiars","altar","gilt","card-back"]){
             const img=new Image()
             img.src="art/"+name+".webp"
             await img.decode()
@@ -72,7 +72,13 @@ with sync_playwright() as pw:
     check('s.growth.equip.join()==="1,7" && s.growth.arts[1]===1')
     click('company')
     click('school:0')
+    check('dialog.querySelectorAll(".folio .relicCard").length===9')
+    check('dialog.querySelectorAll(".folio .crewMark").length===3')
     click('inspectAlly:0')
+    click('inspectAlly:8')
+    check('!!dialog.querySelector(".gallery .q3") && dialog.querySelectorAll(".cardAttrs b").length===3')
+    click('inspectAlly:0')
+    check('dialog.querySelector(".gallery strong").textContent==="Руна"')
     click('schoolDesk:0')
     click('readBook:1')
     click('drill:0')
@@ -301,7 +307,7 @@ with sync_playwright() as pw:
     check('document.querySelectorAll(".oddsRow").length===5')
     click('altar')
     click('invoke:10')
-    check('document.querySelectorAll(".drawn").length===10 && !s.company.seals')
+    check('document.querySelectorAll(".drawn .pulled").length===10 && !s.company.seals')
     click('skipRite')
     check('!!document.querySelector(".instant")')
     p.reload()

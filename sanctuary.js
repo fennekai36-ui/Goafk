@@ -66,7 +66,7 @@ function invoke(n){
   save();header();
   modal(n===1?"Призыв":"Призыв ×10",`<section class="unveil">
     <div class="pulls ${n===1?"single":""}">${pulls.map(([i,duplicate],j)=>button("inspectAlly:"+i,
-      `<span class="revealFace q${quality[i]}">${face(i)}${grade(quality[i])}<b>${allies[i][0]}</b><small>${duplicate?"+10 оск.":"Новая"}</small></span>`,
+      cardArt(i,duplicate?"+10 оск.":"Новая"),
       "drawn",`style="--delay:${.45+j*.24}s"`)).join("")}</div>
     <p>Печати · ${c.seals}</p><div class="rites">${button("altar","К алтарю")}${button("company","Коллекция")}</div>
     ${button("skipRite","Открыть сразу","oddsLink")}</section>`,"altar");

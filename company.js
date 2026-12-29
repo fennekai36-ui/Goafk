@@ -111,17 +111,33 @@ function face(i) {
 function schoolIds(group) {
   return Array.from({length:9},(_,j)=>group*9+j);
 }
+const roleIcons=["compass","shield","heart","swords","flame","mountain"];
+function cardArt(i,prize=""){
+  const c=s.company,n=c.copies[i],q=quality[i],pos=c.team.indexOf(i);
+  const level=n?follower(s,i).level:0;
+  const stars=n>5?"★ ×"+n:"★".repeat(n);
+  const badge=pos===0?icon("crown"):pos>0?"◆ "+(pos+1):"";
+  const ready=n&&c.shards[i]>=starPrice(n);
+  return `<span class="relicCard q${q}${n?"":" undiscovered"}${prize?" pulled":""}">
+    ${face(i)}<span class="gilt"></span>
+    <span class="bannerGrade">${grades[q]}</span>
+    ${n&&!prize?`<span class="cardLevel">Ур. ${level}</span>`:""}
+    ${badge&&!prize?`<span class="crewMark">${badge}</span>`:""}
+    <span class="starLine">${prize||stars||icon("lock-keyhole")}${ready&&!prize?icon("chevrons-up"):""}</span>
+    <span class="inscription"><strong>${allies[i][0]}</strong><span>${icon(roleIcons[rolesById[i]])}${roleOf(i)[0]}</span></span>
+  </span>`;
+}
 function allyCard(i) {
-  const {team,copies}=s.company;
-  const pos=team.indexOf(i);
-  return button("inspectAlly:"+i, face(i) + grade(quality[i]) + `<b>${allies[i][0]}</b><small>${copies[i]?"Ур. "+follower(s,i).level+" · ":""}${roleOf(i)[0]}</small>
-    <span class="pips">${copies[i]?"★ "+copies[i]+(s.company.shards[i]>=starPrice(copies[i])?" ↑":""):""}</span>${pos>=0?`<em>${pos+1}</em>`:""}`,
-    "allyCard"+(copies[i]?"":" fog")+(pos>=0?" chosen":"")+(copies[i]>=3?" awake":""));
+  const c=s.company,n=c.copies[i],pos=c.team.indexOf(i);
+  const label=[allies[i][0],roleOf(i)[0],grades[quality[i]],n?"Уровень "+follower(s,i).level+", звёзд "+n:"Не призван",
+    pos===0?"Командир":pos>0?"В отряде":""].filter(Boolean).join(", ");
+  return button("inspectAlly:"+i,cardArt(i),"folio",'aria-label="'+label+'"');
 }
 function lineFaces(ids) {
   return Array.from({length:3},(_,k)=>ids[k]===undefined ? '<i class="emptyFace">+</i>' : face(ids[k])).join("");
 }
 function company() {
+  const inspected=dialog.open&&dialog.querySelector(".gallery")?.dataset.ally;
   const c=s.company, ids=schoolIds(c.school);
   const count=ids.filter(i=>c.copies[i]).length;
   const leader=c.team[0];
@@ -139,6 +155,7 @@ function company() {
     <p>Собрано ${count} из 9. Первые три разных спутника вступают в отряд. Нажмите на карту, чтобы узнать её приём или заменить бойца.</p>
     <p>Печати дают за турнир, охоту, каждые три новых этапа кампании, победу в крепости и каждые 120 минут добычи AFK. До следующей · ${120-c.minutes} мин. На карточке можно обменять печать на 5 личных осколков.</p></details>
     </section>`,"",true);
+  if(inspected)dialog.querySelector(`.folio[data-a="inspectAlly:${inspected}"]`)?.scrollIntoView({block:"nearest"});
 }
 function school(i) {
   if(!schools[i]) return;
@@ -146,24 +163,47 @@ function school(i) {
   update(company);
 }
 function inspectAlly(i) {
-  const [name,skill,info,upgrade]=allies[i];
+  const [,skill,info,upgrade]=allies[i];
   const {team,copies,bond}=s.company;
   const count=copies[i], r=roleOf(i);
   const choices=!count?"":team.includes(i)?button("swap:"+i,icon("minus")+"Из отряда")+(team[0]!==i?button("lead:"+i,icon("crown")+"В командиры"):""):
     team.length<3?button("swap:"+i,icon("plus")+"В отряд"):`<small>Заменить</small>`+team.map((j,k)=>button("swap:"+(i+allies.length*(k+1)),face(j)+"<small>"+allies[j][0]+"</small>","swapTarget",'aria-label="Вместо '+allies[j][0]+'"')).join("");
-  modal(name,
-    `<div class="allyDetail"><div class="bio">${face(i)}
-    <div><h3>${grade(quality[i])} ${name} · ${r[0]}</h3>
-    <small>${gradeNames[quality[i]]} · Рост +${bonuses[quality[i]]}%</small><br>
-    <small>${team[0]===i?"Командир · ":team.includes(i)?"В отряде · ":""}${count>=3?"Пробуждён":count?"Пробуждение на 3 ★":"Не призван"}</small></div></div>
-    <p><b>${skill}.</b> ${info}</p><p class="${count>=3?"lit":""}">Пробуждение · ${upgrade}</p>
-    ${count?starPanel(i):""}
+  const q=quality[i],group=Math.floor(i/9),first=group*9;
+  const f=count?follower(s,i):null;
+  const state=team[0]===i?"Командир":team.includes(i)?"В отряде":count?"В резерве":"Не призван";
+  modal(schools[group],
+    `<div class="allyDetail q${q}">
+    <div class="gallery" data-ally="${i}">
+      ${tiny("inspectAlly:"+(first+(i+8)%9),"chevron-left","Предыдущий спутник")}
+      ${cardArt(i)}
+      ${tiny("inspectAlly:"+(first+(i+1)%9),"chevron-right","Следующий спутник")}
+    </div>
+    <div class="provenance">${gradeNames[q]} · Рост +${bonuses[q]}% · ${state}</div>
+    ${f?`<div class="cardAttrs">${[f.force,f.life,f.skill].map((n,j)=>`<span>${icon(["sword","shield","zap"][j])}<b>${num(n)}</b><small>${attrNames[j]}</small></span>`).join("")}</div>`:""}
+    <div class="cardLore"><p><b>${skill}.</b> ${info}</p>
+    <p class="${count>=3?"lit":""}">${icon("sparkles")} <b>${count>=3?"Пробуждён":"На 3 ★"}</b> · ${upgrade}</p></div>
+    ${count?starPanel(i):button("altar:"+group,icon("sparkles")+"К алтарю","line")}
     ${count?button("schoolDesk:"+i,sigil(9)+"Обучение · Ур. "+follower(s,i).level+" "+icon("chevron-right"),"studyLink"):""}
     <div class="swap">${choices}</div>
 
     <p><b>Турнир.</b> ${r[1]}</p>
     <p class="${bond[i]>=5?"lit":""}"><b>Верность ${bond[i]}.</b> Командир с 5 очками даёт эффект в бою. ${r[2]}</p>
     </div>`,"company");
+  bindGallery(dialog.querySelector(".gallery"));
+}
+function bindGallery(gallery){
+  const turn=next=>gallery.querySelector(next?"button:last-child":"button:first-child").click();
+  let start;
+  gallery.onpointerdown=e=>{
+    if(e.pointerType==="touch"&&e.isPrimary&&!e.target.closest("button"))start={x:e.clientX,y:e.clientY};
+  };
+  gallery.onpointercancel=()=>{start=null};
+  gallery.onpointerup=e=>{
+    if(!start||!e.isPrimary)return;
+    const dx=e.clientX-start.x,dy=e.clientY-start.y;
+    start=null;
+    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)turn(dx<0);
+  };
 }
 function swap(code) {
   const c=s.company, i=code%allies.length, slot=Math.floor(code/allies.length)-1;
@@ -203,7 +243,7 @@ function recall(i) {
   update(squads);
 }
 function hand() {
-  return s.company.team.map(i=>button("playAlly:"+i,face(i)+`<span>${allies[i][0]}<small>${allies[i][1]}</small></span>`,"playCard")).join("");
+  return s.company.team.map(i=>button("playAlly:"+i,face(i)+`<span>${allies[i][0]}<small>${allies[i][1]}</small></span>`,"playCard q"+quality[i])).join("");
 }
 function renderHand(f) {
   if (!s.company.team.length) return;
