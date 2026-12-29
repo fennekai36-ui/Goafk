@@ -2,34 +2,6 @@ function xpBar() {
   const target = needed(s.level);
   return `<div class="xpRow"><b>Уровень ${s.level}</b><span>${num(s.xp)} / ${num(target)} опыта</span></div><div class="exp"><i style="width:${(100 * s.xp) / target}%"></i></div>`;
 }
-function mastery() {
-  const available = unspent(s);
-  const branches = [
-    ["sword", "Клинок", "к урону", 5],
-    ["heart", "Стойкость", "к здоровью", 8],
-    ["zap", "Точность", "к шансу крита", 3],
-  ];
-  modal(
-    "Мастерство",
-    xpBar() +
-      `<p>Каждые три уровня дают одно очко. До следующего очка осталось ${3 - (s.level % 3)} ур.</p><h3>Свободные очки · ${available}</h3>` +
-      branches
-        .map(
-          ([k, t, d, n], i) =>
-            `<div class="row">${icon(k)}<div>${t} · ${s.mastery[i]}<p>+${n}% ${d} за очко</p></div>${button("invest:" + i, icon("plus"), "", 'aria-label="' + t + '" ' + (!available ? "disabled" : ""))}</div>`,
-        )
-        .join("") +
-      button("respec", "Вернуть очки бесплатно", "line") +
-      "<p>После 85% шанса крита избыток увеличивает критический урон.</p>",
-    "hero",
-  );
-}
-function invest(i) {
-  if (unspent(s) > 0) {
-    s.mastery[i]++;
-    update(mastery);
-  }
-}
 function album(index) {
   const id = Number.isInteger(index)
     ? index

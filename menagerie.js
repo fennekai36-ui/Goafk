@@ -37,7 +37,7 @@ function petInfo(v,i){
 function petTurn(f){
   const v=s.vault,i=v.active;
   if(i<0||f.turn%4!==0)return;
-  const a=petInfo(v,i),d=Math.min(f.enemy,Math.ceil(f.a.attack*a.damage/100));
+  const a=petInfo(v,i),d=Math.min(f.enemy,Math.ceil(f.a.attack*a.damage/100*(1+talentRatio(s,21))));
   effects[a.key][2](f,a.n,d);
   if(a.shield)effects.barrier[2](f,a.shield);
   hit(1,d,true);
@@ -56,7 +56,7 @@ function pets(i){
       return button("pets:"+id,petFace(id)+grade(k)+"<small>"+(v.active===id?"В бою":v.levels[id]?"Ур. "+v.levels[id]:"Закрыт")+"</small>",(v.levels[id]?"":"locked ")+(i===id?"chosen":""),'aria-label="'+petNames[id]+'"')
     }).join("")}</div>
     <div class="petBio">${petFace(i)}<div><h3>${petNames[i]}</h3>${grade(a.rank)} ${gradeNames[a.rank]}<p>${a.level?"Уровень "+a.level+" · Ранг "+a.stars:"Не приручён"}</p></div></div>
-    <b>${title} · ${a.damage}% атаки</b><p>${describe(a.n)}. ${a.shield?"Ещё "+a.shield+"% барьера. ":""}Ходы 1, 5, 9 и далее.</p>
+    <b>${title} · ${+(a.damage*(1+talentRatio(s,21))).toFixed(2)}% атаки</b><p>${describe(a.n)}. ${a.shield?"Ещё "+a.shield+"% барьера. ":""}Ходы 1, 5, 9 и далее.</p>
     ${a.stars?`<div class="paths">${button("petStance:"+i,"Натиск +"+25*a.stars+"%",a.guard?"":"on")}${button("petStance:"+(i+20),"Барьер "+4*a.stars+"%",a.guard?"on":"")}</div>`:"<small>С 5-го уровня можно менять натиск на барьер. Каждый пятый уровень усиливает выбранный эффект.</small>"}
     <div class="feed">${relic(11)}${num(q[2])} / ${a.food}${a.stone?relic(j+12)+num(q[3+j])+" / "+a.stone:""}</div>
     <div class="actions">${a.level?button("petEquip:"+i,v.active===i?"Оставить дома":"В бой"):""}${button("petTrain:"+i,a.level?"Улучшить до "+(a.level+1):"Приручить","primary",ready?"":"disabled")}</div>

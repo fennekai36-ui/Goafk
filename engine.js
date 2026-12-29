@@ -90,7 +90,8 @@ function newGame() {
     progression: 3,
     collection: [],
     filter: 0,
-    mastery: [0, 0, 0],
+    mastery: Array(24).fill(0),
+    talentBooks:[3,3,3],studyPath:0,
     stage: 0,
     wins: 0,
     arena: 0,
@@ -139,6 +140,9 @@ function migrate(state) {
     state.filter = 0;
     state.collection = [];
   }
+  state.mastery=expandMastery(state.mastery);
+  state.talentBooks??=[3,3,3];
+  state.studyPath??=0;
   for (const it of [...state.bag.items, ...state.bag.equipped])
     if (it) discover(state, it);
   return state;
@@ -157,7 +161,7 @@ function trophies(state) {
   );
 }
 function unspent(state) {
-  return Math.floor(state.level / 3) - state.mastery.reduce((a, b) => a + b, 0);
+  return Math.floor(state.level / 3) - state.mastery.reduce((a,n,i)=>a+talentSpent(i,n)[0],0);
 }
 function needed(level) {
   const n = level - 1;
@@ -177,20 +181,21 @@ function stats(s) {
       5 + 10 * (s.level - 1) + trainingStats(s,i),
     ),
   );
+  attributes[2]+=s.mastery[9]*talentData[9][2];
   const [str, hp, armor, dex] = attributes;
   const party=partyBoost(s);
   const attack = Math.round(
     (17 + str * 0.52 + s.forge * 5) * (1+party.damage/100) *
-      (1 + s.skills[0] * 0.08 + s.north.ranks[1] * 0.03 + s.mastery[0] * 0.05 + trophies(s) * 0.04),
+      (1 + s.skills[0] * 0.08 + s.north.ranks[1] * 0.03 + talentRatio(s,0) + trophies(s) * 0.04),
   );
   const health = Math.round(
     (145 + hp * 3 + s.forge * 12) * (1+party.life/100) *
-      (1 + s.skills[1] * 0.1 + s.north.ranks[0] * 0.04 + s.mastery[1] * 0.08 + trophies(s) * 0.04),
+      (1 + s.skills[1] * 0.1 + s.north.ranks[0] * 0.04 + talentRatio(s,8) + trophies(s) * 0.04),
   );
   const rawCrit = (
-    0.08 + s.north.ranks[2] * 0.01 + s.mastery[2] * 0.03 + (dex / (dex + 500)) * 0.5
+    0.08 + s.north.ranks[2] * 0.01 + talentRatio(s,16) + (dex / (dex + 500)) * 0.5
   );
-  const crit=Math.min(.85,rawCrit), critical=2+Math.max(0,rawCrit-.85);
+  const crit=Math.min(.85,rawCrit), critical=2+Math.max(0,rawCrit-.85)+talentRatio(s,18);
   const block = (armor / (armor + 400)) * 0.64;
   const power = Math.round(((attack * 8 + health) * (1 + crit * (critical - 1))) / (1 - block));
   return { attack, health, crit, critical, block, power, attributes };
@@ -251,6 +256,8 @@ function collectIdle(s, now = Date.now()) {
     s.company.minutes += reward.minutes;
     reward.seals = grantSeals(s.company, Math.floor(s.company.minutes / 120));
     s.company.minutes %= 120;
+    s.talentBooks[s.studyPath]+=reward.seals;
+    reward.studyPath=s.studyPath;
     addXP(s,reward.xp);
     settleExtras(s,reward);
   }
@@ -309,6 +316,8 @@ function victory(s, stage, arena) {
   if(!arena)countJob(s,5);
   if(fresh&&(stage+1)%5===0){s.vault.stock[0]++;study+=" · Книга приёмов"}
   if(fresh&&locate(stage).boss){
+    s.talentBooks=s.talentBooks.map(n=>n+2);
+    study+=" · По 2 книги каждой ветки";
     s.vault.stock[1]++;s.vault.stock[3+s.vault.path]+=3;
     study+=" · Кодекс мастера · "+goods[3+s.vault.path]+" ×3";
   }
@@ -446,10 +455,16 @@ function parseSave(raw) {
     check(
       Array.isArray(data.collection) &&
         Array.isArray(data.mastery) &&
-        data.mastery.length === 3,
+        [3,24].includes(data.mastery.length),
     );
     state.collection = [...new Set(data.collection.map((i) => integer(i, 71)))];
-    state.mastery = data.mastery.map((n) => integer(n));
+    state.mastery = expandMastery(data.mastery.map((n) => integer(n)));
+    check(state.mastery.every((n,i)=>!n||learned(state.mastery,i)));
+    if(data.mastery.length===24){
+      check(Array.isArray(data.talentBooks)&&data.talentBooks.length===3);
+      state.talentBooks=data.talentBooks.map(n=>integer(n));
+      state.studyPath=integer(data.studyPath,2);
+    }
     check(unspent(state) >= 0);
   }
   return migrate(state);

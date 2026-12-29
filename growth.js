@@ -208,7 +208,7 @@ function skills(){
   modal("Умения",`<div class="skillTabs">${["Атака","Поддержка","Основы","Наборы"].map((n,i)=>button("skillTab:"+i,n,i===skillTab?"on":"")).join("")}</div>`+
     (skillTab===3?g.builds.map((pair,i)=>`<div class="row"><div><b>Набор ${i+1}</b><p>${pair?pair.map(j=>moveset[j][0]).join(" + "):"Свободен"}</p></div>${button("loadArts:"+i,"Взять","",pair?"":"disabled")}${button("saveArts:"+i,"Записать")}</div>`).join(""):
     bulk(2)+(skillTab===2?[["Клинок","8% урона",13],["Стойкость","10% здоровья",12],["Ярость","25% атаки к любой атакующей технике",11]].map(([name,label,id],i)=>
-      `<div class="trainRow">${sigil(id)}<div><b>${name} · ${s.skills[i]}</b><small>+${label} за уровень</small></div>${button("learn:"+i,bookPrice("skills",i))}</div>`).join("")+button("mastery","Мастерство · "+unspent(s),"line"):
+      `<div class="trainRow">${sigil(id)}<div><b>${name} · ${s.skills[i]}</b><small>+${label} за уровень</small></div>${button("learn:"+i,bookPrice("skills",i))}</div>`).join("")+button("mastery","Таланты · "+unspent(s),"line"):
     moveset.map(([name,cd,desc],i)=>Math.floor(i/4)!==skillTab?"":`<div class="tech"><div class="trainRow">${sigil(i)}<div><b>${name} · ${g.arts[i]}</b><small>Перезарядка · ${cd} хода</small></div>
     ${button("equipArt:"+i,g.equip.includes(i)?"Выбрано":"Взять",g.equip.includes(i)?"on":"")}</div>
     <div class="techCost"><small>${desc}</small>${button("trainArt:"+i,bookPrice("arts",i))}</div></div>`).join("")))+
@@ -218,7 +218,7 @@ function special(manual=false){
   countJob(s,4);
   const f=fight,i=s.growth.equip[0],n=s.growth.arts[i];
   f.charge=moveset[i][1];
-  const damage=Math.ceil(f.a.attack*([2,1.2,1.4,1.8][i]+n*[.18,.15,.14,.22][i]+(manual?.5:0)+s.skills[2]*.25));
+  const damage=Math.ceil(f.a.attack*(1+talentRatio(s,2))*([2,1.2,1.4,1.8][i]+n*[.18,.15,.14,.22][i]+(manual?.5:0)+s.skills[2]*.25));
   if(i===1) f.burn+=3;
   if(i===2) f.hp=Math.min(f.a.health,f.hp+Math.ceil(Math.min(f.enemy,damage)*.4));
   if(i===3) f.freeze++;
@@ -233,6 +233,7 @@ function guard(){
   countJob(s,4);
   const f=fight,i=s.growth.equip[1],n=s.growth.arts[i];
   f.guard=moveset[i][1];
+  f.hp=Math.min(f.a.health,f.hp+Math.ceil(f.a.health*talentRatio(s,12)));
   f.shield=i===4||i===6;
   if(i===4||i===5){
     const heal=Math.ceil(f.a.health*(i===5?.25:.12)+n*(i===5?12:5));

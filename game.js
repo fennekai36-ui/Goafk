@@ -142,7 +142,7 @@ function modal(title, html, back = "", wide = false) {
 function income() {
   const { minutes, gold, xp, metal,lesson,units } = idleReward(s);
   const tomes=Math.floor((s.company.minutes+minutes)/120);
-  return `<p>${minutes} из 480 минут · ${goldPerMinute(s)*(s.growth.focus===1?2:1)} золота в минуту</p><h3>${coin} ${gold} &nbsp; +${xp} опыта ${metal ? " · +" + metal + " металла" : ""}</h3><p>${s.company.team.length?"Каждому в отряде · "+num(lesson)+" XP · Осколки ×"+units+"<br>":""}Записи ×${units} · Билеты ×${units}<br>Книги приёмов ×${tomes} · Корм ×${3*units} · ${goods[3+s.vault.path]} ×${units}</p>${button("collect", minutes ? "Забрать" : "Доход через минуту", "primary", minutes ? "" : "disabled")}`;
+  return `<p>${minutes} из 480 минут · ${goldPerMinute(s)*(s.growth.focus===1?2:1)} золота в минуту</p><h3>${coin} ${gold} &nbsp; +${xp} опыта ${metal ? " · +" + metal + " металла" : ""}</h3><p>${s.company.team.length?"Каждому в отряде · "+num(lesson)+" XP · Осколки ×"+units+"<br>":""}Записи ×${units} · Билеты ×${units}<br>Книги приёмов ×${tomes} · ${talentBooks[s.studyPath]} ×${tomes} · Корм ×${3*units} · ${goods[3+s.vault.path]} ×${units}</p>${button("collect", minutes ? "Забрать" : "Доход через минуту", "primary", minutes ? "" : "disabled")}`;
 }
 function idle() {
   modal(
@@ -277,7 +277,7 @@ function enemyRow(e) {
 function help() {
   modal(
     "Как играть",
-    `<h3>25 глав</h3><p>Знак вопроса у кнопки боя открывает историю и все этапы главы. Пройденные этапы дают 34% опыта. После победы в последней главе начинается следующий круг.</p><h3>Развитие</h3><p>Собирайте добычу AFK и тратьте учебники в карточках спутников. Книги приёмов и кодексы лежат в рюкзаке во вкладке «Добыча». В меню героя тренируйте характеристики и усиливайте ячейки навсегда. Каждые три уровня дают очко мастерства.</p><h3>Бой</h3><p>Выберите две техники в умениях. Ручная атака добавляет половину базового урона. «Авто» запускает следующий этап до конца главы или поражения.</p>`,
+    `<h3>25 глав</h3><p>Знак вопроса у кнопки боя открывает историю и все этапы главы. Пройденные этапы дают 34% опыта. После победы в последней главе начинается следующий круг.</p><h3>Развитие</h3><p>Собирайте добычу AFK и тратьте учебники в карточках спутников. Книги приёмов и кодексы лежат в рюкзаке во вкладке «Добыча». В меню героя тренируйте характеристики и усиливайте ячейки навсегда. Каждые три уровня дают очко таланта. В дереве нажмите на книгу в центре, чтобы выбрать её для сбора AFK.</p><h3>Бой</h3><p>Выберите две техники в умениях. Ручная атака добавляет половину базового урона. «Авто» запускает следующий этап до конца главы или поражения.</p>`,
   );
 }
 function node(i) {
@@ -312,6 +312,7 @@ function start(n, arena = 0, trip = null, echo=false) {
     done: false,
   };
   command(fight);
+  fight.barrier+=Math.ceil(a.health*talentRatio(s,10));
   document.body.classList.add("fighting");
   skyFor(trip ? tripRegion(trip) : arena ? -1 : locate(n).chapter);
   stage.innerHTML = `<section class="battle">
@@ -366,7 +367,7 @@ function renderFight(msg) {
 
   $("#combatLog").innerHTML = f.paused
     ? "Пауза"
-    : (f.petLog?f.petLog+" · ":"")+msg + (heavy ? "<strong>Следующий удар усилен!</strong>" : "");
+    : (f.talentLog?f.talentLog+" · ":"")+(f.petLog?f.petLog+" · ":"")+msg + (heavy ? "<strong>Следующий удар усилен!</strong>" : "");
   for (const [key, text, cd] of [
     ["strike", moveset[s.growth.equip[0]][0], f.charge],
     ["guard", moveset[s.growth.equip[1]][0], f.guard],
@@ -416,6 +417,7 @@ function tick() {
   const heavy = f.turn % 4 === 3;
   f.cast = "";
   f.petLog="";
+  f.talentLog="";
   petTurn(f);
   if(f.done)return;
   if (s.auto) autoPlay(f,heavy);
@@ -425,6 +427,7 @@ function tick() {
   const cancelled = f.freeze > 0 || f.reflect || f.parry;
   if (s.auto && !f.guard && (s.growth.equip[1]===5?f.hp<=f.a.health*.7:heavy&&!cancelled)) guard();
   if(f.done)return;
+  if(heavy&&s.mastery[23]){f.mark=true;f.talentLog="Дух чащи"}
   const crit = f.e.id !== 17 && (f.mark || Math.random() < f.a.crit),
     raw = Math.ceil(
       f.a.attack *
@@ -438,10 +441,10 @@ function tick() {
               : 1),
     );
   if(crit)countJob(s,8);
-  const dmg=landDamage(f,raw);
+  const dmg=talentStrike(f,landDamage(f,raw),crit);
   f.mark = false;
-  const fire = f.burn ? Math.ceil(f.a.attack * .7) : 0;
-  const venom = f.poison ? Math.ceil(f.a.attack*55/100) : 0;
+  const fire = f.burn ? Math.ceil(f.a.attack * .7*(1+talentRatio(s,4))) : 0;
+  const venom = f.poison ? Math.ceil(f.a.attack*55/100*(1+talentRatio(s,19))) : 0;
   if (f.burn) f.burn--;
   if (f.poison) f.poison--;
   if (f.regen) {
@@ -453,6 +456,7 @@ function tick() {
   hit(1, dmg + fire + venom, crit);
   sound(95, 0.15, "triangle");
   if (!f.enemy) return finish(true);
+  if(heavy)f.hp=Math.min(f.a.health,f.hp+Math.ceil(f.a.health*talentRatio(s,14)));
   let multiplier = heavy ? 2.3 : 1;
   let armor = f.a.block;
   const id = f.e.id;
@@ -476,7 +480,8 @@ function tick() {
   }
   multiplier*=landAttack(f,cancelled,venom,fire);
   if(f.e.law===5 && f.turn%5===4)armor=0;
-  let taken = Math.ceil(f.e.attack * multiplier * (1 - armor) * (f.shield ? 0.2 : 1));
+  const mitigation = heavy ? 1 + talentRatio(s,13) : 1;
+  let taken = Math.ceil(f.e.attack * multiplier * (1 - armor) * (f.shield ? 0.2 : 1) / mitigation);
   if (f.freeze) {
     f.freeze--;
     taken = 0;
@@ -513,6 +518,11 @@ function tick() {
       f.echo=null;
     }
     f.cast = "Аурия · Возвращение к жизни";
+  }
+  revivePhoenix(f);
+  if(f.hp&&taken&&s.mastery[11]){
+    hit(1,Math.ceil(f.a.attack*talentRatio(s,11)));
+    if(!f.enemy)return finish(true);
   }
   f.shield = false;
   f.turn++;
@@ -608,10 +618,7 @@ function act(k, i) {
     journal,
     mastery,
     invest,
-    respec: () => {
-      s.mastery = [0, 0, 0];
-      update(mastery);
-    },
+    respec, clearBranch, undoTalent, libraryOf, collectTome,
     album,
     craft,
     pattern,

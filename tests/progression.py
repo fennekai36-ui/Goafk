@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     p.goto(url)
     if len(sys.argv)==1 or url.startswith("https://"):
         p.evaluate("""async () => {
-          for(const name of ["atlas","lords","disciplines","tide","frost","dune","relics","familiars","altar","gilt","card-back"]){
+          for(const name of ["atlas","lords","disciplines","tide","frost","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress"]){
             const img=new Image()
             img.src="art/"+name+".webp"
             await img.decode()
@@ -393,6 +393,60 @@ with sync_playwright() as pw:
       restored.vault.stock[1]=-1
       try{parseSave(JSON.stringify(restored))}catch(e){if(e.message==='Invalid save')return}
       throw Error('Invalid resources')
+    }""")
+    p.evaluate('dialog.close();Object.assign(s,newGame(),{level:90,sound:false});s.talentBooks.fill(100);leave()')
+    click('hero')
+    click('mastery')
+    click('invest:0')
+    click('mastery:1')
+    click('invest:1')
+    check('s.mastery[1]===1 && s.talentBooks[0]===99 && unspent(s)===28')
+    click('mastery:0')
+    click('undoTalent:0')
+    check('s.mastery[0]===1')
+    click('mastery:8')
+    click('libraryOf:8')
+    click('collectTome:8')
+    click('close')
+    p.reload()
+    check('s.studyPath===1 && s.mastery[1]===1')
+    p.evaluate("""() => {
+      const assert=(ok,msg)=>{if(!ok)throw Error(msg)}
+      const old=newGame()
+      old.mastery=[2,3,4];old.level=30
+      delete old.talentBooks
+      delete old.studyPath
+      const migrated=parseSave(JSON.stringify(old))
+      assert([0,8,16].map(i=>migrated.mastery[i]).join()==='2,3,4'&&unspent(migrated)===1,'migration')
+      Object.assign(s,newGame(),{level:300,sound:false})
+      s.talentBooks.fill(100)
+      for(let b=0;b<3;b++){
+        invest(8*b+7)
+        assert(!s.mastery[8*b+7],'locked')
+        for(const j of [0,1,2,3,3,4,4,5,6,7])invest(8*b+j)
+        assert(branchTotal(b).join()==='11,25'&&s.talentBooks[b]===75,'cost')
+      }
+      assert(unspent(parseSave(JSON.stringify(s)))===67,'points')
+      const f={a:{health:100,attack:100},e:{health:5000},hp:100,enemy:5000,turn:2,burn:0,barrier:0}
+      assert(talentStrike(f,100,false)===220&&f.burn===2,'roar')
+      f.turn++
+      assert(talentStrike(f,100,false)>100,'hunt')
+      f.hp=0;revivePhoenix(f)
+      assert(f.hp===25,'phoenix')
+      f.hp=0;revivePhoenix(f)
+      assert(f.hp===0,'second death')
+      for(let i=0;i<5;i++)invest(1)
+      undoTalent(1)
+      assert(branchTotal(0).join()==='16,39','increasing costs')
+      clearBranch(0)
+      assert(unspent(s)===78&&s.talentBooks.join()==='100,75,75','refund')
+      s.idle=0;s.studyPath=2;collectIdle(s,120*60000)
+      assert(s.talentBooks.join()==='100,75,76','AFK book')
+      s.stage=9;victory(s,9,0);victory(s,9,0)
+      assert(s.talentBooks.join()==='102,77,78','boss books')
+      s.mastery[8]=0
+      try{parseSave(JSON.stringify(s))}catch(e){if(e.message==='Invalid save')return}
+      throw Error('Orphan talent accepted')
     }""")
     assert not errors,errors
     print('Progression OK')

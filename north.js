@@ -50,7 +50,7 @@ function dutyLabel() {
 
 
 function receipt(r) {
-  return `Добыча AFK · ${r.seals ? "+" + r.seals + " печ. · " : ""}${r.gold} золота, ${r.xp} опыта` + (r.metal ? `, ${r.metal} металла` : "");
+  return `Добыча AFK · ${r.seals ? "+" + r.seals + " печ. · "+talentBooks[r.studyPath]+" ×"+r.seals+" · " : ""}${r.gold} золота, ${r.xp} опыта` + (r.metal ? `, ${r.metal} металла` : "");
 }
 
 function project(i) {
