@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     p.goto(url)
     if len(sys.argv)==1 or url.startswith("https://"):
         p.evaluate("""async () => {
-          for(const name of ["atlas","lords","disciplines","tide","frost","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress"]){
+          for(const name of ["atlas","lords","disciplines","tide","frost","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls"]){
             const img=new Image()
             img.src="art/"+name+".webp"
             await img.decode()
@@ -447,6 +447,66 @@ with sync_playwright() as pw:
       s.mastery[8]=0
       try{parseSave(JSON.stringify(s))}catch(e){if(e.message==='Invalid save')return}
       throw Error('Orphan talent accepted')
+    }""")
+    # City navigation, spending, migration and tower combat.
+    p.evaluate('dialog.close();Object.assign(s,newGame(),{sound:false});leave()')
+    check('!document.querySelector("nav [data-a=quests]")')
+    p.locator('.shortcuts [data-a=quests]').click()
+    check('document.querySelectorAll(".job").length===3')
+    click('close')
+    click('city')
+    check('document.querySelectorAll(".cityPin").length===8')
+    click('venue:0')
+    click('patron:2')
+    click('city')
+    click('tower')
+    p.evaluate('s.forge=500')
+    click('climb')
+    p.evaluate('clearInterval(loop);while(fight)tick()')
+    check('s.stage===0&&s.capital.floor===1&&s.capital.progress===1&&s.capital.marks===8')
+    click('towerClaim')
+    p.reload()
+    p.evaluate("""() => {
+      const assert=(ok,msg)=>{if(!ok)throw Error(msg)}
+      const c=s.capital,old=newGame()
+      delete old.capital
+      assert(parseSave(JSON.stringify(old)).capital.floor===0,'migration')
+      tower();towerClaim()
+      assert(c.floor===1&&c.marks===13,'daily tower claim')
+      const next=JSON.stringify(towerEnemy())
+      climb();clearInterval(loop);finish(false)
+      assert(!fight&&c.floor===1&&next===JSON.stringify(towerEnemy()),'retry')
+      c.floor=9
+      const boss=towerEnemy(),id=boss.banned*9
+      assert(boss.boss&&boss.lord===0,'boss')
+      s.company.copies[id]=1;s.company.team=[id];climb()
+      assert(!fight,'school ban')
+      towerBench();climb();clearInterval(loop);finish(true)
+      assert(s.stage===0&&c.floor===10&&s.company.seals===4&&c.progress===2,'first boss')
+      c.floor=49;climb();clearInterval(loop);finish(true)
+      assert(towerEnemy().zone===1&&c.progress===3,'district')
+      patron(2)
+      assert(c.completed===1&&!c.patron&&s.company.seals===7,'contract')
+      s.gold=10000;s.bag.metal=100
+      buildDistrict(3);transcribe(1)
+      assert(s.talentBooks.join()==='1,5,3'&&s.gold===8250&&s.bag.metal===70,'academy')
+      s.vault.stock[3]=1;smelt(0);smelt(0)
+      assert(!s.vault.stock[3]&&s.bag.metal===80,'smelting')
+      const food=s.vault.stock[2]
+      buyCity(today()*20);buyCity(today()*20)
+      assert(s.vault.stock[2]===food+12&&s.gold===7600,'daily stock')
+      const marks=c.marks,stock=s.vault.stock[0]
+      buyCity(today()*20+8)
+      assert(c.marks===marks-40&&s.vault.stock[0]===stock+5,'tower shop')
+      takeGift();takeGift()
+      assert(c.visits===1&&s.vault.stock[2]===food+18,'calendar')
+      takeLetter();takeLetter()
+      assert(c.mail===2&&s.company.seals===10,'post')
+      const snapshot=parseSave(JSON.stringify(s))
+      assert(snapshot.capital.seed===c.seed&&snapshot.capital.sold[0]===1&&snapshot.capital.floor===50,'export')
+      snapshot.capital.marks=-1
+      try{parseSave(JSON.stringify(snapshot))}catch(e){if(e.message==='Invalid save')return}
+      throw Error('Invalid tower marks accepted')
     }""")
     assert not errors,errors
     print('Progression OK')

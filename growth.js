@@ -180,6 +180,8 @@ function ascend(i){
   if(!c.copies[i]||c.shards[i]<price)return;
   c.shards[i]-=price;c.copies[i]++;
   stay(()=>inspectAlly(i));
+  $(".gallery .relicCard")?.classList.add("riseStar");
+  celebrate(c.copies[i]===3?"Пробуждение · "+allies[i][0]:allies[i][0]+" · ★ "+c.copies[i]);
 }
 function scribe(){
   const b=s.growth.books;

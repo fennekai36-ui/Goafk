@@ -8,7 +8,7 @@ const menus = [
   ["skills", "Умения", 2],
   ["realm", "Мир", 4],
   ["company", "Спутники", 3],
-  ["quests", "Задания", 4],
+  ["city", "Город", 6],
 ];
 const painted = (i) => `<i class="paint p${i}" aria-hidden="true"></i>`;
 const icon = (k) =>
@@ -98,23 +98,26 @@ function header() {
  <div class="wallet">${button("idle", coin + num(s.gold), "currency", 'aria-label="Золото и доход"')}${button("quests", gem + num(s.profile.diamonds), "currency", 'aria-label="Алмазы и задания"')}
  ${tiny("sound", s.sound ? "volume-2" : "volume-x", "Звук")}${tiny("settings", "settings", "Настройки")}</div>`;
   rotateJobs(s.vault);
-  const ready=hasPrize(s.vault);
+  if($(".shortcuts"))$(".shortcuts").innerHTML=shortcuts();
   $("nav").innerHTML = menus
     .map(([action, label, id]) => {
       const signal =
-        (action === "quests" && ready) ||
+        (action === "city" && (canCollectTower() || (s.capital.patron && s.capital.progress>=patrons[s.capital.patron-1][2]))) ||
         (action === "hero" && unspent(s) > 0) ||
         (action === "company" && (s.company.seals>0 || s.growth.errand?.until<=Date.now())) ||
         (action === "realm" && (s.trip || s.trailRun));
       return button(
         action,
-        (action === "company" || action === "realm" ? atlas(id) : painted(id)) + label,
+        (["company","realm","city"].includes(action) ? atlas(id) : painted(id)) + label,
         (action === "realm" ? "active " : "") + (signal ? "dot" : ""),
       );
     })
     .join("");
 }
+let currentHour;
 function clock() {
+  const hour=Math.floor(Date.now()/3600000);
+  if(hour!==currentHour){currentHour=hour;atmosphere();header()}
   const view=dialog.open&&$("#jobClock");
   if(rotateJobs(s.vault)){save();header();if(view)tasks()}
   else if(view)view.textContent=jobClock();
@@ -134,6 +137,9 @@ function clock() {
   if ($("#income")) $("#income").innerHTML = income();
 }
 function modal(title, html, back = "", wide = false) {
+  const hall=String(title).includes("heroTitle")?0:["Герой","Рюкзак","Умения","Мир","Спутники","Поход","Охота","Арена","Задания"].indexOf(title);
+  dialog.dataset.hall=hall;
+  if(hall>=0)dialog.style.setProperty("--hall",1+hall%3*49+"% "+(1+Math.floor(hall/3)*49)+"%");
   dialog.className = wide ? "wide" : "";
   dialog.innerHTML = `<div class="modalHead">${back ? tiny(back, "chevron-left", "Назад") : ""}<h2 id="modalTitle">${title}</h2>${tiny("close", "x", "Закрыть")}</div><div class="body">${html}</div>`;
   if (!dialog.open) dialog.showModal();
@@ -289,17 +295,17 @@ function node(i) {
       `<p>Награда • ${battleXP(s, n)} опыта и предмет</p>${button("start:" + n, icon("swords") + "В бой", "primary")}${sweepOffer(n)}`,
   );
 }
-function start(n, arena = 0, trip = null, echo=false) {
+function start(n, arena = 0, trip = null, echo=false, towerEnemyData=null) {
   dialog.close();
   clearTimeout(repeatTimer);
-  const e = trip ? encounter(trip, trip.path) : echo?echoEnemy():opponent(n, arena),
+  const e = towerEnemyData || (trip ? encounter(trip, trip.path) : echo?echoEnemy():opponent(n, arena)),
     a = trip ? journeyStats(trip) : stats(s);
   fight = {
     n,
     arena,
     e,
     a,
-    trip,isEcho:echo,
+    trip,isEcho:echo,tower:!!towerEnemyData,
     hp: trip ? Math.ceil((a.health * trip.vitality) / 1000) : a.health,
     enemy: e.health,
     poison: 0, regen: 0, chain: 0,
@@ -315,8 +321,9 @@ function start(n, arena = 0, trip = null, echo=false) {
   fight.barrier+=Math.ceil(a.health*talentRatio(s,10));
   document.body.classList.add("fighting");
   skyFor(trip ? tripRegion(trip) : arena ? -1 : locate(n).chapter);
+  if(fight.tower)$("#sky").className="towerSky zone"+e.zone;
   stage.innerHTML = `<section class="battle">
- <div class="row">${tiny("leave", "x", "Отступить")}<strong>${trip ? tripTitle(trip) : echo?"Эхо стражей":arena ? "Арена" : chapters[locate(n).chapter].name+" · "+(locate(n).index+1)+"/"+locate(n).length}</strong>${tiny("pause", "pause", "Пауза")}</div>
+ <div class="row">${tiny("leave", "x", "Отступить")}<strong>${fight.tower?"Башня · этаж "+e.floor:trip ? tripTitle(trip) : echo?"Эхо стражей":arena ? "Арена" : chapters[locate(n).chapter].name+" · "+(locate(n).index+1)+"/"+locate(n).length}</strong>${tiny("pause", "pause", "Пауза")}</div>
  <div class="duel">
  ${[s.profile.nickname, e.name].map((name, i) => `<div class="fighter" id="f${i}"><div class="photo ${i ? "foe" : ""}" style="${i ? portraitFor(e) : "background-image:url(" + portrait() + ")"}">${!i&&s.vault.active>=0?`<span class="petBadge" title="${petNames[s.vault.active]}">${petFace(s.vault.active)}<small></small></span>`:""}</div><h3>${esc(name)}</h3><div class="meter"><i></i><b></b></div></div>`).join('<span class="vs">' + icon("swords") + "</span>")}
  </div><div class="intent"></div><div class="trait">${traits[e.id][0]} · ${traits[e.id][1]}${condition(e)}</div><div id="combatLog" role="status"></div>
@@ -541,6 +548,8 @@ function finish(win) {
   logFight(f,win);
   if (win) earnBond(s.company.team,1);
   if (win && !f.arena) s.kills[f.e.id]++;
+  if(win)recordPatron(f);
+  if(f.tower)return finishTower(f,win);
   if(f.isEcho)return finishEcho(win);
   if (f.trip) return finishJourney(f, win);
   const fresh = f.n === s.stage && !f.arena;
@@ -592,6 +601,7 @@ function act(k, i) {
       return;
     }
     if (k === "leave") {
+      if(fight.tower){leave();tower();return}
       if(fight.isEcho){leave();echoes();return}
       const trip = fight.trip;
       leave();
@@ -732,17 +742,18 @@ function act(k, i) {
       s.forge++;
       update(forge);
     },
+    ...capitalActions,
     ...growthActions,
     ...travelActions,
     echoes,echoFight:()=>{const e=echoEnemy();if(s.stage>e.stage)start(e.stage,0,null,true)},
     claim,supplies,pets,petTrain,petEquip,petStance,attune,
-    guild: () => {
+    guild: (source) => {
       if (s.profile.diamonds < guildCost()) return warn("Недостаточно алмазов");
       {
         const reward = collectIdle(s);
         s.profile.diamonds -= guildCost();
         s.guild++;
-        update(tasks);
+        update(source===1?()=>venue(4):tasks);
         if (reward.minutes) notify(receipt(reward));
       }
     },

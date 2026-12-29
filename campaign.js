@@ -67,8 +67,9 @@ function home() {
   const done=Math.max(0,Math.min(length,s.stage-start)), locked=start>s.stage;
   const n=start+Math.min(done,last), enemy=opponent(n,0), cycle=locate(s.stage).cycle;
   const offset=Math.min(length-9,Math.max(0,done-4));
-  skyFor(selected);
+  skyFor(selected);atmosphere();
   stage.innerHTML=`
+    <div class="shortcuts">${shortcuts()}</div>
     <section class="intro">
     <button data-a="map" class="eyebrow"><span></span>Глава ${roman[selected]}${cycle?" · Круг "+(cycle+1):""}${icon("chevron-right")}</button>
     <h1>${chapters[selected].name.replace(" ","<br>")}</h1>

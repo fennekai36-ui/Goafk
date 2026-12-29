@@ -80,7 +80,7 @@ function newGame() {
     profile: profile || { gender: "male", nickname: "Странник", diamonds: 0 },
     bag: loadInventory(),
     hunts: [0,0,0], badge: 3, trailRun: null,
-    company: newCompany(),
+    company: newCompany(), capital:newCapital(),
     north: newNorth(),
     growth: newGrowth(),vault:newVault(),
     gold: 120,
@@ -125,6 +125,7 @@ function migrate(state) {
     state.stage=convertStage(state.stage);
     if(state.trip) state.trip=extendTrip(state.trip);
   }
+  state.capital??=newCapital();
   state.vault??=newVault();
   expandLessons(state.growth);
   state.hunts ??= [0,0,0];
@@ -398,6 +399,7 @@ function parseSave(raw) {
   for (const key of ["gold", "wins", "forge"]) state[key] = integer(data[key]);
   for (const key of ["sound", "auto", "renamed"])
     state[key] = Boolean(data[key]);
+  if(data.capital!==undefined)state.capital=readCapital(data.capital,check,integer);
   if(data.vault!==undefined)state.vault=readVault(data.vault,check,integer);
   if(data.growth) state.growth=readGrowth(data.growth,check,integer);
   if (data.kills !== undefined) {

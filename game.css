@@ -2960,3 +2960,100 @@ dialog:has(.talents) .modalHead {padding:6px 12px}
  .currentPath {animation:lightPath .65s ease-out}
  @keyframes lightPath {from{stroke:#fff;stroke-width:4}}
 }
+
+/* High city and the four tower districts */
+:root{--venues:url(art/venues.webp);--spire:url(art/spire.webp)}
+.shortcuts{position:absolute;top:clamp(12px,3svh,32px);right:0;display:flex;gap:clamp(7px,2vw,15px)}
+.roundLink{width:clamp(44px,6svh,58px);aspect-ratio:1;border:1px solid #e8c479;border-radius:50%;padding:0;background:radial-gradient(#303e48,#07111bec 71%);box-shadow:0 3px 8px #000b,inset 0 0 0 2px #10141c,inset 0 0 0 3px #896c44;color:#ffdd97}
+.roundLink .paint,.roundLink .wildArt{width:78%;border-radius:50%}
+.roundLink .icon{width:54%;height:54%;filter:drop-shadow(0 2px 2px #000)}
+.roundLink.dot:after{top:0;left:77%;box-shadow:0 0 8px orange}
+.roundLink:hover{box-shadow:0 0 14px #fbc77080}
+dialog:has(.cityMap,.spire) .body{padding:0}
+dialog:has(.cityMap){width:min(97vw,56svh);max-height:97svh}
+dialog:has(.cityMap,.spire) .modalHead{padding:5px 10px}
+.cityMap{position:relative;aspect-ratio:2/3;background:url(art/capital.webp) center/100% 100%;isolation:isolate}
+.cityPin{position:absolute;transform:translate(-50%,-50%);height:min(9svh,14vw);width:33%;border:0;background:none!important;align-items:end;padding:0;overflow:visible}
+.cityPin:active{transform:translate(-50%,-50%) scale(.97)}
+.cityPin span{position:relative;white-space:nowrap;line-height:1.2;padding:5px 9px;border:1px solid #c9ab71;border-radius:3px;background:linear-gradient(#1e2d38f5,#06101bfa);color:#fff3cd;font:clamp(11px,1.8svh,16px) Book;box-shadow:0 2px 6px #030816}
+.cityPin:before{content:"";position:absolute;bottom:40%;width:92%;height:96%;opacity:var(--light);background:radial-gradient(#fff9a4ab,transparent 70%);mix-blend-mode:screen;animation:beacon 3s ease-in-out infinite alternate}
+.cityPin span:before{content:"";position:absolute;left:calc(50% - 4px);top:-5px;width:7px;height:7px;transform:rotate(45deg);border:1px solid #774311;background:#ffe594;box-shadow:0 0 7px #ffe2a1}
+.cityPin[data-tier="1"] span{border-color:#9cedcc}
+.cityPin[data-tier="2"] span{border-color:#99d5ff;background:#183754}
+.cityPin[data-tier="3"] span,.cityPin.peak span,.cityPin:hover span{background:linear-gradient(#673325,#371421);border-color:#ffe8a2;box-shadow:0 0 10px #e6a544}
+.cityPin[data-tier="2"]:after,.cityPin[data-tier="3"]:after{content:"✦";position:absolute;right:13%;top:-22%;background:#13708e;color:gold;clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%);padding:3px 4px 10px;font-size:12px}
+.cityPin[data-tier="3"]:after{background:#a22c1b}
+@keyframes beacon{to{filter:brightness(1.7);transform:scale(1.15)}}
+.panorama{height:clamp(94px,19svh,180px);overflow:hidden;position:relative;display:flex;align-items:end;padding:12px 14px;border:1px solid #886d47;border-radius:6px;isolation:isolate;font:clamp(16px,4.7vw,23px) Book;color:#ffe4a8;text-shadow:0 2px 5px #000}
+.panorama:before{content:"";position:absolute;inset:auto 0;top:50%;aspect-ratio:1;transform:translateY(-50%);background:var(--venues) var(--pos)/305%;z-index:-2}
+.panorama:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,#031021ed);z-index:-1}
+.cityRow{display:flex;gap:9px;align-items:center;text-align:left;padding:10px 0;border-bottom:1px solid #c1a05f42;font-size:14px}
+.cityRow>div:not(.foe){flex:1;min-width:0}
+.cityRow .foe,.cityRow .allyFace{flex:none;width:clamp(42px,12vw,60px);height:auto;aspect-ratio:1;border-radius:50%;border:1px solid #d5b370}
+.cityRow b{display:block;color:#ffdf9f;font:15px Book;margin-bottom:4px}
+.cityRow p,.landing p{font-size:13px;margin:6px 0}
+.cityRow small,.landing small{color:#c3d6e0}
+.cityRow button,.streetGrid button{padding:8px;font-size:13px;gap:5px;min-height:42px}
+.cityRow button .talentArt{width:28px}
+.streetGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.streetGrid button{padding:5px}
+.construction{border-top:1px solid var(--line);margin-top:16px;padding:13px 0 0}
+.construction summary,.landing summary{cursor:pointer;color:#f5cf82;font-size:14px}
+.zone0{--place:0% 0%;--tone:#ffd18e}
+.zone1{--place:100% 0%;--tone:#bdebff}
+.zone2{--place:0% 100%;--tone:#bbff9d}
+.zone3{--place:100% 100%;--tone:#efc1ff}
+#sky.towerSky,.rise{background-image:var(--spire);background-position:var(--place);background-size:202%}
+#sky.towerSky{background-size:max(203vw,203vh) max(203vw,203vh);filter:brightness(.62)}
+.rise{height:clamp(178px,29svh,300px);position:relative;display:grid;align-content:center;justify-items:center;gap:6px;box-shadow:inset 0 -32px 32px #07111c;text-shadow:0 2px 3px #000;background-size:202% 202%}
+.rise small{color:var(--tone);background:#06111bd9;border:1px solid #ffe8ac80;padding:3px 12px;border-radius:20px}
+.rise>div{display:grid;justify-items:center;position:relative;gap:4px}
+.rise>div:before{content:"";position:absolute;height:100%;width:2px;background:var(--tone)}
+.rise span{position:relative;background:#08121fe8;color:var(--tone);border:1px solid currentColor;border-radius:20px;min-width:48px;text-align:center;padding:1px 5px;font:13px Book}
+.rise .past{color:#8ee4c8}
+.rise .now{font:23px Book;padding:3px 18px;box-shadow:0 0 12px var(--tone)}
+.rise .future{color:#ddd}
+.landing{padding:0 16px 14px;background:linear-gradient(#07111c,#12212d);text-align:center}
+.landing details{text-align:left;margin:6px 0}
+.landing .primary{width:100%;margin:6px 0;padding:10px}
+.landing small{font-size:12px}
+.landing .actions button{font-size:13px;padding:10px 5px}
+.rewardFlash{position:sticky;bottom:12px;z-index:10;pointer-events:none;color:#ffe4a3;display:block;margin:auto;width:92%;text-align:center;border:1px solid #dab674;padding:13px 8px;background:radial-gradient(#46311a,#081524);box-shadow:0 3px 16px #0009;border-radius:6px;animation:prizeIn .48s ease-out}
+.rewardFlash:before,.rewardFlash:after{content:" ✦ ";color:#ffc361}
+@keyframes prizeIn{from{transform:translateY(12px) scale(.8);opacity:0}55%{filter:brightness(1.9)}}
+.gallery .riseStar{animation:ascension 1.15s ease-out}
+@keyframes ascension{35%{transform:scale(1.06);filter:brightness(1.8);box-shadow:0 0 48px #ffc167}}
+.gallery .q4:not(.undiscovered) .allyFace,.drawn .q4 .allyFace{animation:aura 4s infinite alternate ease-in-out}
+@keyframes aura{to{filter:brightness(1.18) saturate(1.2);transform:scale(1.035)}}
+.gallery .q4 .gilt{filter:drop-shadow(0 0 6px #ffc368)}
+.result .drop,.result h3{animation:prizeIn .6s ease-out}
+body:not(.fighting) #sky[data-time="night"]{filter:brightness(.8) saturate(.95) hue-rotate(10deg)}
+body:not(.fighting) #sky[data-time="dusk"]{filter:sepia(.26) saturate(1.3)}
+#sparks:before{content:"";position:absolute;inset:0;pointer-events:none}
+body:not(.fighting) #sky[data-weather="snow"]+#sparks:before{background:radial-gradient(circle,#fff9 1px,transparent 2px) 0 0/71px 87px,radial-gradient(circle,#fff6 1.5px,transparent 3px) 0 0/159px 191px;animation:snowfall 9s linear infinite}
+body:not(.fighting) #sky[data-weather="rain"]+#sparks:before{background:linear-gradient(100deg,transparent 48%,#b4d7f235 50%,transparent 52%) 0 0/62px 42px;animation:rainfall .45s linear infinite}
+body:not(.fighting) #sky[data-weather="mist"]+#sparks:before{background:radial-gradient(ellipse at 30% 54%,#b7d1db42,transparent 48%);animation:fog 12s alternate infinite}
+@keyframes snowfall{to{background-position:71px 261px,159px 382px}}
+@keyframes rainfall{to{background-position:-62px 336px}}
+@keyframes fog{to{transform:translateX(40%)}}
+dialog{background:radial-gradient(ellipse at 50% 0,#223847,transparent 66%),linear-gradient(140deg,#101d27,#07101c);border-color:#be995c}
+dialog .modalHead{background:linear-gradient(110deg,#142c38,#07121c);box-shadow:inset 0 -1px #be995c77}
+@media(max-width:365px){.cityPin span{font-size:11px;padding:5px}.cityRow{font-size:12px;gap:5px}.cityRow button{padding:6px}}
+@media(prefers-reduced-motion:reduce){.cityPin:before,#sparks:before,.gallery .q4 .allyFace,.drawn .q4 .allyFace,.gallery .riseStar,.rewardFlash,.result .drop,.result h3{animation:none!important}}
+
+dialog[data-hall]:not([data-hall="-1"]) .body{position:relative;isolation:isolate;overflow:hidden}
+dialog[data-hall]:not([data-hall="-1"]) .body:before{
+  content:"";position:absolute;inset:0 0 auto;z-index:-1;pointer-events:none;aspect-ratio:1;
+  background:url(art/halls.webp) var(--hall)/306%;opacity:.48;mask-image:linear-gradient(#000,#0007 60%,transparent)
+}
+dialog[data-hall]:not([data-hall="-1"]) .body{ text-shadow:0 1px 3px #000 }
+.rise{overflow:hidden;isolation:isolate;background:#08121b}
+.rise:before{content:"";position:absolute;inset:0 0 auto;aspect-ratio:1;z-index:-1;background:var(--spire) var(--place)/203%;mask-image:linear-gradient(black 32%,transparent 69%)}
+.rise>div:before{z-index:-1}
+.rise>div{min-height:110px;align-content:center}
+.rise span{line-height:1.15}
+.rise span .icon{width:1em;height:1em}
+.rise small{font-size:13px}
+.cityPin span{pointer-events:none}
+.cityPin:before,.cityPin:after{pointer-events:none}
+@media(min-width:761px){.shortcuts{right:1%}}
