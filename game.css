@@ -2980,9 +2980,9 @@ dialog:has(.cityMap,.spire) .modalHead{padding:5px 10px}
 }
 .cityPin svg{overflow:visible}
 .cityPin .hitArea{pointer-events:fill;fill:transparent;cursor:pointer}
-.cityPin .facade{transform-origin:center bottom;transform-box:fill-box;transition:filter .16s,transform .16s}
+.cityPin .facade{visibility:hidden;transform-origin:center bottom;transform-box:fill-box;transition:filter .16s,transform .16s}
 .cityPin path{vector-effect:non-scaling-stroke}
-.cityPin .rim{fill:transparent;stroke:#ffe09ade;stroke-width:1.15;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #351800);transition:fill .14s,stroke .14s}
+.cityPin .rim{fill:var(--tint,transparent);stroke:var(--edge,none);stroke-width:1.15;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #351800);transition:fill .14s,stroke .14s}
 .cityPin span{position:absolute;left:var(--lx);top:var(--ly);transform:translate(-50%,-50%);white-space:nowrap;pointer-events:auto;
   padding:4px 8px;border:1px solid #c9ab71;border-radius:4px;background:linear-gradient(#1e2d38f5,#06101bfa);
   color:#fff3cd;font:clamp(11px,1.8svh,16px) Book;box-shadow:0 2px 6px #030816;transition:box-shadow .16s}
@@ -2993,12 +2993,13 @@ dialog:has(.cityMap,.spire) .modalHead{padding:5px 10px}
 .cityPin[data-tier="2"] span:after,.cityPin[data-tier="3"] span:after{content:"✦";position:absolute;right:-7px;top:-7px;background:#13708e;color:gold;clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%);padding:1px 2px 5px;font-size:10px}
 .cityPin[data-tier="3"] span:after{background:#a22c1b}
 @media(hover:hover){
+  .cityPin:hover .facade{visibility:visible}
   .cityPin:hover{--lift:translateY(-3px) scale(1.025);--shine:brightness(1.24) saturate(1.2) drop-shadow(0 0 5px #ffbd52);--edge:#fff6bc;--tint:#ffd68316;--halo:0 0 12px #ffbf60}
 }
-.cityPin:focus-visible{--lift:translateY(-2px);--shine:brightness(1.22) drop-shadow(0 0 5px gold);--edge:white;--halo:0 0 0 2px white}
+.cityPin:focus-visible{--edge:white;--halo:0 0 0 2px white}
 .cityPin:is(:active,.pressed){--lift:translateY(1px) scale(.978);--shine:brightness(1.38) saturate(1.28) drop-shadow(0 0 7px #ffae32);--edge:#fffce3;--tint:#ffb13c38;--halo:0 0 14px gold}
 .cityPin:is(:active,.pressed,:hover,:focus-visible) .facade{transform:var(--lift,none);filter:var(--shine,none)}
-.cityPin:is(:active,.pressed,:hover,:focus-visible) .rim{stroke:var(--edge,#ffe09ade);fill:var(--tint,transparent)}
+.cityPin:is(:active,.pressed) .facade{visibility:visible}
 .cityPin:is(:active,.pressed,:hover,:focus-visible) span{box-shadow:var(--halo,0 2px 6px #030816);border-color:var(--edge,#c9ab71)}
 .cityPin:is(:active,.pressed) .facade,.cityPin:is(:active,.pressed) .rim{transition-duration:.065s}
 @media(prefers-reduced-motion:reduce){
