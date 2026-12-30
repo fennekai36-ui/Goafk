@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     p.goto(url)
     if len(sys.argv)==1 or url.startswith("https://"):
         p.evaluate("""async () => {
-          for(const name of ["atlas","lords","disciplines","tide","frost","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","jewels","mounts"]){
+          for(const name of ["atlas","lords","disciplines","tide","frost","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts"]){
             const img=new Image()
             img.src="art/"+name+".webp"
             await img.decode()
@@ -543,6 +543,14 @@ with sync_playwright() as pw:
     click('bag')
     click('forge')
     click('jewelForge')
+    check("""() => {
+      const icons=document.createElement("div")
+      icons.innerHTML=jewelTypes.map((_,i)=>jewelScale.slice(1).map((_,k)=>jewelIcon(i,k+1)).join("")).join("")
+      dialog.append(icons)
+      const cuts=new Set([...icons.querySelectorAll(".jewel")].map(el=>getComputedStyle(el).backgroundPosition))
+      icons.remove()
+      return cuts.size===90
+    }""")
     click('fuseJewel:0')
     check('s.jewels.bag[0]===0&&s.jewels.bag[1]===1&&s.gold===0&&s.jewels.slots[0]===1')
     p.reload()

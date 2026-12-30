@@ -3078,16 +3078,11 @@ dialog[data-hall]:not([data-hall="-1"]) .body{ text-shadow:0 1px 3px #000 }
 .rise small{font-size:13px}
 @media(min-width:761px){.shortcuts{right:1%}}
 
-/* Socket jewellery. The nine cuts and the ten mounts share two transparent atlases. */
-:root{--jewelCuts:url(art/jewels.webp);--goldsmith:url(art/mounts.webp)}
-.jewel{display:inline-block;position:relative;flex:none;width:52px;aspect-ratio:1;vertical-align:middle;isolation:isolate;border-radius:50%;
- background:radial-gradient(circle,color-mix(in srgb,var(--hue) 26%,#040914) 0%,#030714 48%,transparent 65%)}
-.jewel:before,.jewel:after{content:"";position:absolute;pointer-events:none}
-.jewel:before{inset:calc(21% - var(--depth)*.65%);background:var(--jewelCuts) var(--stone)/302% no-repeat;
- filter:brightness(calc(.82 + var(--depth)*.035)) drop-shadow(0 0 calc(.4px*var(--depth)) var(--hue))}
-.jewel:after{inset:0;background:var(--goldsmith) var(--mount)/500% 200% no-repeat}
-.jewel>b{position:absolute;right:2%;bottom:-1%;z-index:1;display:grid;place-items:center;min-width:17px;padding:0 3px;height:17px;font:700 11px Man,sans-serif;
- background:#08131c;border:1px solid var(--hue);border-radius:8px;color:#fff4d7;box-shadow:0 1px 3px #000}
+/* All 90 cuts are transparent and carry their own silhouette. */
+.jewel{display:inline-block;position:relative;flex:none;width:52px;aspect-ratio:1;vertical-align:middle;
+ background:url(art/gem-cuts.webp) var(--stone)/1000% 900% no-repeat;filter:drop-shadow(0 2px 2px #0009)}
+.jewel>b{position:absolute;right:0;bottom:-1px;font:700 12px Man,sans-serif;color:#fff4d7;
+ text-shadow:0 1px 2px #000,0 0 3px #000,1px 0 2px #000}
 .jewelDots{display:flex;position:absolute;top:3px;left:3px;gap:2px;pointer-events:none}
 .jewelDots i{width:6px;aspect-ratio:1;border-radius:50%;background:var(--hue);box-shadow:0 1px 2px #030816,0 0 0 1px #0e162a}
 .jewelPanel{padding:9px 5px;text-align:center;border-block:1px solid #92754970;background:radial-gradient(ellipse at center,#20384c80,transparent 71%)}
@@ -3110,7 +3105,7 @@ dialog[data-hall]:not([data-hall="-1"]) .body{ text-shadow:0 1px 3px #000 }
 .jewelStock button{padding:6px;flex-direction:column;font-size:12px;color:#ffdca5}
 .jewelPile span{font-size:12px;display:inline-flex;align-items:center}
 .jewelPile .jewel{width:38px}
-.jewelPile .jewel b{font-size:10px;height:14px;min-width:14px}
+.jewelPile .jewel b{font-size:10px}
 .jewelIncome{margin:8px auto 16px;display:grid;gap:6px;color:#f1ce95;font-size:14px}
 dialog:has(.lapidary) .body{padding:8px 14px 14px}
 .lapidary .nameplate{font-size:13px}
@@ -3118,12 +3113,15 @@ dialog:has(.lapidary) .body{padding:8px 14px 14px}
 .stoneTypes,.stoneLevels{display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .stoneTypes button,.stoneLevels button{padding:6px 1px;gap:4px;font-size:12px;min-width:0}
 .stoneTypes button{text-align:left}
-.stoneTypes button>i{background:var(--jewelCuts) var(--stone)/303% no-repeat;width:clamp(20px,6.6vw,32px);aspect-ratio:1;filter:drop-shadow(0 2px 2px #000)}
+.stoneTypes button>i{width:clamp(20px,6.6vw,32px)}
 .stoneTypes small{font-size:10px;margin-top:3px}
 .stoneTypes .dot:after{left:auto;top:-2px;right:-2px;width:6px;height:6px}
-.lapidary .selected{background:radial-gradient(ellipse at bottom,#805726aa,#342a1d66);border-color:#e0b172;color:#ffe8b1;box-shadow:inset 0 0 9px #bf8a3624}
+.stoneTypes .selected{background:radial-gradient(ellipse at bottom,#805726aa,#342a1d66);border-color:#e0b172;color:#ffe8b1;box-shadow:inset 0 0 9px #bf8a3624}
 .stoneLevels{grid-template-columns:repeat(5,minmax(0,1fr))}
-.stoneLevels button{flex-direction:column;background:#02091670;padding:3px 1px;gap:2px}
+.stoneLevels button,.jewelStock button{border:none;background:none;box-shadow:none}
+.stoneLevels button{flex-direction:column;padding:3px 1px;gap:2px}
+.stoneLevels .selected{background:radial-gradient(ellipse at bottom,#cc8e3144,transparent 74%);color:#ffdc91}
+.stoneLevels .selected:after{content:"";position:absolute;bottom:0;left:8%;width:84%;height:2px;background:linear-gradient(90deg,transparent,#ffda85,transparent)}
 .stoneLevels .jewel{width:min(96%,54px)}
 .stoneLevels small{font-size:11px}
 .fusion{position:relative;isolation:isolate;overflow:hidden;display:flex;gap:8%;align-items:center;justify-content:center;border-block:1px solid #b9955a75;margin:10px 0;padding:9px 0;color:#ffdf9a;background:#090e18}

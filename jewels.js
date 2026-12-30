@@ -92,9 +92,9 @@ function storeJewels(state,reward){
   for(const id of drops)j.bag[id]++;
   j.windows=j.windows.filter(([end])=>end>reward.minutes).map(([end,c])=>[end-reward.minutes,c]);
 }
-function jewelIcon(i,lv){
-  const rank=lv-1;
-  return `<i class="jewel" aria-hidden="true" style="--stone:${i%3*50}% ${Math.floor(i/3)*50}%;--mount:${rank%5*25}% ${Math.floor(rank/5)*100}%;--hue:${jewelTypes[i][3]};--depth:${lv}"><b>${lv}</b></i>`;
+// One row per mineral and one column per level in the transparent atlas.
+function jewelIcon(i,lv,showLevel=true){
+  return `<i class="jewel" aria-hidden="true" style="--stone:${(lv-1)*100/9}% ${i*12.5}%">${showLevel?"<b>"+lv+"</b>":""}</i>`;
 }
 function jewelPile(ids){
   const counts=new Map();
@@ -186,7 +186,7 @@ function jewelForge(id){
   const [stone,stat]=jewelTypes[i],max=lv===10;
   const types=jewelTypes.map(([name],t)=>{
     const row=bag.slice(t*10,t*10+10),count=row.reduce((a,b)=>a+b,0);
-    return button("jewelKind:"+t,`<i style="--stone:${t%3*50}% ${Math.floor(t/3)*50}%"></i><span>${name}<small>${itemTypes[t].name}</small><em>×${num(count)}</em></span>`,
+    return button("jewelKind:"+t,`${jewelIcon(t,5,false)}<span>${name}<small>${itemTypes[t].name}</small><em>×${num(count)}</em></span>`,
       (i===t?"selected ":"")+(row.some((n,k)=>k<9&&n>=3)?"dot":""),`aria-pressed="${i===t}"`);
   }).join("");
   const levels=bag.slice(i*10,i*10+10).map((count,k)=>button("jewelForge:"+(i*10+k),
