@@ -55,6 +55,8 @@ const legends=[
     (b,p)=>{b.strike(70*b.f.chain);b.f.chain+=2;if(p)b.f.freeze++}],
   ["Скальд",4,"Раскол льда","Бьёт на 150% и ещё на 120% за каждый ход заморозки. Снимает заморозку.","Сохраняет один ход заморозки, если она была.",
     (b,p)=>{b.strike(150+120*b.f.freeze);b.f.freeze=p?Math.min(1,b.f.freeze):0},b=>b.f.freeze||b.f.turn>0],
+  ["Лёлия",4,"Сердце метели","Удар на 140% атаки и 1 заряд холода. Два обычных удара героя доводят холод до 3 и замораживают врага на ход. Следующий обычный удар раскалывает лёд и наносит ещё 180% атаки.","Раскол наносит 280% атаки вместо 180%.",
+    (b,p)=>{b.strike(140);b.f.blizzard={cold:1,power:p?280:180}}],
 ].map(([name,role,skill,info,awake,cast,ready])=>({name,role,skill,info,awake,cast,ready}));
 function legendContext(f,heavy,id){
   const max=f.a.health;

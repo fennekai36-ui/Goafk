@@ -12,7 +12,7 @@ function newGrowth(){
   };
 }
 function expandLessons(g){
-  if(g.xp?.length===18 && g.drills?.length===18){
+  if([18,45].includes(g.xp?.length) && g.drills?.length===g.xp.length){
     while(g.xp.length<allies.length){g.xp.push(0);g.drills.push([0,0,0])}
   }
 }

@@ -2608,6 +2608,7 @@ body:not(.fighting) #sky.landscape:after {
 }
 .allyFace.tide{background-image:url(art/tide.webp)}
 .allyFace.dune{background-image:url(art/dune.webp)}
+.allyFace.lelia{background-image:url(art/lelia.webp);background-size:cover;background-position:center}
 .allyFace.frost{background-image:url(art/frost.webp)}
 .roster .schoolTabs{grid-template-columns:repeat(5,minmax(0,1fr));margin:6px 0 10px}
 .schoolTabs button {flex-direction:column;gap:6px;padding:5px 0}

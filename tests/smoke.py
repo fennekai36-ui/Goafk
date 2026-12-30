@@ -249,7 +249,7 @@ with sync_playwright() as pw:
       old.company={copies:Array(9).fill(3),team:[8,2],seals:0,minutes:41}
       const migrated=parseSave(JSON.stringify(old))
       const c=migrated.company
-      if(c.seals!==3 || c.minutes!==41 || c.copies.length!==45 || c.team.join()!=='8,2' || c.copies[8]!==3)throw Error('Legacy v1')
+      if(c.seals!==3 || c.minutes!==41 || c.copies.length!==46 || c.team.join()!=='8,2' || c.copies[8]!==3)throw Error('Legacy v1')
       if(migrate(migrated).company.seals!==3) throw Error('Repeated migration')
       c.team.push(8)
       try {parseSave(JSON.stringify(migrated));throw Error('Duplicate team')} catch(e) {if(e.message!=='Invalid save')throw e}

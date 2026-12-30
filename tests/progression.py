@@ -12,11 +12,12 @@ with sync_playwright() as pw:
         if sys.argv[1].startswith('https://'):
             url=sys.argv[1]
         else:
+            p.set_default_navigation_timeout(90000)
             p.route('**/*',lambda route:route.fulfill(path=sys.argv[1],content_type='text/html') if route.request.resource_type=='document' else route.abort())
     p.goto(url)
     if len(sys.argv)==1 or url.startswith("https://"):
         p.evaluate("""async () => {
-          for(const name of ["atlas","lords","disciplines","tide","frost","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts",...Array.from({length:9},(_,i)=>"gear-"+i)]){
+          for(const name of ["atlas","lords","disciplines","tide","frost","lelia","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts",...Array.from({length:9},(_,i)=>"gear-"+i)]){
             const img=new Image()
             img.src="art/"+name+".webp"
             await img.decode()
@@ -211,12 +212,12 @@ with sync_playwright() as pw:
       old.growth.xp[17]=500;old.growth.drills[17]=[2,3,4]
       const raw=JSON.stringify(old)
       const imported=parseSave(raw)
-      if(imported.company.copies.length!==45||imported.company.copies[17]!==7||
+      if(imported.company.copies.length!==46||imported.company.copies[17]!==7||
         imported.growth.drills[17][2]!==4||imported.growth.drills[44][2]!==0)throw Error('Legacy import 18')
       localStorage.setItem(saveKey,raw)
     }""")
     p.reload()
-    check('s.company.shards.length===45 && s.company.bond[17]===91 && s.growth.xp[17]===500 && s.growth.xp[44]===0')
+    check('s.company.shards.length===46 && s.company.bond[17]===91 && s.growth.xp[17]===500 && s.growth.xp[44]===0')
     p.evaluate("""() => {
       Object.assign(s,newGame(),{sound:false})
       s.company.seals=12
@@ -260,15 +261,15 @@ with sync_playwright() as pw:
       enterMatch()
       assert(parseSave(JSON.stringify(s)).company.match.ids[2]===44,'winter tournament')
       retireMatch()
-      for(let i=0;i<45;i++){
+      for(let i=0;i<46;i++){
         c.shards[i]=40
         ascend(i)
         ascend(i)
         ascend(i)
         assert(c.copies[i]===3&&c.shards[i]===0&&awakened(i),'stars '+i)
       }
-      assert(new Set(allies.map(a=>a[0])).size===45,'unique heroes')
-      for(let i=18;i<45;i++)for(const rank of [1,3]){
+      assert(new Set(allies.map(a=>a[0])).size===46,'unique heroes')
+      for(let i=18;i<46;i++)for(const rank of [1,3]){
         c.team=[i];c.copies[i]=rank
         start(0)
         clearInterval(loop)
@@ -657,5 +658,49 @@ with sync_playwright() as pw:
       album(41)
       verify(dialog.querySelectorAll('.collection .item-art').length===9&&dialog.scrollWidth<=dialog.clientWidth,'album')
     }""")
+    p.evaluate("""() => {
+      const verify=(ok,msg)=>{if(!ok)throw Error(msg)}
+      const old=newGame(),c=old.company
+      c.school=4
+      for(const row of [c.copies,c.bond,c.shards,old.growth.xp,old.growth.drills])row.length=45
+      c.copies[44]=3;c.shards[44]=27;c.team=[44];old.growth.xp[44]=600
+      for(const t of [parseSave(JSON.stringify(old)),migrate(old)]){
+        verify(t.company.shards.length===46&&t.company.shards[44]===27&&!t.company.shards[45],'legacy shards')
+        verify(t.growth.xp[44]===600&&t.growth.drills[45].join()==='0,0,0','legacy progress')
+      }
+      Object.assign(s,newGame(),{auto:false,sound:false})
+      s.company.school=4
+      const pool=pools(s.company)[3]
+      verify(pool.ids.join()==='43,45'&&pool.percent===5,'S pool')
+      verify(drawCard(()=>.96)===45&&s.company.team.includes(45),'summon')
+      verify(towerBlocked({banned:4}).includes(45),'tower')
+      s.company.copies[36]=s.company.copies[37]=1
+      verify(drawCard(()=>.96)===45&&s.company.shards[45]===10,'duplicate')
+      for(const rank of [1,3]){
+        s.company.copies[45]=rank
+        start(0);clearInterval(loop)
+        const f=fight
+        f.enemy=f.e.health=50000;f.a.attack=100;f.a.crit=0;f.e.attack=10;f.hp=1000
+        autoPlay(f,false)
+        verify(f.blizzard.cold===1&&f.enemy===49860,'storm')
+        tick()
+        const hp=f.hp
+        verify(f.blizzard.cold===2,'second charge')
+        tick()
+        verify(f.blizzard.cold===3&&f.hp===hp,'freeze')
+        const before=f.enemy
+        tick()
+        verify(!f.blizzard&&before-f.enemy===(rank===3?380:280),'shatter '+(before-f.enemy))
+        leave()
+      }
+      company()
+      verify(dialog.querySelectorAll('.folio').length===10,'winter roster')
+    }""")
+    click('inspectAlly:45')
+    check('dialog.querySelector(".gallery .q3 .lelia") && dialog.innerText.includes("Сердце метели")')
+    click('inspectAlly:36')
+    click('inspectAlly:45')
+    click('schoolDesk:45')
+    check('dialog.innerText.includes("Лёлия")')
     assert not errors,errors
     print('Progression OK')

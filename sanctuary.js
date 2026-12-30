@@ -7,7 +7,7 @@ const quality=[
   0,1,0,3,0,1,2,2,4,
   1,3,0,0,1,2,0,2,4,
   0,2,1,1,0,0,3,2,4,
-  0,0,2,0,1,1,2,3,4
+  0,0,2,0,1,1,2,3,4,3
 ];
 function grade(k){
   return `<b class="grade q${k}" title="${gradeNames[k]}">${grades[k]}</b>`;

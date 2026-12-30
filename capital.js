@@ -211,7 +211,7 @@ function towerEnemy(){
     attack:Math.round((12+2.8*x+.07*x*x)*(boss?1.3:1)),
     marks:8+Math.floor(floor/10)+(boss?32:0),gold:40+floor*5+c.districts[4]*50};
 }
-function towerBlocked(e){return s.company.team.filter(i=>Math.floor(i/9)===e.banned)}
+function towerBlocked(e){return s.company.team.filter(i=>schoolOf(i)===e.banned)}
 function towerDaily(){return 5+Math.floor(s.capital.floor/2)}
 function canCollectTower(){return s.capital.floor>0&&s.capital.daily<today()}
 function tower(){

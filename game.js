@@ -432,6 +432,15 @@ function tick() {
   if (f.done) return;
   if (s.auto && !f.charge) special();
   if (f.done) return;
+  // Only regular hero attacks advance the blizzard. Resolve before enemy reactions.
+  let shatter=0;
+  if(f.blizzard){
+    if(f.blizzard.cold===3){
+      shatter=Math.ceil(f.a.attack*f.blizzard.power/100);
+      f.blizzard=null;
+      f.talentLog="Раскол Лёлии +"+shatter;
+    }else if(++f.blizzard.cold===3)f.freeze++;
+  }
   const cancelled = f.freeze > 0 || f.reflect || f.parry;
   if (s.auto && !f.guard && (s.growth.equip[1]===5?f.hp<=f.a.health*.7:heavy&&!cancelled)) guard();
   if(f.done)return;
@@ -461,7 +470,7 @@ function tick() {
     f.barrier += Math.max(0,total-f.a.health);
     f.hp = Math.min(total,f.a.health);
   }
-  hit(1, dmg + fire + venom, crit);
+  hit(1, dmg + fire + venom + shatter, crit);
   sound(95, 0.15, "triangle");
   if (!f.enemy) return finish(true);
   if(heavy)f.hp=Math.min(f.a.health,f.hp+Math.ceil(f.a.health*talentRatio(s,14)));
