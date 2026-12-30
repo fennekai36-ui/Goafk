@@ -11,6 +11,7 @@ with sync_playwright() as pw:
     from pathlib import Path
     import sys
     if len(sys.argv)>1:
+        p.set_default_navigation_timeout(90000)
         p.route('**/*',lambda route:route.fulfill(path=sys.argv[1],content_type='text/html') if route.request.resource_type=='document' else route.abort())
     p.goto('http://127.0.0.1:3000/')
     def click(a):
@@ -76,7 +77,7 @@ with sync_playwright() as pw:
     check('s.stage===1&&s.level===2')
     click('resultBag')
     click('item:0')
-    check('document.querySelector("dialog .item-art").naturalWidth>0')
+    check("""async()=>{const im=new Image();im.src=getComputedStyle(document.querySelector("dialog .item-art")).backgroundImage.slice(5,-2);await im.decode();return im.naturalWidth===864}""")
     click('equip:0')
     click('close')
     p.reload()
@@ -140,7 +141,7 @@ with sync_playwright() as pw:
             leave();
         }
     }""")
-    check('s.stage===30&&s.arena===8&&s.bag.items.length===25&&s.bag.metal>0')
+    check('s.stage===30&&s.arena===8&&s.bag.items.length>25&&s.bag.items.length<=inventoryCapacity')
     check('s.kills.every(n=>n>0)&&s.level>23')
     check('parseSave(JSON.stringify(s)).kills.every(n=>n>0)')
     check('battleXP(s,0)===34&&needed(2)===124')
@@ -167,18 +168,23 @@ with sync_playwright() as pw:
     click('filters')
     click('filter:3')
     click('album')
-    click('album:0')
-    click('pattern:8')
-    click('craft:8')
+    click("album:0")
+    click("pattern:8")
+    click("pattern:17")
+    p.evaluate("s.bag.items=[0,3,7].map(i=>makeGear(0,i))")
+    click("gearForge:0")
+    click("craft")
+    check("s.bag.items.length===1&&s.bag.items[0].set===1")
+    click("item:0")
     click('pin:0')
     check('parseSave(JSON.stringify(s)).bag.items[0].pinned')
     click('bag')
     click('scrap')
     click('confirmScrap')
-    check('s.bag.items.length===1&&s.filter===3&&s.bag.metal===2850')
+    check('s.bag.items.length===1&&s.filter===3&&s.bag.metal===3000')
     click('close')
     p.evaluate("""() => {
-       for(let i=0;i<8;i++)craft(i)
+       s.collection=[];for(let i=0;i<9;i++)discover(s,makeGear(0,i))
        dialog.close()
        const sample=newGame()
        sample.filter=4

@@ -78,6 +78,7 @@ function newGame() {
   } catch {}
   return {
     profile: profile || { gender: "male", nickname: "Странник", diamonds: 0 },
+    gearVersion: 1,
     bag: loadInventory(),
     hunts: [0,0,0], badge: 3, trailRun: null,
     company: newCompany(), capital:newCapital(),jewels:newJewels(),
@@ -142,6 +143,7 @@ function migrate(state) {
     state.filter = 0;
     state.collection = [];
   }
+  migrateGear(state);
   state.mastery=expandMastery(state.mastery);
   state.talentBooks??=[3,3,3];
   state.studyPath??=0;
@@ -276,10 +278,10 @@ function newNorth() {
   return { ranks: [0, 0, 0], duty: 0, ore: 0 };
 }
 function metalValue(it) {
-  return itemSets[it.set].metal * (it.rarity + 1);
+  return itemSets[it.set].metal;
 }
-function loot(s) {
-  const item = generateItem(s.level);
+function loot(s,stage=s.stage) {
+  const item = generateItem(stage);
   discover(s, item);
   const worn = s.bag.equipped[item.type];
   const upgrade = !worn || totalItemStats(item) > totalItemStats(worn);
@@ -319,7 +321,7 @@ function victory(s, stage, arena) {
     metal = s.bag.metal,
     known = s.collection.length;
   addXP(s, xp);
-  const item = loot(s);
+  const item = loot(s,arena?s.stage:stage);
   let study=rewardStudy(s,stage,arena,fresh);
   countJob(s,6);
   if(!arena)countJob(s,5);
@@ -353,8 +355,10 @@ function parseSave(raw) {
     return value;
   }
   function parseItem(it) {
+    if(!data.gearVersion)it=convertItem(it);
     check(isValidItem(it));
     return {
+      gear: 1,
       set: integer(it.set, itemSets.length - 1),
       type: integer(it.type, itemTypes.length - 1),
       rarity: integer(it.rarity, itemRarities.length - 1),
@@ -363,6 +367,7 @@ function parseSave(raw) {
     };
   }
   const { profile, bag } = data;
+  check(data.gearVersion===undefined||data.gearVersion===1);
   check(
     typeof profile.nickname === "string" &&
       profile.nickname.trim() &&
@@ -384,6 +389,7 @@ function parseSave(raw) {
       Array.isArray(data.claimed),
   );
   const state = {
+    gearVersion: data.gearVersion||0,
     profile: {
       nickname: profile.nickname,
       gender: profile.gender,
@@ -462,13 +468,13 @@ function parseSave(raw) {
   }
   if (data.progression === 3) {
     state.progression = 3;
-    state.filter = integer(data.filter, 7);
+    state.filter = integer(data.filter, data.gearVersion?6:7);
     check(
       Array.isArray(data.collection) &&
         Array.isArray(data.mastery) &&
         [3,24].includes(data.mastery.length),
     );
-    state.collection = [...new Set(data.collection.map((i) => integer(i, 71)))];
+    state.collection = [...new Set(data.collection.map((i) => integer(i, data.gearVersion?itemSets.length*9-1:71)))];
     state.mastery = expandMastery(data.mastery.map((n) => integer(n)));
     check(state.mastery.every((n,i)=>!n||learned(state.mastery,i)));
     if(data.mastery.length===24){

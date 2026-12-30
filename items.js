@@ -1,147 +1,94 @@
-const inventoryCapacity = 25;
-const inventorySaveKey = "goafk.inventory.v1";
-
-const itemRarities = [
-  { name: "Хлам", min: 1, max: 49, chance: 5, color: "#b1a99e" },
-  { name: "Обычная", min: 50, max: 99, chance: 35, color: "#eee5d6" },
-  { name: "Необычная", min: 100, max: 149, chance: 30, color: "#91d18c" },
-  { name: "Редкая", min: 150, max: 199, chance: 20, color: "#91baf4" },
-  { name: "Эпическая", min: 200, max: 249, chance: 5, color: "#c5a0f4" },
-  { name: "Легендарная", min: 250, max: 299, chance: 3, color: "#f4b46a" },
-  { name: "Мифическая", min: 300, max: 349, chance: 1.5, color: "#f18f9d" },
-  { name: "Божественная", min: 350, max: 400, chance: 0.5, color: "#ffe590" },
-];
-
-const itemSets = [
-  {
-    level: 1,
-    name: "Лесной дозор",
-    suffix: "Лесного дозора",
-    base: 10,
-    metal: 25,
-  },
-  {
-    level: 10,
-    name: "Синий бастион",
-    suffix: "Синего бастиона",
-    base: 25,
-    metal: 50,
-  },
-  { level: 15, name: "Алый лев", suffix: "Алого льва", base: 50, metal: 75 },
-  {
-    level: 25,
-    name: "Ночная завеса",
-    suffix: "Ночной завесы",
-    base: 100,
-    metal: 125,
-  },
-  {
-    level: 30,
-    name: "Чешуя дракона",
-    suffix: "дракона",
-    base: 125,
-    metal: 250,
-  },
-  {
-    level: 40,
-    name: "Белое солнце",
-    suffix: "Белого солнца",
-    base: 150,
-    metal: 300,
-  },
-  {
-    level: 45,
-    name: "Ледяной трон",
-    suffix: "Ледяного трона",
-    base: 190,
-    metal: 400,
-  },
-  {
-    level: 55,
-    name: "Сердце вулкана",
-    suffix: "вулкана",
-    base: 260,
-    metal: 500,
-  },
-];
-
-const itemTypes = [
-  { name: "Шлем" },
-  { name: "Нагрудник" },
-  { name: "Пояс" },
-  { name: "Поножи" },
-  { name: "Сапоги" },
-  { name: "Плащ" },
-  { name: "Амулет" },
-  { name: "Кольцо" },
-  { name: "Меч" },
-];
-
-const itemStatNames = ["Сила", "Выносливость", "Защита", "Ловкость"];
-
-function generateItem(level, random = Math.random) {
-  const set = itemSets.findLastIndex((entry) => entry.level <= level);
-  const type = Math.floor(random() * itemTypes.length);
-  const roll = random() * 100;
-  let threshold = 0;
-  const rarity = itemRarities.findIndex((entry) => {
-    threshold += entry.chance;
-    return roll < threshold;
-  });
-  const { min, max } = itemRarities[rarity];
-  const rolls = itemStatNames.map(
-    () => min + Math.floor(random() * (max - min + 1)),
-  );
-  return { set, type, rarity, rolls };
-}
-
-function itemName(item) {
-  return `${itemTypes[item.type].name} ${itemSets[item.set].suffix}`;
-}
-
-function itemStatValue(item, roll) {
-  return Math.ceil((itemSets[item.set].base * roll) / 100);
-}
-
-function totalItemStats(item) {
-  return item.rolls.reduce((sum, roll) => sum + itemStatValue(item, roll), 0);
-}
-
-function isValidItem(item) {
-  const rarity = itemRarities[item?.rarity];
-  return (
-    itemSets[item?.set] &&
-    itemTypes[item?.type] &&
-    rarity &&
-    Array.isArray(item.rolls) &&
-    item.rolls.length === itemStatNames.length &&
-    item.rolls.every(
-      (roll) =>
-        Number.isInteger(roll) && roll >= rarity.min && roll <= rarity.max,
-    )
-  );
-}
-
-function loadInventory() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(inventorySaveKey));
-    if (
-      Array.isArray(saved?.items) &&
-      Number.isSafeInteger(saved.metal) &&
-      saved.metal >= 0
-    ) {
-      const cleaned = {
-        metal: saved.metal,
-        items: saved.items.filter(isValidItem).slice(0, inventoryCapacity),
-        equipped: itemTypes.map((_, slot) => {
-          const item = saved.equipped?.[slot];
-          return isValidItem(item) && item.type === slot ? item : null;
-        }),
-      };
-      return cleaned;
-    }
-  } catch {
-    // The inventory remains usable for this visit if storage is unavailable.
+const inventoryCapacity=90;
+const inventorySaveKey="goafk.inventory.v1";
+const itemTypes=["Шлем","Нагрудник","Пояс","Поножи","Сапоги","Плащ","Амулет","Кольцо","Меч"].map(name=>({name}));
+const itemStatNames=["Сила","Выносливость","Защита","Ловкость"];
+const itemRarities=[
+  ["Простая","Странник","странника","#e0d5c3",0],
+  ["Необычная","Лесной дозор","Лесного дозора","#79d79b",0],
+  ["Редкая","Синий бастион","Синего бастиона","#8ec7ff",0],
+  ["Эпическая","Ночная завеса","Ночной завесы","#d39afb",5],
+  ["Легендарная","Золотой лев","Золотого льва","#ffbb56",10],
+  ["Мифическая","Багровый дракон","Багрового дракона","#ff7869",10],
+  ["Божественная","Небесный престол","Небесного престола","#fff1a7",10]
+].map(([name,title,suffix,color,stars])=>({name,title,suffix,color,stars}));
+const itemSets=[];
+function gearBase(rank){return Math.round(34*1.155**rank+5*rank-24)}
+itemRarities.forEach(({title,suffix,stars,name,color},rarity)=>{
+  for(let star=0;star<=stars;star++){
+    const rank=itemSets.length,min=gearBase(rank),max=gearBase(rank+1)-1;
+    const mark=star?" ★"+star:"";
+    itemSets.push({rank,star,rarity,color,name:title+mark,suffix:suffix+mark,label:name+mark,
+      min,max,metal:25+10*rank+rank*rank*3});
   }
-  return { items: [], equipped: itemTypes.map(() => null), metal: 0 };
+});
+const lastRank=itemSets.length-1;
+function makeGear(set,type,random=Math.random){
+  const {min,max,rarity}=itemSets[set];
+  const rolls=itemStatNames.map(()=>min+Math.floor(random()*(max-min+1)));
+  return {gear:1,set,type,rarity,rolls};
+}
+// Linearly blend neighbouring rank distributions. The chapter boss gets a one-rank boost.
+function gearOdds(stage){
+  const {chapter,index,length,cycle,boss}=locate(stage);
+  const position=(chapter+index/length)/25;
+  const centre=Math.min(39,(cycle?37+2*(cycle-1+position):position*37)+(boss?1:0));
+  const low=Math.floor(centre),fraction=centre-low,weights=new Map();
+  for(const [base,share] of [[low,1-fraction],[low+1,fraction]]){
+    [18,56,22,4].forEach((weight,k)=>{
+      if(!share)return;
+      const rank=Math.min(lastRank,Math.max(0,base+k-1));
+      weights.set(rank,(weights.get(rank)||0)+share*weight);
+    });
+  }
+  return [...weights];
+}
+function generateItem(stage,random=Math.random){
+  const type=Math.floor(random()*itemTypes.length),odds=gearOdds(stage);
+  let roll=random()*100;
+  const rank=(odds.find(([,chance])=>(roll-=chance)<0)||odds.at(-1))[0];
+  return makeGear(rank,type,random);
+}
+function itemName(item){return itemTypes[item.type].name+" "+itemSets[item.set].suffix}
+function itemStatValue(item,roll){return roll}
+function totalItemStats(item){return item.rolls.reduce((sum,n)=>sum+n,0)}
+function isValidItem(item){
+  const entry=itemSets[item?.set];
+  return item?.gear===1&&Number.isInteger(item.set)&&!!entry&&item.rarity===entry.rarity&&
+    Number.isInteger(item.type)&&!!itemTypes[item.type]&&Array.isArray(item.rolls)&&item.rolls.length===4&&
+    item.rolls.every(n=>Number.isSafeInteger(n)&&n>=entry.min&&n<=entry.max);
+}
+// Old sets used percentages. Promote to the first band covering the strongest stat.
+const previousBases=[10,25,50,100,125,150,190,260];
+const legacyAlbum=[0,1,2,3,5,7,9,12];
+function convertItem(it){
+  if(it?.gear!==undefined)return isValidItem(it)?it:null;
+  if(!Number.isInteger(it?.set)||!previousBases[it.set]||!Number.isInteger(it.type)||!itemTypes[it.type]||
+    !Number.isInteger(it.rarity)||it.rarity<0||it.rarity>7||!Array.isArray(it.rolls)||it.rolls.length!==4)return null;
+  const min=Math.max(1,it.rarity*50),max=it.rarity===7?400:it.rarity*50+49;
+  if(!it.rolls.every(n=>Number.isInteger(n)&&n>=min&&n<=max))return null;
+  const values=it.rolls.map(n=>Math.ceil(n*previousBases[it.set]/100));
+  const entry=itemSets.find(e=>e.max>=Math.max(...values));
+  return {gear:1,set:entry.rank,rarity:entry.rarity,type:it.type,pinned:it.pinned===true,
+    rolls:values.map(n=>Math.max(n,entry.min))};
+}
+function migrateGear(state){
+  if(state.gearVersion===1)return;
+  state.collection=state.collection.map(k=>legacyAlbum[Math.floor(k/9)]*9+k%9);
+  state.filter=Math.max(0,state.filter-1);
+  state.bag.items=state.bag.items.map(convertItem).filter(Boolean);
+  state.bag.equipped=state.bag.equipped.map(convertItem);
+  state.gearVersion=1;
+}
+function loadInventory(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(inventorySaveKey));
+    if(Array.isArray(saved?.items)&&Number.isSafeInteger(saved.metal)&&saved.metal>=0){
+      return {metal:saved.metal,items:saved.items.map(convertItem).filter(Boolean).slice(0,inventoryCapacity),
+        equipped:itemTypes.map((_,slot)=>{
+          const it=convertItem(saved.equipped?.[slot]);
+          return it?.type===slot?it:null;
+        })};
+    }
+  }catch{}
+  return {items:[],equipped:itemTypes.map(()=>null),metal:0};
 }

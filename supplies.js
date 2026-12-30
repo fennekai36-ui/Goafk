@@ -73,7 +73,7 @@ function claim(code){
   update(tasks);
 }
 function goodsTabs(isLoot){
-  return `<div class="paths">${button("bag","Вещи · "+s.bag.items.length+"/25",isLoot?"":"on")}${button("supplies","Добыча",isLoot?"on":"")}</div>`;
+  return `<div class="paths">${button("bag","Вещи · "+s.bag.items.length+"/"+inventoryCapacity,isLoot?"":"on")}${button("supplies","Добыча",isLoot?"on":"")}</div>`;
 }
 function supplies(){
   const c=s.company,g=s.growth;

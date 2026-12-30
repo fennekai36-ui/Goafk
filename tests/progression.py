@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     p.goto(url)
     if len(sys.argv)==1 or url.startswith("https://"):
         p.evaluate("""async () => {
-          for(const name of ["atlas","lords","disciplines","tide","frost","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts"]){
+          for(const name of ["atlas","lords","disciplines","tide","frost","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts",...Array.from({length:9},(_,i)=>"gear-"+i)]){
             const img=new Image()
             img.src="art/"+name+".webp"
             await img.decode()
@@ -604,6 +604,58 @@ with sync_playwright() as pw:
       t.stage=cycleSize
       verify(jewelChapter(t)===25,'cycle')
       verify(idleReward(t,1500*60000).jewels.drops.join()===jewelLoot(t,480).drops.join(),'cap')
+    }""")
+    p.evaluate("""() => {
+      const verify=(ok,msg)=>{if(!ok)throw Error(msg)}
+      verify(itemSets.length===42 && [8,19,30,41].map(i=>itemSets[i].star).join()==='5,10,10,10','stars')
+      const sprites=new Set()
+      for(let r=0;r<=lastRank;r++){
+        for(let i=0;i<9;i++)sprites.add(art(makeGear(r,i)))
+        if(r===lastRank)break
+        const safe={...makeGear(r,1),pinned:true}
+        const wrong=makeGear(r+1,2)
+        const worn=makeGear(r,3)
+        s.bag.equipped[3]=worn
+        s.bag.items=[safe,wrong,...[1,2,8].map(i=>makeGear(r,i,()=>.999))]
+        gearForge(r)
+        verify(ingredients.length===3&&ingredients.every(it=>it.set===r&&!it.pinned),'selection')
+        const valid=[...ingredients]
+        for(const invalid of [safe,wrong,worn,valid[1]]){
+          ingredients[0]=invalid
+          craft()
+          verify(s.bag.items.length===5,'invalid merge')
+        }
+        ingredients=valid
+        craft()
+        craft()
+        const out=s.bag.items.at(-1)
+        verify(s.bag.items.length===3&&s.bag.items[0]===safe&&s.bag.items[1]===wrong,'protected')
+        verify(out.set===r+1&&isValidItem(out)&&out.rolls.every(n=>n>itemSets[r].max),'upgrade '+r)
+        verify(s.collection.includes(out.set*9+out.type),'collection')
+      }
+      verify(sprites.size===378&&!forgeable(makeGear(lastRank,0)),'art or cap')
+      const old=newGame()
+      delete old.gearVersion
+      old.collection=Array.from({length:72},(_,i)=>i)
+      old.bag.items=[{set:7,type:1,rarity:7,rolls:[400,399,385,370],pinned:true}]
+      const migrated=parseSave(JSON.stringify(old)),it=migrated.bag.items[0]
+      verify(it.pinned&&it.rolls[0]>=1040&&trophies(migrated)>=8&&isValidItem(it),'legacy')
+      verify(parseSave(JSON.stringify(migrated)).bag.items[0].set===it.set,'reload')
+      const full=newGame()
+      full.bag.items=Array.from({length:inventoryCapacity},()=>makeGear(0,0))
+      const metal=full.bag.metal
+      verify(loot(full)===null&&full.bag.metal>metal,'overflow')
+      let previous=-1
+      for(let n=0;n<cycleSize*2;n++){
+        const odds=gearOdds(n)
+        verify(Math.abs(odds.reduce((v,[,p])=>v+p,0)-100)<1e-6,'odds')
+        if(locate(n).boss)continue
+        const mean=odds.reduce((v,[r,p])=>v+r*p,0)
+        verify(mean>=previous,'loot curve')
+        previous=mean
+      }
+      album(41)
+      verify(dialog.querySelectorAll('.collection .item-art').length===9&&dialog.scrollWidth<=dialog.clientWidth,'album')
     }""")
     assert not errors,errors
     print('Progression OK')

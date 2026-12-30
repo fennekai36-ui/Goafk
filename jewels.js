@@ -162,7 +162,7 @@ function jewelSwap(slot,id){
   update(()=>showJewelSlot(i));
 }
 function forgeTabs(active){
-  return `<div class="paths smithTabs">${[["venue:1","Плавильня"],["forge","Закалка"],["jewelForge","Камни"]].map(([a,label],i)=>button(a,label,i===active?"on":"")).join("")}</div>`;
+  return `<div class="paths smithTabs">${[["venue:1","Плавильня"],["forge","Закалка"],["jewelForge","Камни"],["gearForge","Крафт"]].map(([a,label],i)=>button(a,label,i===active?"on":"")).join("")}</div>`;
 }
 function jewelSummary(){
   const rows=s.jewels.bag.map((count,id)=>count?button("jewelForge:"+id,jewelIcon(Math.floor(id/10),id%10+1)+

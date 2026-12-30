@@ -5,10 +5,10 @@ const portraits = {
 };
 
 function createItemIcon(item) {
-  const icon = document.createElement("img");
-  icon.className = "item-art";
-  icon.src = `./art/set-${item.set}/${item.type}.webp?v=3`;
-  icon.alt = "";
+  const icon = document.createElement("i");
+  icon.className = "item-art gear"+item.type;
+  icon.style.backgroundPosition = (item.set%6)*20+"% "+Math.floor(item.set/6)*100/6+"%";
+  icon.setAttribute("aria-hidden","true");
   return icon;
 }
 

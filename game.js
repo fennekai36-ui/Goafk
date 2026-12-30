@@ -167,7 +167,7 @@ function showHero(index){
   const a=stats(s),g=s.growth;
   const cells=s.bag.equipped.map((it,i)=>{
     const label=itemTypes[i].name+" · Усиление +"+g.slots[i];
-    return button("socket:"+i,art(it||{set:0,type:i})+`<small class="slotRank">+${g.slots[i]}</small>${jewelDots(i)}`,
+    return button("socket:"+i,art(it||{set:0,type:i})+gearStar(it)+`<small class="slotRank">+${g.slots[i]}</small>${jewelDots(i)}`,
       "slot "+(it?"":"empty"),(it?color(it):"")+` title="${label}" aria-label="${label}" aria-pressed="${index===i}"`);
   });
   const labels=["Урон","Здоровье","Шанс крита","Поглощение","Урон крита",...itemStatNames];
@@ -204,17 +204,17 @@ function bag() {
   const list = s.bag.items;
   modal(
     "Рюкзак",
-    `${goodsTabs(false)}<div class="row">Снаряжение <span>${icon("anvil")} ${s.bag.metal} металла</span></div>
+    `${goodsTabs(false)}<div class="row">Снаряжение ${button("forge",icon("anvil")+" "+num(s.bag.metal)+" · Закалка","metalLink")}</div>
  ${list.length ? "" : "<p>Побеждайте в боях, чтобы получить снаряжение. При полном рюкзаке новая добыча автоматически разбирается.</p>"}
- ${toolsRow([["album","Коллекция",painted(1)],["filters","Фильтр",icon("shield"),s.filter?"✓":""],["best","Лучшее",sigil(13),0,!list.length],["scrap","Разбор",sigil(3),0,!list.length],["forge","Кузница",icon("anvil"),s.forge]])}<div class="grid">${Array.from(
-   { length: 25 },
+ ${toolsRow([["album","Коллекция",painted(1)],["filters","Фильтр",icon("shield"),s.filter?"✓":""],["best","Лучшее",sigil(13),0,!list.length],["scrap","Разбор",sigil(3),0,!list.length],["gearForge","Крафт",icon("anvil"),mergeCount()]])}<div class="grid">${Array.from(
+   { length: Math.max(25,Math.ceil(list.length/5)*5) },
    (_, i) => {
      const it = list[i],
        old = it && s.bag.equipped[it.type];
      return it
        ? button(
            "item:" + i,
-           art(it) +
+           art(it) + gearStar(it) +
              (it.pinned
                ? icon("lock-keyhole")
                : !old || totalItemStats(it) > totalItemStats(old)
@@ -235,7 +235,7 @@ function item(i) {
     old = s.bag.equipped[it.type];
   modal(
     itemName(it),
-    `<div class="center" ${color(it)}>${art(it)}<h3 style="color:var(--rarity)">${itemRarities[it.rarity].name}</h3></div>
+    `<div class="center" ${color(it)}>${art(it)}<h3 style="color:var(--rarity)">${itemSets[it.set].label}</h3></div>
  <div class="stats">${it.rolls
    .map((v, j) => {
      const n = itemStatValue(it, v),
@@ -244,7 +244,7 @@ function item(i) {
    })
    .join(
      "",
-   )}</div><div class="actions">${button("equip:" + i, "Надеть", "primary") + (it.pinned ? "" : button("destroy:" + i, "Разобрать +" + metalValue(it) + " " + icon("anvil")))}</div>${button("pin:" + i, icon("lock-keyhole") + (it.pinned ? "Снять защиту" : "Защитить от разбора"), "line")}`,
+   )}</div><div class="actions">${button("equip:" + i, "Надеть", "primary") + (it.pinned ? "" : button("destroy:" + i, "Разобрать +" + metalValue(it) + " " + icon("anvil")))}</div>${button("pin:" + i, icon("lock-keyhole") + (it.pinned ? "Снять защиту" : "Защитить от разбора"), "line")}${it.pinned||it.set===lastRank?"":button("fromGear:"+i,"Крафт · "+itemSets[it.set+1].label,"line")}`,
     "bag",
   );
 }
@@ -284,7 +284,7 @@ function enemyRow(e) {
 function help() {
   modal(
     "Как играть",
-    `<h3>25 глав</h3><p>Знак вопроса у кнопки боя открывает историю и все этапы главы. Пройденные этапы дают 34% опыта. После победы в последней главе начинается следующий круг.</p><h3>Развитие</h3><p>Собирайте добычу AFK и тратьте учебники в карточках спутников. Книги приёмов и кодексы лежат в рюкзаке во вкладке «Добыча». В меню героя тренируйте характеристики и усиливайте ячейки навсегда. Каждые три уровня дают очко таланта. В дереве нажмите на книгу в центре, чтобы выбрать её для сбора AFK.</p><h3>Бой</h3><p>Выберите две техники в умениях. Ручная атака добавляет половину базового урона. «Авто» запускает следующий этап до конца главы или поражения.</p>`,
+    `<h3>25 глав</h3><p>Знак вопроса у кнопки боя открывает историю и все этапы главы. Пройденные этапы дают 34% опыта. После победы в последней главе начинается следующий круг.</p><h3>Экипировка</h3><p>В кузнице откройте «Крафт». Три вещи одной редкости с одинаковым числом звёзд дают случайную вещь следующей ступени. После эпической ★5 идёт легендарная, после легендарной ★10 — мифическая, после мифической ★10 — божественная. Предел — божественная ★10.</p><h3>Развитие</h3><p>Собирайте добычу AFK и тратьте учебники в карточках спутников. Книги приёмов и кодексы лежат в рюкзаке во вкладке «Добыча». В меню героя тренируйте характеристики и усиливайте ячейки навсегда. Каждые три уровня дают очко таланта. В дереве нажмите на книгу в центре, чтобы выбрать её для сбора AFK.</p><h3>Бой</h3><p>Выберите две техники в умениях. Ручная атака добавляет половину базового урона. «Авто» запускает следующий этап до конца главы или поражения.</p>`,
   );
 }
 function node(i) {
@@ -631,7 +631,7 @@ function act(k, i) {
     invest,
     respec, clearBranch, undoTalent, libraryOf, collectTome,
     album,
-    craft,
+    craft,gearForge,chooseGear,fromGear,gearRates,
     pattern,
     pin,
     filters,

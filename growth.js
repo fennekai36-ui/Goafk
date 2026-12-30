@@ -291,7 +291,7 @@ function sweep(code){
   const before=s.bag.metal,level=s.level;
   for(let i=0;i<count;i++){
     s.gold+=stageGold(n,s.stage);addXP(s,battleXP(s,n));
-    if(loot(s))items++;
+    if(loot(s,n))items++;
     for(const id of s.company.team)study(s,id,10);
   }
   update(()=>modal("Рейд завершён",`<h3>${count} побед · ${coin} ${num(stageGold(n,s.stage)*count)}</h3><p>Опыт героя +${num(battleXP(s,n)*count)} · уровни +${s.level-level}. Спутники +${count*10} XP. В рюкзаке новых вещей · ${items}. Металл +${s.bag.metal-before}.</p>${button("bag","Рюкзак","primary")}${sweepOffer(n)}`,"story"));
