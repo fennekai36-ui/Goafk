@@ -17,18 +17,55 @@ function readCapital(raw,check,int){
   return c;
 }
 const venues=["Таверна","Кузница","Рынок","Академия","Гильдия","Контрабандист"];
+// The outline, cropped artwork and hit test all use the same path in map coordinates.
+// Each entry holds an action, label, viewBox, label anchor and silhouette.
 const cityPins=[
-  ["tower","Башня",50,20],["altar","Алтарь",22,42],["venue:3","Академия",78,43],
-  ["venue:4","Гильдия",50,55],["venue:0","Таверна",21,68],
-  ["venue:1","Кузница",79,70],["venue:2","Рынок",42,83],["venue:5","Тайная лавка",76,92]
+  ["tower","Башня",[228,18,211,235],[333,259],
+    "M230 238L235 204 238 202 238 176 242 153 246 175 266 164 268 146 272 126 276 148 289 126 289 78 293 54 297 77 306 72 308 38 313 47 318 32 326 32 333 20 340 32 349 32 354 45 357 34 359 74 369 79 373 54 378 78 378 131 385 137 390 104 396 138 400 167 421 179 426 157 431 180 434 209 438 210 438 239 401 232 381 244 284 244 266 231Z"],
+  ["altar","Алтарь",[28,216,233,212],[150,440],
+    "M37 388L37 339 30 335 38 328 57 321 60 301 65 282 71 303 73 317 82 313Q88 264 132 253L134 236 139 220 144 236 146 253Q188 262 195 303L200 283 207 304 208 319 217 322 220 304 225 323 231 328 228 368 255 347 246 375 252 411 236 422 212 402 132 403 119 422 98 419 98 402 88 395 85 384 76 386 73 397 50 402Z"],
+  ["venue:3","Академия",[395,201,265,231],[515,442],
+    "M401 405L400 356 406 332 435 332 446 282 468 291 476 294 481 263 486 254 492 268 493 296 501 300 501 290 514 283Q490 278 495 250L493 246 500 242Q511 206 547 207Q574 207 583 236L588 238 583 244Q583 270 564 280L582 285 623 275 627 252 632 277 650 318 648 357 660 363 660 407 616 411 607 397 601 388 595 397 592 416 524 417 514 430 455 430 462 416 407 415Z"],
+  ["venue:4","Гильдия",[268,451,130,103],[333,563],
+    "M272 532Q272 513 313 509L318 501 322 500 326 480Q316 463 330 455Q346 453 340 472L342 496 349 505 351 509Q391 514 391 532Q387 550 333 551Q278 550 272 532Z"],
+  ["venue:0","Таверна",[0,475,266,190],[133,674],
+    "M0 640L0 594 16 570 3 569 33 542 42 529 65 531 64 481 89 479 95 501 111 510 181 503 189 491 201 514 231 552 254 563 235 568 236 579 252 568 261 576 261 601 250 607 254 612 245 615 246 651 198 657 165 660 92 655 9 645Z"],
+  ["venue:1","Кузница",[400,465,260,204],[533,678],
+    "M416 645L416 594 404 591 450 574 452 556 446 555 483 518 503 523 507 499 516 499 518 524 539 525 538 502 578 501 579 519 598 519 600 495 612 494 613 470 629 469 636 527 647 508 660 538 660 642 630 649 588 655 559 663 475 655 453 649Z"],
+  ["venue:2","Рынок",[84,668,493,192],[313,864],
+    "M85 795L87 753 147 733 154 745 199 735 208 741 244 733 242 726 287 714 291 703 295 709Q326 703 335 674Q349 706 375 712L381 706 385 714 421 728 438 723 448 740 478 734 501 751 511 740 519 748 567 766 567 807 556 813 555 833 460 848 409 851 374 838 370 813 347 786 327 785 311 813 314 831 263 851 152 817 131 797Z"],
+  ["venue:5","Тайная лавка",[493,819,167,171],[533,958],
+    "M499 945L536 877 606 903 609 875 645 829 660 838 660 990 539 990 535 956Z"]
 ];
 function city(){
   const c=s.capital;
-  modal("Высокий град",`<div class="cityMap">${cityPins.map(([a,name,x,y],i)=>{
-    const rank=i===0?c.floor:i===1?s.company.copies.filter(Boolean).length:c.districts[+a.slice(-1)];
-    const mark=i===0?" · "+(rank+1):rank?" · "+rank:"";
-    return button(a,`<span>${name}${mark}</span>`,"cityPin"+(i===0?" peak":""),`style="left:${x}%;top:${y}%;--light:${Math.min(.95,rank*.15)}" data-tier="${Math.min(3,rank)}"`);
-  }).join("")}</div>`);
+  modal("Высокий град",`<div class="cityMap">
+    <svg class="cityArt" viewBox="0 0 660 990" aria-hidden="true">
+      <image id="capitalView" href="art/capital.webp" width="660" height="990"/>
+    </svg>
+    ${cityPins.map(([a,name,box,[lx,ly],d],i)=>{
+      const [x,y,w,h]=box;
+      const rank=i===0?c.floor:i===1?s.company.copies.filter(Boolean).length:c.districts[+a.slice(-1)];
+      const mark=i===0?" · "+(rank+1):rank?" · "+rank:"";
+      const style=`left:${100*x/660}%;top:${100*y/990}%;width:${100*w/660}%;height:${100*h/990}%;--lx:${100*(lx-x)/w}%;--ly:${100*(ly-y)/h}%`;
+      return button(a,`<svg viewBox="${box.join(" ")}" aria-hidden="true">
+          <defs><clipPath id="cut${i}"><path id="edge${i}" d="${d}"/></clipPath></defs>
+          <g class="facade">
+            <use href="#capitalView" clip-path="url(#cut${i})"/>
+            <use href="#edge${i}" class="rim"/>
+          </g>
+          <use href="#edge${i}" class="hitArea"/>
+        </svg><span>${name}${mark}</span>`,"cityPin"+(i===0?" peak":""),`style="${style}" data-tier="${Math.min(3,rank)}"`);
+    }).join("")}</div>`);
+}
+// Let a quick tap show the same feedback as a held pointer. Ignore stale clicks after closing.
+function pressBuilding(pin,open){
+  const map=pin.closest(".cityMap");
+  if(map.querySelector(".pressed"))return;
+  pin.classList.add("pressed");
+  setTimeout(()=>{
+    if(dialog.open&&pin.isConnected)open();
+  },145);
 }
 function panorama(i,caption){
   return `<div class="panorama" style="--pos:${i%3*50}% ${Math.floor(i/3)*50}%"><b>${caption}</b></div>`;

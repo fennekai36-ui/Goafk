@@ -455,6 +455,20 @@ with sync_playwright() as pw:
     check('document.querySelectorAll(".job").length===3')
     click('close')
     click('city')
+    # Roofs, façades and signs all lead to the same actions; streets remain empty.
+    check("""() => {
+      const map=document.querySelector('.cityMap').getBoundingClientRect()
+      const at=(x,y)=>document.elementFromPoint(map.x+x*map.width/660,map.y+y*map.height/990)
+        ?.closest('.cityPin')?.dataset.a
+      const points=[[332,52,'tower'],[138,272,'altar'],[539,244,'venue:3'],
+        [333,504,'venue:4'],[103,545,'venue:0'],[543,613,'venue:1'],
+        [190,786,'venue:2'],[587,924,'venue:5'],[331,365],[331,625],[75,510,'venue:0']]
+      return points.every(([x,y,a])=>at(x,y)===a) &&
+        [...document.querySelectorAll('.cityPin span')].every(label=>{
+          const r=label.getBoundingClientRect()
+          return label.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+        })
+    }""")
     check('document.querySelectorAll(".cityPin").length===8')
     click('venue:0')
     click('patron:2')

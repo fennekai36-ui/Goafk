@@ -780,7 +780,8 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-a]");
   if (!b) return;
   const [k, i] = b.dataset.a.split(":");
-  act(k, Number(i));
+  if(b.classList.contains("cityPin"))pressBuilding(b,()=>act(k,Number(i)));
+  else act(k, Number(i));
   sound();
 });
 dialog.addEventListener("click", (e) => {

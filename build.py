@@ -20,7 +20,7 @@ def bundle():
         js = Path(name).read_text()
         if name=='avatar.js':
             js = 'const sprites='+json.dumps(assets)+';\n'+js.replace('icon.src = `./art/set-${item.set}/${item.type}.webp?v=3`','icon.src = sprites[`art/set-${item.set}/${item.type}.webp`]')
-        js = re.sub(r'(?:\./)?art/(?:portrait-\d.webp|crest.svg|chest.svg)',lambda m:embed(m[0]),js)
+        js = re.sub(r'(?:\./)?art/(?:capital.webp|portrait-\d.webp|crest.svg|chest.svg)',lambda m:embed(m[0]),js)
         return '<script>'+js+'</script>'
     page = re.sub(r'<script src="([^"]+)"></script>',script,page)
     licenses = '\n'.join(f.read_text() for f in Path('art').rglob('*LICENSE'))

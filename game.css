@@ -2972,18 +2972,39 @@ dialog:has(.talents) .modalHead {padding:6px 12px}
 dialog:has(.cityMap,.spire) .body{padding:0}
 dialog:has(.cityMap){width:min(97vw,56svh);max-height:97svh}
 dialog:has(.cityMap,.spire) .modalHead{padding:5px 10px}
-.cityMap{position:relative;aspect-ratio:2/3;background:url(art/capital.webp) center/100% 100%;isolation:isolate}
-.cityPin{position:absolute;transform:translate(-50%,-50%);height:min(9svh,14vw);width:33%;border:0;background:none!important;align-items:end;padding:0;overflow:visible}
-.cityPin:active{transform:translate(-50%,-50%) scale(.97)}
-.cityPin span{position:relative;white-space:nowrap;line-height:1.2;padding:5px 9px;border:1px solid #c9ab71;border-radius:3px;background:linear-gradient(#1e2d38f5,#06101bfa);color:#fff3cd;font:clamp(11px,1.8svh,16px) Book;box-shadow:0 2px 6px #030816}
-.cityPin:before{content:"";position:absolute;bottom:40%;width:92%;height:96%;opacity:var(--light);background:radial-gradient(#fff9a4ab,transparent 70%);mix-blend-mode:screen;animation:beacon 3s ease-in-out infinite alternate}
-.cityPin span:before{content:"";position:absolute;left:calc(50% - 4px);top:-5px;width:7px;height:7px;transform:rotate(45deg);border:1px solid #774311;background:#ffe594;box-shadow:0 0 7px #ffe2a1}
+.cityMap{position:relative;aspect-ratio:2/3;isolation:isolate;overflow:hidden;background:#131e2d}
+.cityArt,.cityPin svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cityMap .cityPin,.cityMap .cityPin:is(:hover,:active,:focus-visible):enabled{
+  position:absolute;display:block;padding:0;border:0;outline:0;background:none;filter:none;
+  transform:none;pointer-events:none;overflow:visible;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.cityPin svg{overflow:visible}
+.cityPin .hitArea{pointer-events:fill;fill:transparent;cursor:pointer}
+.cityPin .facade{transform-origin:center bottom;transform-box:fill-box;transition:filter .16s,transform .16s}
+.cityPin path{vector-effect:non-scaling-stroke}
+.cityPin .rim{fill:transparent;stroke:#ffe09ade;stroke-width:1.15;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #351800);transition:fill .14s,stroke .14s}
+.cityPin span{position:absolute;left:var(--lx);top:var(--ly);transform:translate(-50%,-50%);white-space:nowrap;pointer-events:auto;
+  padding:4px 8px;border:1px solid #c9ab71;border-radius:4px;background:linear-gradient(#1e2d38f5,#06101bfa);
+  color:#fff3cd;font:clamp(11px,1.8svh,16px) Book;box-shadow:0 2px 6px #030816;transition:box-shadow .16s}
+.cityPin span:before{content:"";position:absolute;left:calc(50% - 4px);top:-4px;width:6px;height:6px;transform:rotate(45deg);border:1px solid #774311;background:#ffe594}
 .cityPin[data-tier="1"] span{border-color:#9cedcc}
 .cityPin[data-tier="2"] span{border-color:#99d5ff;background:#183754}
-.cityPin[data-tier="3"] span,.cityPin.peak span,.cityPin:hover span{background:linear-gradient(#673325,#371421);border-color:#ffe8a2;box-shadow:0 0 10px #e6a544}
-.cityPin[data-tier="2"]:after,.cityPin[data-tier="3"]:after{content:"✦";position:absolute;right:13%;top:-22%;background:#13708e;color:gold;clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%);padding:3px 4px 10px;font-size:12px}
-.cityPin[data-tier="3"]:after{background:#a22c1b}
-@keyframes beacon{to{filter:brightness(1.7);transform:scale(1.15)}}
+.cityPin[data-tier="3"] span,.cityPin.peak span{background:linear-gradient(#673325,#371421);border-color:#ffe8a2}
+.cityPin[data-tier="2"] span:after,.cityPin[data-tier="3"] span:after{content:"✦";position:absolute;right:-7px;top:-7px;background:#13708e;color:gold;clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%);padding:1px 2px 5px;font-size:10px}
+.cityPin[data-tier="3"] span:after{background:#a22c1b}
+@media(hover:hover){
+  .cityPin:hover{--lift:translateY(-3px) scale(1.025);--shine:brightness(1.24) saturate(1.2) drop-shadow(0 0 5px #ffbd52);--edge:#fff6bc;--tint:#ffd68316;--halo:0 0 12px #ffbf60}
+}
+.cityPin:focus-visible{--lift:translateY(-2px);--shine:brightness(1.22) drop-shadow(0 0 5px gold);--edge:white;--halo:0 0 0 2px white}
+.cityPin:is(:active,.pressed){--lift:translateY(1px) scale(.978);--shine:brightness(1.38) saturate(1.28) drop-shadow(0 0 7px #ffae32);--edge:#fffce3;--tint:#ffb13c38;--halo:0 0 14px gold}
+.cityPin:is(:active,.pressed,:hover,:focus-visible) .facade{transform:var(--lift,none);filter:var(--shine,none)}
+.cityPin:is(:active,.pressed,:hover,:focus-visible) .rim{stroke:var(--edge,#ffe09ade);fill:var(--tint,transparent)}
+.cityPin:is(:active,.pressed,:hover,:focus-visible) span{box-shadow:var(--halo,0 2px 6px #030816);border-color:var(--edge,#c9ab71)}
+.cityPin:is(:active,.pressed) .facade,.cityPin:is(:active,.pressed) .rim{transition-duration:.065s}
+@media(prefers-reduced-motion:reduce){
+  .cityMap .cityPin .facade,.cityMap .cityPin .rim{transition:none;transform:none}
+  .cityMap .cityPin span{transition:none}
+}
 .panorama{height:clamp(94px,19svh,180px);overflow:hidden;position:relative;display:flex;align-items:end;padding:12px 14px;border:1px solid #886d47;border-radius:6px;isolation:isolate;font:clamp(16px,4.7vw,23px) Book;color:#ffe4a8;text-shadow:0 2px 5px #000}
 .panorama:before{content:"";position:absolute;inset:auto 0;top:50%;aspect-ratio:1;transform:translateY(-50%);background:var(--venues) var(--pos)/305%;z-index:-2}
 .panorama:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,#031021ed);z-index:-1}
@@ -3039,7 +3060,7 @@ body:not(.fighting) #sky[data-weather="mist"]+#sparks:before{background:radial-g
 dialog{background:radial-gradient(ellipse at 50% 0,#223847,transparent 66%),linear-gradient(140deg,#101d27,#07101c);border-color:#be995c}
 dialog .modalHead{background:linear-gradient(110deg,#142c38,#07121c);box-shadow:inset 0 -1px #be995c77}
 @media(max-width:365px){.cityPin span{font-size:11px;padding:5px}.cityRow{font-size:12px;gap:5px}.cityRow button{padding:6px}}
-@media(prefers-reduced-motion:reduce){.cityPin:before,#sparks:before,.gallery .q4 .allyFace,.drawn .q4 .allyFace,.gallery .riseStar,.rewardFlash,.result .drop,.result h3{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#sparks:before,.gallery .q4 .allyFace,.drawn .q4 .allyFace,.gallery .riseStar,.rewardFlash,.result .drop,.result h3{animation:none!important}}
 
 dialog[data-hall]:not([data-hall="-1"]) .body{position:relative;isolation:isolate;overflow:hidden}
 dialog[data-hall]:not([data-hall="-1"]) .body:before{
@@ -3054,6 +3075,4 @@ dialog[data-hall]:not([data-hall="-1"]) .body{ text-shadow:0 1px 3px #000 }
 .rise span{line-height:1.15}
 .rise span .icon{width:1em;height:1em}
 .rise small{font-size:13px}
-.cityPin span{pointer-events:none}
-.cityPin:before,.cityPin:after{pointer-events:none}
 @media(min-width:761px){.shortcuts{right:1%}}
