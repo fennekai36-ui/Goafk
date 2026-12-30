@@ -146,9 +146,9 @@ function modal(title, html, back = "", wide = false) {
   dialog.scrollTop = 0;
 }
 function income() {
-  const { minutes, gold, xp, metal,lesson,units } = idleReward(s);
+  const { minutes, gold, xp, metal,lesson,units,jewels } = idleReward(s);
   const tomes=Math.floor((s.company.minutes+minutes)/120);
-  return `<p>${minutes} из 480 минут · ${goldPerMinute(s)*(s.growth.focus===1?2:1)} золота в минуту</p><h3>${coin} ${gold} &nbsp; +${xp} опыта ${metal ? " · +" + metal + " металла" : ""}</h3><p>${s.company.team.length?"Каждому в отряде · "+num(lesson)+" XP · Осколки ×"+units+"<br>":""}Записи ×${units} · Билеты ×${units}<br>Книги приёмов ×${tomes} · ${talentBooks[s.studyPath]} ×${tomes} · Корм ×${3*units} · ${goods[3+s.vault.path]} ×${units}</p>${button("collect", minutes ? "Забрать" : "Доход через минуту", "primary", minutes ? "" : "disabled")}`;
+  return `<p>${minutes} из 480 минут · ${goldPerMinute(s)*(s.growth.focus===1?2:1)} золота в минуту</p><h3>${coin} ${gold} &nbsp; +${xp} опыта ${metal ? " · +" + metal + " металла" : ""}</h3><p>${s.company.team.length?"Каждому в отряде · "+num(lesson)+" XP · Осколки ×"+units+"<br>":""}Записи ×${units} · Билеты ×${units}<br>Книги приёмов ×${tomes} · ${talentBooks[s.studyPath]} ×${tomes} · Корм ×${3*units} · Питомцу · ${goods[3+s.vault.path]} ×${units}</p>${jewelIncome(jewels)}${button("collect", minutes ? "Забрать" : "Доход через минуту", "primary", minutes ? "" : "disabled")}`;
 }
 function idle() {
   modal(
@@ -167,11 +167,11 @@ function showHero(index){
   const a=stats(s),g=s.growth;
   const cells=s.bag.equipped.map((it,i)=>{
     const label=itemTypes[i].name+" · Усиление +"+g.slots[i];
-    return button("socket:"+i,art(it||{set:0,type:i})+`<small class="slotRank">+${g.slots[i]}</small>`,
+    return button("socket:"+i,art(it||{set:0,type:i})+`<small class="slotRank">+${g.slots[i]}</small>${jewelDots(i)}`,
       "slot "+(it?"":"empty"),(it?color(it):"")+` title="${label}" aria-label="${label}" aria-pressed="${index===i}"`);
   });
   const labels=["Урон","Здоровье","Шанс крита","Поглощение","Урон крита",...itemStatNames];
-  const values=[num(a.attack),num(a.health),...[a.crit,a.block,a.critical].map(x=>Math.round(x*100)+"%"),...a.attributes.map(x=>num(x))];
+  const values=[num(a.attack),num(a.health),...[a.crit,a.block,a.critical].map(x=>num(Math.round(x*10000)/100)+"%"),...a.attributes.map(x=>num(x))];
   const statsView=`
     ${toolsRow([["training","Тренировка",sigil(13)],["mastery","Таланты",sigil(15),unspent(s)],["album","Коллекция",painted(1)],["reports","Журнал",painted(4)]])}
     <div class="stats">${labels.map((k,i)=>`<span>${k}<b>${values[i]}</b></span>`).join("")}</div>`;
@@ -191,6 +191,7 @@ function slotView(i){
     ${button("trainSlot:"+i,icon("chevrons-up")+num(cost)+icon("anvil"),"upgradeSlot",`aria-label="Усилить слот за ${cost} металла" ${cost>s.bag.metal?"disabled":""}`)}</div>
     ${bulk(1,true)}
     <small>Резонанс +${step*30} ко всем · До +${(step+1)*30} нужно +${(step+1)*5} во всех слотах</small>
+    ${jewelSockets(i)}
     ${it?`<div class="wornName"><b>${itemName(it)}</b>${button("remove:"+i,icon("minus")+"Снять")}</div>
       <div class="stats">${it.rolls.map((v,k)=>`<span>${itemStatNames[k]}<b>${itemStatValue(it,v)}</b></span>`).join("")}</div>`:"<p>Пусто · Усиление действует и без вещи</p>"}
     ${items.map(({obj,key})=>button("fit:"+key,art(obj)+`<span>${itemName(obj)}<small>Сумма характеристик · ${totalItemStats(obj)}</small></span>`+icon("chevrons-up"),"trooper",color(obj)+' aria-label="Надеть '+itemName(obj)+'"')).join("")}
@@ -258,7 +259,7 @@ function forge() {
   const cost = 25 * (1 + s.forge);
   modal(
     "Кузница",
-    `<div class="center">${icon("anvil")}<h3>Закалка • ур. ${s.forge}</h3><p>Каждый уровень навсегда добавляет 5 к урону и 12 к здоровью до учёта умений.</p><p>Металл в запасе • ${s.bag.metal}</p>${button("upgrade", "Улучшить за " + cost + icon("anvil"), "primary")}</div>`,
+    `${forgeTabs(1)}<div class="center">${icon("anvil")}<h3>Закалка • ур. ${s.forge}</h3><p>Каждый уровень навсегда добавляет 5 к урону и 12 к здоровью до учёта умений.</p><p>Металл в запасе • ${s.bag.metal}</p>${button("upgrade", "Улучшить за " + cost + icon("anvil"), "primary")}</div>`,
     "bag",
   );
 }
@@ -742,6 +743,7 @@ function act(k, i) {
       s.forge++;
       update(forge);
     },
+    ...jewelActions,
     ...capitalActions,
     ...growthActions,
     ...travelActions,

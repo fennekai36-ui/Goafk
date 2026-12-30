@@ -123,9 +123,9 @@ function recordPatron(f){
     c.progress=Math.min(c.progress+1,patrons[c.patron-1][2]);
 }
 function workshop(){
-  return `<h3>Плавильня · ${num(s.bag.metal)} металла</h3><p>Переплавить один излишек камня питомцев в ${10+s.capital.districts[1]*2} металла.</p>
+  return `${forgeTabs(0)}<h3>Плавильня · ${num(s.bag.metal)} металла</h3><p>Переплавить один излишек камня питомцев в ${10+s.capital.districts[1]*2} металла.</p>
     <div class="streetGrid">${s.vault.stock.slice(3).map((count,j)=>button("smelt:"+j,relic(12+j)+count,"",count?"":"disabled")).join("")}</div>
-    ${button("forge","Закалка оружия · Ур. "+s.forge,"line") +button("bag","Разобрать снаряжение","line")}`;
+    ${button("bag","Разобрать снаряжение","line")}`;
 }
 function smelt(j){
   if(!s.vault.stock[3+j])return;

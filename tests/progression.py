@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     p.goto(url)
     if len(sys.argv)==1 or url.startswith("https://"):
         p.evaluate("""async () => {
-          for(const name of ["atlas","lords","disciplines","tide","frost","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls"]){
+          for(const name of ["atlas","lords","disciplines","tide","frost","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","jewels","mounts"]){
             const img=new Image()
             img.src="art/"+name+".webp"
             await img.decode()
@@ -521,6 +521,81 @@ with sync_playwright() as pw:
       snapshot.capital.marks=-1
       try{parseSave(JSON.stringify(snapshot))}catch(e){if(e.message==='Invalid save')return}
       throw Error('Invalid tower marks accepted')
+    }""")
+    # Socket thresholds, typed inventory, preservation, fusion and combat effects.
+    p.evaluate("""() => {
+      dialog.close()
+      Object.assign(s,newGame(),{level:49,sound:false,gold:10000})
+      leave()
+      s.jewels.bag[0]=4;s.jewels.bag[10]=3
+      jewelSwap(0,0)
+      if(s.jewels.bag[0]!==4)throw Error('locked socket')
+      s.level=50;jewelSwap(0,10)
+      if(s.jewels.slots[0])throw Error('wrong kind')
+    }""")
+    click('hero')
+    click('socket:0')
+    check('dialog.querySelectorAll(".nests button:disabled").length===2')
+    click('jewelPick:0')
+    click('jewelFit:0')
+    check('s.jewels.slots[0]===1&&s.jewels.bag[0]===3')
+    click('close')
+    click('bag')
+    click('forge')
+    click('jewelForge')
+    click('fuseJewel:0')
+    check('s.jewels.bag[0]===0&&s.jewels.bag[1]===1&&s.gold===0&&s.jewels.slots[0]===1')
+    p.reload()
+    p.evaluate("""() => {
+      const verify=(ok,msg)=>{if(!ok)throw Error(msg)}
+      const j=s.jewels
+      verify(j.slots[0]===1&&j.bag[1]===1,'restore')
+      jewelSwap(0,1);verify(j.bag[0]===1&&j.slots[0]===2,'replace')
+      jewelSwap(0,null);verify(!j.slots[0]&&j.bag[1]===1,'remove')
+      for(const level of [49,50,99,100,149,150]){
+        s.level=level
+        verify(socketLevels.filter((_,k)=>socketOpen(s,0,k)).length===Math.floor(level/50),'threshold')
+      }
+      const fields=['attack','crit','critical','health','crit','health','block','block','attack']
+      for(let i=0;i<9;i++){
+        const a=stats(s),id=i*10+9
+        j.bag[id]=3
+        for(let k=0;k<3;k++)jewelSwap(i*3+k,id)
+        const b=stats(s)
+        verify(b[fields[i]]>a[fields[i]]&&b.power>a.power,'stat '+i)
+      }
+      verify(parseSave(JSON.stringify(s)).jewels.slots.every(l=>l===10),'all sockets')
+      const bad=JSON.parse(JSON.stringify(s));bad.level=149
+      let rejected=false
+      try{parseSave(JSON.stringify(bad))}catch(e){rejected=e.message==='Invalid save'}
+      verify(rejected,'locked import')
+      j.bag[8]=3;s.gold=49999;fuseJewel(8)
+      verify(j.bag[8]===3&&s.gold===49999,'short gold')
+      s.gold=50000;fuseJewel(8)
+      verify(s.gold===0&&j.bag[9]===1&&!j.bag[8],'top cost')
+      j.bag[9]=3;s.gold=100000;fuseJewel(9)
+      verify(j.bag[9]===3&&s.gold===100000,'max level')
+      const old=newGame();delete old.jewels
+      const t=parseSave(JSON.stringify(old))
+      t.idle=0;t.stage=regions[8].end-1
+      verify(!idleReward(t,480*60000).jewels.drops.length,'before X')
+      recordJewelWindow(t,120*60000);t.stage++
+      verify(collectIdle(t,179*60000).jewels.drops.length===0,'no retroactive')
+      const preview=idleReward(t,180*60000).jewels.drops
+      verify(preview.length===1&&preview[0]%10===0,'chapter X')
+      const backup=parseSave(JSON.stringify(t))
+      verify(collectIdle(t,180*60000).jewels.drops.join()===preview.join()&&t.jewels.bag[preview[0]]===1,'stable')
+      verify(!collectIdle(t,180*60000).jewels.drops.length,'duplicate')
+      collectIdle(t,600*60000);collectIdle(backup,600*60000)
+      verify(t.jewels.bag.join()===backup.jewels.bag.join(),'split')
+      for(const [chapter,min,max,lo,hi] of [[11,1,1,1,2],[12,1,2,1,2],[25,3,8,4,9]]){
+        t.stage=regions[chapter-1].start
+        const drops=jewelLoot(t,60).drops
+        verify(drops.length>=lo&&drops.length<=hi&&drops.every(id=>id%10+1>=min&&id%10+1<=max),'rate '+chapter)
+      }
+      t.stage=cycleSize
+      verify(jewelChapter(t)===25,'cycle')
+      verify(idleReward(t,1500*60000).jewels.drops.join()===jewelLoot(t,480).drops.join(),'cap')
     }""")
     assert not errors,errors
     print('Progression OK')

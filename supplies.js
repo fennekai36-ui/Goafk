@@ -84,7 +84,7 @@ function supplies(){
     ["Билеты",g.tickets,painted(4),"story"],["Золото",s.gold,coin,"training"],["Алмазы",s.profile.diamonds,gem,"quests"]);
   const shards=c.shards.map((n,i)=>n?[allies[i][0],n,face(i),"inspectAlly:"+i]:null).filter(Boolean);
   const grid=items=>`<div class="lootGrid">${items.map(([name,n,pic,action])=>button(action,pic+`<b>${num(n)}</b><small>${name}</small>`)).join("")}</div>`;
-  modal("Рюкзак",goodsTabs(true)+grid(stock)+(shards.length?"<h3>Личные осколки</h3>"+grid(shards):"")+
+  modal("Рюкзак",goodsTabs(true)+grid(stock)+jewelSummary()+(shards.length?"<h3>Личные осколки</h3>"+grid(shards):"")+
     "<p>Книги приёмов дают за задания, каждые два часа AFK и каждый пятый новый этап. Кодексы — за новых стражей, полную смену заданий и завершённый поход.</p>","hero");
 }
 function bookCost(kind,i){

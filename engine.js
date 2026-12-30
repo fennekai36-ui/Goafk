@@ -80,7 +80,7 @@ function newGame() {
     profile: profile || { gender: "male", nickname: "Странник", diamonds: 0 },
     bag: loadInventory(),
     hunts: [0,0,0], badge: 3, trailRun: null,
-    company: newCompany(), capital:newCapital(),
+    company: newCompany(), capital:newCapital(),jewels:newJewels(),
     north: newNorth(),
     growth: newGrowth(),vault:newVault(),
     gold: 120,
@@ -125,6 +125,7 @@ function migrate(state) {
     state.stage=convertStage(state.stage);
     if(state.trip) state.trip=extendTrip(state.trip);
   }
+  state.jewels??=newJewels();
   state.capital??=newCapital();
   state.vault??=newVault();
   expandLessons(state.growth);
@@ -182,22 +183,26 @@ function stats(s) {
       5 + 10 * (s.level - 1) + trainingStats(s,i),
     ),
   );
-  attributes[2]+=s.mastery[9]*talentData[9][2];
+  const stones=jewelTypes.map((_,i)=>jewelTotal(s,i));
+  attributes[0]+=stones[8];
+  attributes[1]+=stones[3];
+  attributes[2]+=s.mastery[9]*talentData[9][2]+stones[7];
+  attributes[3]+=stones[4];
   const [str, hp, armor, dex] = attributes;
   const party=partyBoost(s);
   const attack = Math.round(
-    (17 + str * 0.52 + s.forge * 5) * (1+party.damage/100) *
+    (17 + str * 0.52 + s.forge * 5 + stones[0]) * (1+party.damage/100) *
       (1 + s.skills[0] * 0.08 + s.north.ranks[1] * 0.03 + talentRatio(s,0) + trophies(s) * 0.04),
   );
   const health = Math.round(
-    (145 + hp * 3 + s.forge * 12) * (1+party.life/100) *
+    (145 + hp * 3 + s.forge * 12 + stones[5]) * (1+party.life/100) *
       (1 + s.skills[1] * 0.1 + s.north.ranks[0] * 0.04 + talentRatio(s,8) + trophies(s) * 0.04),
   );
   const rawCrit = (
-    0.08 + s.north.ranks[2] * 0.01 + talentRatio(s,16) + (dex / (dex + 500)) * 0.5
+    0.08 + s.north.ranks[2] * 0.01 + talentRatio(s,16) + stones[1]/10000 + (dex / (dex + 500)) * 0.5
   );
-  const crit=Math.min(.85,rawCrit), critical=2+Math.max(0,rawCrit-.85)+talentRatio(s,18);
-  const block = (armor / (armor + 400)) * 0.64;
+  const crit=Math.min(.85,rawCrit), critical=2+Math.max(0,rawCrit-.85)+talentRatio(s,18)+stones[2]/10000;
+  const block = (armor / (armor + 400)) * 0.64 + stones[6]/10000;
   const power = Math.round(((attack * 8 + health) * (1 + crit * (critical - 1))) / (1 - block));
   return { attack, health, crit, critical, block, power, attributes };
 }
@@ -242,6 +247,7 @@ function idleReward(s, now = Date.now()) {
     xp: Math.floor(minutes * (1 + s.stage * 0.17 + s.stage**2/130)) + (duty === 2 ? bonus : 0),
     metal: Math.floor(mined / 10) + (s.growth.focus===2?minutes*(1+Math.floor(s.stage/25)):0),
     ...idleExtras(s,minutes),
+    jewels:jewelLoot(s,minutes),
     ore: mined % 10,
   };
 }
@@ -260,6 +266,7 @@ function collectIdle(s, now = Date.now()) {
     s.talentBooks[s.studyPath]+=reward.seals;
     reward.studyPath=s.studyPath;
     addXP(s,reward.xp);
+    storeJewels(s,reward);
     settleExtras(s,reward);
   }
   return reward;
@@ -298,6 +305,7 @@ function victory(s, stage, arena) {
     diamonds = 10;
     gold = arena * 120;
   } else if (s.stage === stage) {
+    if(locate(stage).boss)recordJewelWindow(s);
     s.stage++;
 
     if (locate(stage).boss) {
@@ -402,6 +410,7 @@ function parseSave(raw) {
   if(data.capital!==undefined)state.capital=readCapital(data.capital,check,integer);
   if(data.vault!==undefined)state.vault=readVault(data.vault,check,integer);
   if(data.growth) state.growth=readGrowth(data.growth,check,integer);
+  if(data.jewels!==undefined)state.jewels=readJewels(data.jewels,state,check,integer);
   if (data.kills !== undefined) {
     check(Array.isArray(data.kills) && data.kills.length === 18);
     state.kills = data.kills.map((n) => integer(n));
