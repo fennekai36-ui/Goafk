@@ -55,8 +55,8 @@ function onlineInvite(){
  return button("onlinePanel",`<span>Онлайн<small>В игре · <b class="onlineTime">${onlineTime()}</b></small><strong>${n?"Можно забрать · "+n:s.gifts.mask===1023?"Все подарки получены":"10 наград каждый день"}</strong></span>`,"summonCover courier onlineInvite");
 }
 function giftInfo(i){
- if(i<5)return ["Осколок "+grades[i],`<i class="mysteryShard q${i}">${relic(12)}<b>${grades[i]}</b></i>`];
- return ["Добыча "+lootHours[i-5]+" ч",`<i class="lootScroll">${relic(4)}<b>${lootHours[i-5]} ч</b></i>`];
+ if(i<5)return ["Осколок "+grades[i],`<i class="mysteryShard q${i}">${treasureArt(7)}<b>${grades[i]}</b></i>`];
+ return ["Добыча "+lootHours[i-5]+" ч",`<i class="lootScroll">${treasureArt(9)}<b>${lootHours[i-5]} ч</b></i>`];
 }
 function onlineInfo(key){
  return {gold:["Золото",coin],blue:["Алмазы",gem],seal:["Свиток призыва",campaignIcon(0)],food:["Корм",relic(11)]}[key]||giftInfo(key);
@@ -66,7 +66,7 @@ function onlinePanel(){
  const rows=onlinePrizes.map(([min,key,n],i)=>{
    const [label,pic]=onlineInfo(key),taken=g.mask&1<<i,ok=ready.includes(i);
    const desc=taken?icon("circle-check")+"Получено":ok?"Забрать":`<small data-minute="${min}">${chestTime(Math.ceil((min*60000-g.ms)/1000))}</small>`;
-   return `<div class="scrollRow ${taken?"taken":ok?"ready":""}"><div>${pic}</div><span><small>${min} мин</small><b>${label} ×${num(n)}</b></span>${button("onlineTake:"+i,desc,ok?"primary":"",ok?"":"disabled")}</div>`;
+   return `<div class="scrollRow ${taken?"taken":ok?"ready":""}"><div ${examineAttr(key)}>${pic}</div><span><small>${min} мин</small><b>${label} ×${num(n)}</b></span>${button("onlineTake:"+i,desc,ok?"primary":"",ok?"":"disabled")}</div>`;
  }).join("");
  modal("Онлайн",`<div class="chapterGifts onlinePanel">
   <div class="summonCover courier"><span>Дары дня<small>В игре · <b class="onlineTime">${onlineTime()}</b></small>
@@ -97,21 +97,14 @@ function onlineTake(id){
  summary.role="status";
  summary.textContent=Array.from(received,([key,n])=>onlineInfo(key)[0]+" +"+num(n)).join(" · ");
 }
-function giftInventory(grid){
- const entries=s.gifts.items.flatMap((n,i)=>{
-   const [name,pic]=giftInfo(i);
-   return n?[[name,n,pic,"giftView:"+i]]:[];
- });
- return entries.length?"<h3>Можно открыть</h3>"+grid(entries)+"<h3>Запасы</h3>":"";
-}
 function giftView(i){
+ markSeen(String(i));
  const n=s.gifts.items[i];
  if(!n)return supplies();
  const [name,pic]=giftInfo(i);
- modal(name,`<div class="giftReveal">${pic}<h3>В рюкзаке · ${n}</h3></div>
+ modal(name,`<div class="giftReveal" ${examineAttr(i)}>${pic}<h3>В рюкзаке · ${n}</h3></div>
   <p>${i<5?"Каждый осколок достанется случайному спутнику ранга "+grades[i]+". Все спутники ранга равновероятны, включая ещё не призванных.":"Мгновенная добыча AFK за "+lootHours[i-5]+" ч по текущему доходу. Время и содержимое сундука сохранятся."}</p>
-  ${button("openGift:"+i,"Использовать","primary")}
-  ${i<5&&n>1?button("openGift:"+(10+i),"Открыть ×"+Math.min(n,100),"line"):""}`,"supplies");
+  <div class="actions">${[...new Set([1,Math.min(n,5),Math.min(n,100)])].map(k=>button("openGift:"+(i+(k===1?0:k===Math.min(n,100)?10:20)),"Открыть ×"+k,k===Math.min(n,100)?"primary":"")).join("")}</div>`,"supplies");
 }
 // Separate random stream and jewel windows preserve the pending chest exactly.
 function grantScroll(hours){
@@ -123,8 +116,8 @@ function grantScroll(hours){
 }
 function openGift(code){
  const i=code%10,items=s.gifts.items;
- if(!items[i]||!Number.isInteger(code)||code<0||code>14)return;
- const n=code>=10?Math.min(items[i],100):1;
+ if(!items[i]||!Number.isInteger(code)||code<0||code>29)return;
+ const n=code>=20?Math.min(items[i],5):code>=10?Math.min(items[i],100):1;
  items[i]-=n;
  let result;
  if(i<5){
@@ -137,9 +130,15 @@ function openGift(code){
    result=`<div class="shardDrops">${Array.from(counts,([id,num])=>`<div>${face(id)}<small>${allies[id][0]}</small><b>+${num}</b></div>`).join("")}</div>`;
  }else{
    const before=s.level,r=grantScroll(lootHours[i-5]);
+   for(let j=1;j<n;j++){
+     const next=grantScroll(lootHours[i-5]);
+     for(const key of ["minutes","units","seals","gold","xp","metal","lesson"])r[key]+=next[key];
+     r.rare.books+=next.rare.books;r.rare.dust+=next.rare.dust;
+     r.jewels.drops.push(...next.jewels.drops);
+   }
    result=chestContents(r)+(s.level>before?`<h3>Уровень героя · ${before} → ${s.level}</h3>`:"");
  }
- update(()=>modal("Награда получена",`<div class="giftReveal">${giftInfo(i)[1]}<h3>${i<5?"Осколки · "+grades[i]+" ×"+n:"Добыча AFK · "+lootHours[i-5]+" ч"}</h3></div>
+ update(()=>modal("Награда получена",`<div class="giftReveal">${giftInfo(i)[1]}<h3>${i<5?"Осколки · "+grades[i]+" ×"+n:"Добыча AFK · "+lootHours[i-5]+" ч ×"+n}</h3></div>
   <div class="scrollReceipt">${result}</div>${button("supplies","В рюкзак","primary")}`,"supplies"));
 }
 
@@ -180,6 +179,7 @@ function redOffer(i){
  const [name,pic]=giftInfo(i),ok=s.gifts.red>=redOffers[i];
  modal(name,`<div class="giftReveal">${pic}<h3>${name} ×1</h3></div>
  <p>${i<5?"Один личный осколок случайного спутника ранга "+grades[i]:"Мгновенные награды сундука AFK за "+lootHours[i-5]+" ч"}. Используйте в рюкзаке в разделе «Добыча».</p>
+ <p>В рюкзаке · ${num(s.gifts.items[i])} · ${button("infoGift:"+i,"Об источниках","lootSort")}</p>
  <p>В наличии · ${redGem} ${num(s.gifts.red)}</p>
  ${ok?button("redBuy:"+i,"Купить за "+redGem+redOffers[i],"primary"):button("treasury","Не хватает красных · Пополнить","primary")}`,"treasury");
 }
@@ -188,7 +188,7 @@ function redBuy(i){
  s.gifts.items[i]++;
  update(()=>giftView(i));notify("В рюкзаке · "+giftInfo(i)[0]+" +1");
 }
-const giftActions={showSphere,useSphere,onlinePanel,onlineTake,treasury,trialPack,redOffer,redBuy,giftView,openGift};
+const giftActions={infoGift:i=>inspectLoot(prizeRecord(String(i))),showSphere,useSphere,onlinePanel,onlineTake,treasury,trialPack,redOffer,redBuy,giftView,openGift};
 
 function sphereReady(){
  const day=today();
@@ -208,7 +208,7 @@ function showSphere(){
  const payment=missing>0?"Не хватает "+num(missing)+" алм.":red===0?"":`Спишется ${blue?gem+blue+" + ":""}${redGem}${red}`;
  const action=missing>0?button("treasury","Пополнить баланс","primary"):button("useSphere","Активировать · "+gem+spherePrice,"primary");
  modal("Сфера опыта",`<section class="sphereView">
-  <div class="orbScene"><div>+60%<strong>+${num(amount)} XP</strong></div></div>
+  <div class="orbScene" ${examineAttr("heroXP")}><div>+60%<strong>+${num(amount)} XP</strong></div></div>
   <div class="orbInfo">
    <h3>${s.level===after.level?"Уровень "+s.level:"Уровень "+s.level+" → "+after.level}</h3>
    <div>После активации · ${num(after.xp)} / ${num(needed(after.level))} XP</div>

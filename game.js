@@ -96,8 +96,9 @@ function save(clockOnly=false) {
   }
 }
 function header() {
+  const currentStats=stats(s);powerChange(currentStats);
   $("#bar").innerHTML = `
- ${button("hero", `<span class="avatar">${s.badge<3 ? atlas(s.badge) : `<img src="${portrait()}" alt="">`}<b>${s.level}</b></span><span class="player"><strong><em>${esc(s.profile.nickname)}</em>${rankInHeader()}</strong><span class="exp"><i style="width:${(s.xp * 100) / needed(s.level)}%"></i></span><small>${icon("zap")}${num(stats(s).power)} <span class="headXP">${s.xp} / ${needed(s.level)} XP</span></small></span>`, "profile")}
+ ${button("hero", `<span class="avatar">${s.badge<3 ? atlas(s.badge) : `<img src="${portrait()}" alt="">`}<b>${s.level}</b></span><span class="player"><strong><em>${esc(s.profile.nickname)}</em>${rankInHeader()}</strong><span class="exp"><i style="width:${(s.xp * 100) / needed(s.level)}%"></i></span><small>${icon("zap")}${num(currentStats.power)} <span class="headXP">${s.xp} / ${needed(s.level)} XP</span></small></span>`, "profile")}
  <div class="logo"><img src="art/crest.svg" alt="">GOAFK</div>
  <div class="wallet">${button("bag", coin + num(s.gold), "currency", 'aria-label="Золото и рюкзак"')}${button("treasury",walletGems(),"currency diamondPair",'aria-label="Алмазная лавка"')}
  ${tiny("sound", s.sound ? "volume-2" : "volume-x", "Звук")}${tiny("settings", "settings", "Настройки")}</div>`;
@@ -183,20 +184,20 @@ function color(it) {
   return 'style="--rarity:' + itemRarities[it.rarity].color + '"';
 }
 function bag() {
-  const list = s.bag.items;
+  const list = arrangedGear();
   modal(
     "Рюкзак",
-    `${goodsTabs(false)}<div class="row">Снаряжение ${button("forge",icon("anvil")+" "+num(s.bag.metal)+" · Закалка","metalLink")}</div>
+    `${goodsTabs(false)}<div class="row">${orderButton(true)} ${button("forge",icon("anvil")+" "+num(s.bag.metal)+" · Закалка","metalLink")}</div>
  ${list.length ? "" : "<p>Побеждайте в боях, чтобы получить снаряжение. При полном рюкзаке новая добыча автоматически разбирается.</p>"}
  ${toolsRow([["album","Коллекция",painted(1)],["filters","Фильтр",icon("shield"),s.filter?"✓":""],["best","Лучшее",sigil(13),0,!list.length],["scrap","Разбор",sigil(3),0,!list.length],["gearForge","Крафт",icon("anvil"),mergeCount()]])}<div class="grid">${Array.from(
    { length: Math.max(25,Math.ceil(list.length/5)*5) },
    (_, i) => {
-     const it = list[i],
+     const it = list[i]?.it,
        old = it && s.bag.equipped[it.type];
      return it
        ? button(
-           "item:" + i,
-           art(it) + gearStar(it) +
+           "item:" + list[i].index,
+           art(it) + gearStar(it) + (unseenLoot.has(gearKey(it))?'<em class="newGear">Новое</em>':"") +
              (it.pinned
                ? icon("lock-keyhole")
                : !old || totalItemStats(it) > totalItemStats(old)
@@ -213,6 +214,7 @@ function bag() {
   );
 }
 function item(i) {
+  markSeen(gearKey(s.bag.items[i]));
   const it = s.bag.items[i],
     old = s.bag.equipped[it.type];
   modal(
@@ -548,16 +550,17 @@ function finish(win) {
   clearInterval(loop);
   f.done = true;
   logFight(f,win);
-  if(f.e.primal)return finishPrimal(f,win);
+  if(f.e.primal)return trackLoot(()=>finishPrimal(f,win));
   if (win) earnBond(s.company.team,1);
   if (win && !f.arena) s.kills[f.e.id]++;
   if(win)recordPatron(f);
-  if(f.tower)return finishTower(f,win);
-  if(f.isEcho)return finishEcho(win);
-  if (f.trip) return finishJourney(f, win);
+  if(f.tower)return trackLoot(()=>finishTower(f,win));
+  if(f.isEcho)return trackLoot(()=>finishEcho(win));
+  if (f.trip) return trackLoot(()=>finishJourney(f, win));
   const fresh = f.n === s.stage && !f.arena;
   const unlocked = win && fresh && outposts.find(o => o.stage === s.stage + 1);
   const end = fresh && locate(f.n).boss;
+  const before=win&&beforeLoot();
   const reward = win ? victory(s, f.n, f.arena) : null;
   save();
   header();
@@ -583,6 +586,7 @@ function finish(win) {
  ${end&&win&&pendingChapters().length?button("chapterGifts",campaignIcon(0)+"Свитки за главы","claimBanner"):""}
  ${button(again, win ? (chain ? "Далее через 3 с" : f.arena ? "На арену" : fresh ? "Продолжить" : "К главам") : "Ещё раз", "primary")}
  <div class="actions">${button("home", "В лагерь")}${button("resultBag", "Рюкзак")}${button("report","Отчёт")}</div></section>`;
+  if(win)receivedLoot(before,!chain);
   if (chain) repeatTimer = setTimeout(() => start(s.stage), 3000);
 }
 function leave() {
@@ -627,6 +631,7 @@ function act(k, i) {
     return;
   }
   const actions = {
+    ...stashActions,
     realm, hunts: huntBoard, track, bolt, abandon, chaseStart, chaseBrief, huntStop, scoutMove, badges, badge,
     company, altar, odds, invoke, skipRite, school, inspectAlly, swap, lead, squads, storeTeam, recall,
     tourney, enterMatch, chooseUnit, challenge, retireMatch,
@@ -656,6 +661,7 @@ function act(k, i) {
     restore: () => {
       if (!incoming) return;
       Object.assign(s, incoming);
+      previousPower=null;unseenLoot.clear();saveFlags();
       incoming = null;
       dialog.close();
       save();
@@ -767,6 +773,7 @@ function act(k, i) {
       }
     },
   };
+  if(lootActions.has(k))return trackLoot(()=>actions[k]?.(i));
   actions[k]?.(i);
 }
 function update(view) {
@@ -789,12 +796,18 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-a]");
   if (!b) return;
   const [k, i] = b.dataset.a.split(":");
-  if(k==="wild" && dialog.open){const [_,key,...args]=b.dataset.a.split(":");wildActions[key]?.(...args.map(Number));sound();return}
+  if(k==="wild" && dialog.open){
+    const [_,key,...args]=b.dataset.a.split(":");
+    const run=()=>wildActions[key]?.(...args.map(Number));
+    if(["arrive","hatch"].includes(key))trackLoot(run);else run();
+    sound();return;
+  }
   if(b.classList.contains("cityPin"))pressBuilding(b,()=>act(k,Number(i)));
   else act(k, Number(i));
   sound();
 });
 dialog.addEventListener("close",stopWar);
+dialog.addEventListener("close",()=>dialog.querySelector(".lootCurtain")?.remove());
 dialog.addEventListener("close",()=>{
   const intro=$(".intro[data-level]");
   if(!fight&&intro&&(Number(intro.dataset.level)!==s.level||Number(intro.dataset.xp)!==s.xp))home();

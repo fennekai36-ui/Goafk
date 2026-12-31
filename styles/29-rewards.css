@@ -34,7 +34,6 @@ i.crimson{filter:hue-rotate(153deg) saturate(1.7)}
 .mysteryShard.q2 .relic{filter:hue-rotate(215deg)}
 .mysteryShard.q3 .relic{filter:hue-rotate(279deg)}
 .mysteryShard.q4 .relic{filter:hue-rotate(45deg) brightness(1.45)}
-.lootScroll .relic{filter:hue-rotate(155deg)}
 i.mysteryShard>b,i.lootScroll>b,.onlinePanel .scrollRow i>b{position:absolute;bottom:0;right:0;font:700 11px Manrope;background:#06131feb;padding:0 3px;color:#ffdd91;border-radius:4px}
 .giftReveal{text-align:center;padding:15px 0 7px;background:radial-gradient(ellipse,#98733466,transparent 68%)}
 .giftReveal>i{width:87px;filter:drop-shadow(0 0 12px #ffc96777)}

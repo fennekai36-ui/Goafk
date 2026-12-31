@@ -1,4 +1,4 @@
-const relic=i=>`<i class="relic r${i}" aria-hidden="true"></i>`;
+const relic=i=>i>=9&&i<=15?treasureArt(i-9,"relic r"+i):`<i class="relic r${i}" aria-hidden="true"></i>`;
 const goods=["Книга приёмов","Кодекс мастера","Корм","Рубин","Жемчуг","Нефрит","Аметист"];
 const period=7200000;
 const periodId=()=>Math.floor(Date.now()/period);
@@ -82,19 +82,6 @@ function claim(code){
 }
 function goodsTabs(isLoot){
   return `<div class="paths">${button("bag","Вещи · "+s.bag.items.length+"/"+capacity(s),isLoot?"":"on")}${button("supplies","Добыча",isLoot?"on":"")}</div>`;
-}
-function supplies(){
-  const c=s.company,g=s.growth;
-  const stock=goods.map((label,j)=>[label,s.vault.stock[j],relic(j+9),j<2?"skills":j===2?"pets":"pets:"+(j-3)*5]);
-  stock.push(...denLoot(),...talentBooks.map((name,i)=>[name,s.talentBooks[i],talentArt(i),"mastery:"+(8*i)]),
-    ...manuals.map((label,i)=>[label,g.books[i],sigil(i+8),"scribe"]),
-    ["Звёздная пыль",s.war.dust,heirArt(46),"warHall"],["Ядро разлома",s.war.cores,heirArt(47),"worldBoss"],
-    ["Металл",s.bag.metal,icon("anvil"),"hero"],["Печати",c.seals,icon("sparkles"),"altar"],
-    ["Билеты",g.tickets,painted(4),"story"],["Золото",s.gold,coin,"training"],["Алмазы",s.profile.diamonds,gem,"treasury"],["Красные",s.gifts.red,redGem,"treasury"]);
-  const shards=c.shards.map((n,i)=>n?[allies[i][0],n,face(i),"inspectAlly:"+i]:null).filter(Boolean);
-  const grid=items=>`<div class="lootGrid">${items.map(([name,n,pic,action])=>button(action,pic+`<b>${num(n)}</b><small>${name}</small>`)).join("")}</div>`;
-  modal("Рюкзак",goodsTabs(true)+vipInventory(grid)+giftInventory(grid)+grid(stock)+jewelSummary()+(shards.length?"<h3>Личные осколки</h3>"+grid(shards):"")+
-    "<p>Книги приёмов дают за задания, каждые два часа AFK и каждый пятый новый этап. Кодексы — за новых стражей, полную смену заданий и завершённый поход.</p>","hero");
 }
 function bookCost(kind,i){
   const start=(kind==="skills"?s.skills:s.growth.arts)[i];

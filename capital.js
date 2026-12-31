@@ -259,7 +259,7 @@ const gifts=[
   ["Книга приёмов",3,()=>relic(9),n=>s.vault.stock[0]+=n],
   ["Печать призыва",1,()=>lootIcon(3),n=>grantSeals(s.company,n)],
   ["Алмазы",12,()=>relic(8),n=>s.profile.diamonds+=n],
-  ["Книга каждой ветки",1,()=>[0,1,2].map(k=>talentArt(k)).join(""),n=>s.talentBooks=s.talentBooks.map(x=>x+n)],
+  ["Книга каждой ветки",1,()=>[0,1,2].map(k=>talentArt(k).replace("<i ","<i "+examineAttr("tal"+k)+" ").replace('aria-hidden="true"',"")).join(""),n=>s.talentBooks=s.talentBooks.map(x=>x+n)],
   ["Трактат мастера",1,()=>sigil(10),n=>s.growth.books[2]+=n],
   ["Печати призыва",5,()=>lootIcon(3).repeat(3),n=>grantSeals(s.company,n)]
 ];
@@ -272,7 +272,7 @@ function calendar(){
     return `<li class="${done?"received":active?"available":"waiting"}" ${active?'aria-current="step"':""}>
       <span class="dawnDay">День ${j+1}</span>
       <span class="dawnState" aria-label="${done?"Получено":active?"Доступно":"Закрыто"}">${done?icon("check"):active?"✦":icon("lock-keyhole")}</span>
-      <span class="dawnPrize">${art()}${count>1?"<b>×"+count+"</b>":""}</span>
+      <span class="dawnPrize" ${j===4?"":examineAttr(["food","book","seal","blue","","xp2","seal"][j])}>${art()}${count>1?"<b>×"+count+"</b>":""}</span>
       <span class="dawnName">${name}</span></li>`;
   }).join("");
   modal(title,`<section class="dawns">
@@ -321,6 +321,7 @@ function events(){
     button("calendar","Подарки за вход","line"));
 }
 function campaignIcon(i){
+  if(i===0)return treasureArt(8,"campaignIcon");
   return `<i class="campaignIcon" aria-hidden="true" style="background-position:${i%3*50}% ${Math.floor(i/3)*100}%"></i>`;
 }
 function shortcuts(){

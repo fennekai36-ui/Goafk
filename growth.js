@@ -48,6 +48,7 @@ function readGrowth(data,check,int){
   return g;
 }
 function sigil(i){
+  if(i>=8&&i<=10)return archiveArt(i-8,"sigil");
   return `<i class="sigil" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></i>`;
 }
 const slotType=[2,1,1,2,3,3,1,0,0];

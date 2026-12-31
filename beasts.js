@@ -47,7 +47,7 @@ const wildActions={};
 const den=()=>s.vault.den;
 const animal=i=>den().pets[i];
 const busyPet=i=>den().trip?.ids.includes(i);
-const trailArt=i=>`<i class="trailArt" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%" aria-hidden="true"></i>`;
+const trailArt=i=>i===13?archiveArt(6,"trailArt"):i>=8&&i<=12?treasureArt(i===12?11:i+4,"trailArt"):`<i class="trailArt" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%" aria-hidden="true"></i>`;
 const beastArt=(i,k)=>`<i class="evolved evo${petPath(i)}" style="background-position:${k*25}% ${i%5*25}%"></i>`;
 const wildButton=(action,title,ok=true,style="")=>button("wild:"+action,title,style,ok?"":"disabled");
 function rankLabel(r){

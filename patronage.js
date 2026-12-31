@@ -125,14 +125,8 @@ function giveBundle(bundle){
  }
  return cards;
 }
-function vipInventory(grid){
- const rows=s.star.choices.flatMap((n,i)=>{
-   const [label,pic]=vipLoot(choiceKeys[i]);
-   return n?[[label,n,pic,"vipChoice:"+i]]:[];
- });
- return rows.length?"<h3>На выбор</h3>"+grid(rows):"";
-}
 function vipChoice(i){
+ markSeen(choiceKeys[i]);
  if(!s.star.choices[i])return supplies();
  const stone=i===2||i===3;
  const options=stone?jewelTypes.map(([name],j)=>[name,jewelIcon(j,i+3,false),j]):
@@ -157,7 +151,7 @@ function vipPick(code){
 function bundleView(r){
  return '<div class="bundle">'+Object.entries(r).map(([key,n])=>{
   const [name,pic]=vipLoot(key);
-  return `<span>${pic}<b>×${num(n)}</b><small>${name}</small></span>`;
+  return `<span ${examineAttr(key)}>${pic}<b>×${num(n)}</b><small>${name}</small></span>`;
  }).join("")+'</div>';
 }
 function rankMark(k){
@@ -190,7 +184,7 @@ function passPanel(){
  return passGifts.map((r,i)=>{
    const left=Math.max(0,v.until[i]-today()),taken=v.claimed[i]===today();
    return `<section class="vipLine"><h3>${i?"Месячная":"Недельная"} карта · ${i?30:7} дней</h3>
-   <div>Сразу ${redGem} ${offers[i+7][2]} ${i?" · +4 ч к лимиту AFK":""}</div>
+   <div ${examineAttr("red")}>Сразу ${redGem} ${offers[i+7][2]} ${i?" · +4 ч к лимиту AFK":""}</div>
    <small>Ежедневно${left?" · осталось дней "+left:""}</small>${bundleView(r)}
    <div class="passButtons">${left?button("passClaim:"+i,taken?"Получено":"Забрать","primary",taken?"disabled":""):""}
    ${testButton(i+7)}</div>${left?"<small>Повторная покупка продлевает карту</small>":""}</section>`;

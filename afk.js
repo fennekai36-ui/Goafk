@@ -23,11 +23,13 @@ function chestTime(seconds){
     .map(n=>String(n).padStart(2,"0")).join(":");
 }
 function lootIcon(i){
+  if(i===1||i===4)return archiveArt(i===1?8:3,"afkLoot");
+  if(i===2||i===3)return treasureArt(i===2?10:8,"afkLoot");
   return `<i class="afkLoot" style="background-position:${i%3*50}% ${Math.floor(i/3)*100}%" aria-hidden="true"></i>`;
 }
 function chestTotals(r){
   return `<div class="afkTotals">${[r.gold,r.xp,r.metal].map((n,i)=>
-    `<div>${lootIcon(i)}<b>${num(n)}</b><small>${["Золото","Опыт героя","Металл"][i]}</small></div>`).join("")}</div>`;
+    `<div ${examineAttr(["gold","heroXP","metal"][i])}>${lootIcon(i)}<b>${num(n)}</b><small>${["Золото","Опыт героя","Металл"][i]}</small></div>`).join("")}</div>`;
 }
 function chestContents(r){
   if(!r.minutes)return '<h3>Доход за час</h3>'+chestTotals(idleReward(s,s.idle+3600000));
@@ -39,7 +41,7 @@ function chestContents(r){
     [sigil(9),"Учебник",rare.books],[heirArt(46),"Звёздная пыль",rare.dust]
   ];
   return chestTotals(r)+`<div class="afkItems">${items.map(([art,name,n],i)=>n?
-    `<div class="${i>=7?"rareFind":""}">${art}<b>×${n}</b><small>${name}</small></div>`:"").join("")}</div>
+    `<div ${examineAttr(["xp0","ticket","seal","book","tal"+s.studyPath,"food","pet"+(3+s.vault.path),"xp1","dust"][i])} class="${i>=7?"rareFind":""}">${art}<b>×${n}</b><small>${name}</small></div>`:"").join("")}</div>
     ${s.company.team.length?`<div class="afkTeam"><span>${s.company.team.map(face).join("")}</span>Каждому <b>+${num(r.lesson)} XP</b>${units?lootIcon(5)+"×"+units:""}</div>`:""}
     ${r.jewels.drops.length?`<details><summary>Самоцветы · ${r.jewels.drops.length}</summary>${jewelPile(r.jewels.drops)}</details>`:""}`;
 }

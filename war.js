@@ -80,7 +80,7 @@ function resetRaid(){
    save();
  }
 }
-const heirArt=i=>`<i class="heirArt" style="background-position:${i%8*100/7}% ${Math.floor(i/8)*20}%"></i>`;
+const heirArt=i=>i===46||i===47?archiveArt(i-42,"heirArt"):`<i class="heirArt" style="background-position:${i%8*100/7}% ${Math.floor(i/8)*20}%"></i>`;
 const titanArt=i=>`<i class="titanArt" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100}%"></i>`;
 const relicPrice=n=>[Math.ceil(8*(n+1)**1.55),n%3===2?1+Math.floor(n/3):0];
 function relicBonus(n,kind){
@@ -481,7 +481,9 @@ function warStep(advance){
 function warResult(b){
  stopWar();
  if(s.war.battle!==b)return;
+ const before=beforeLoot();
  const {dust,cores,seals,xp}=settleWar(b);
+ queueMicrotask(()=>receivedLoot(before));
  if(b.boss<0)return leagueResult(b,dust,seals,xp);
  const raid=b.boss>=0;
  update(()=>modal(raid?"Урон · "+num(warTotal(b)):living(b.foes).length?"Отступление":"Победа",

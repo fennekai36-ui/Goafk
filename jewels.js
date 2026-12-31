@@ -102,7 +102,7 @@ function jewelPile(ids){
   for(const id of ids)counts.set(id,(counts.get(id)||0)+1);
   return `<div class="jewelPile">${Array.from(counts,([id,n])=>{
     const i=Math.floor(id/10),lv=id%10+1;
-    return `<span aria-label="${jewelTypes[i][0]} · Ур. ${lv} ×${n}">${jewelIcon(i,lv)}×${n}</span>`;
+    return `<span ${examineAttr("stone"+id)}>${jewelIcon(i,lv)}×${n}</span>`;
   }).join("")}</div>`;
 }
 function jewelIncome(reward){

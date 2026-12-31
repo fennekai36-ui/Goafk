@@ -81,7 +81,7 @@ function firstPay(tab,message="",pick=-1){
  modal("Первый платёж",`<section class="firstPay" data-tab="${tab}">
   <div class="firstTabs">${tabs}</div>
   <div class="giftStage">
-   <div class="giftShow">${artwork}</div>
+   <div class="giftShow" ${examineAttr("first"+focus)}>${artwork}</div>
    <div class="giftName" aria-live="polite"><strong>${title}</strong><span>${detail}</span></div>
   </div>
   <div class="giftSteps">${days}</div>

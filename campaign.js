@@ -211,7 +211,7 @@ function chapterGifts(){
     return `<div class="scrollRow ${claimed?"taken":available?"ready":""}">
       <i class="regionPic" style="--region:${atlasPos(i)}"></i>
       <span><small>Глава ${roman[i]}</small><b>${chapters[i].name}</b></span>
-      <div>${campaignIcon(0)}<b>×10</b></div>
+      <div ${examineAttr("seal")}>${campaignIcon(0)}<b>×10</b></div>
       ${button("claimChapter:"+i,label,available&&!claimed?"primary":"",available&&!claimed?'aria-label="Забрать за главу '+roman[i]+'"':"disabled")}
     </div>`;
   }).join("");

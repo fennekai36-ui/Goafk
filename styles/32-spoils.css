@@ -1,0 +1,54 @@
+/* Painted inventory pieces share their silhouettes with reward previews. */
+i.treasureArt{background-image:url(art/treasures.webp);background-repeat:no-repeat;background-size:400% 400%;border-radius:0;clip-path:none;mix-blend-mode:normal;aspect-ratio:1}
+[data-inspect]{cursor:zoom-in}
+[data-inspect]:focus-visible{outline:2px solid #ffdc88;outline-offset:2px}
+.pockets,.stashHead{display:flex;align-items:center;justify-content:space-between}
+.pockets{margin:12px -8px 0;border-block:1px solid #c19a5e55;background:#040d1780}
+.pocketTab{position:relative;flex:1;min-width:0;flex-direction:column;gap:4px;padding:8px 0;border:0;border-radius:0;box-shadow:none;background:none;color:#c5cdd1}
+.pocketTab>i,.pocketTab>i.paint{width:clamp(26px,8.5vw,41px);height:auto;aspect-ratio:1}
+.pocketTab small{font-size:clamp(10px,2.8vw,13px);letter-spacing:-.25px}
+.pocketTab[aria-pressed=true]{color:#ffdc91;background:linear-gradient(transparent,#f7bd4c33);box-shadow:inset 0 -2px #ecc680}
+.pocketTab.dot:after{right:4px;top:3px}
+.stashHead{padding:9px 0}
+.stashHead strong{font:18px Book;color:#ffdf9f}
+.lootSort{font-size:12px;background:none;color:#e5c688;border:0;box-shadow:none;padding:7px 4px;gap:4px}
+.lootSort .icon{width:15px}
+.lootGrid .stockTile{position:relative;justify-content:flex-start;gap:0;border:1px solid color-mix(in srgb,var(--tone) 36%,#102334);background:radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--tone) 22%,#091727),#07121f 72%);box-shadow:inset 0 1px #fff1;border-radius:6px;padding:7px 2px 5px}
+.lootGrid .stockTile>i,.lootGrid .stockTile>svg{display:block;width:clamp(40px,12vw,60px);height:auto;aspect-ratio:1}
+.lootGrid .stockTile>b{font-size:12px;color:#ffebbe}
+.lootGrid .stockTile>small{color:#dce1e6;line-height:1.25}
+.stockTile em,.newGear{position:absolute;top:-2px;left:-2px;background:linear-gradient(#b13c23,#762219);color:#fff3c9;border:1px solid #deb776;border-radius:3px 0 5px;font:10px Manrope;padding:0 3px}
+.lootLens{width:min(330px,89vw);text-align:center;padding:22px 18px;background:radial-gradient(ellipse at top,#234453,#0a1623 65%);color:#f5efdd}
+.lootLens form{position:absolute;right:9px;top:9px}
+.lootLens h2{color:#ffdf99;font:23px Book;margin:10px 0}
+.lootLens small{color:#eac67e;letter-spacing:1px}
+.lootLens p{margin:8px 0 15px;line-height:1.5}
+.lensArt{display:grid;place-items:center;margin:auto;width:116px;height:116px;background:radial-gradient(#f6c45030,transparent 70%)}
+.lensArt>i,.lensArt>svg,.lensArt>img{display:block;width:96px;height:auto;aspect-ratio:1}
+.lensArt .allyFace{border-radius:50%}
+.lootCurtain{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;background:#020710bb;backdrop-filter:blur(4px);text-align:center;animation:veilIn .16s ease-out;color:#fff4db}
+.rewardStrip{width:min(100%,550px);padding:22px 10px;background:radial-gradient(ellipse at 50% 0,#75502455,transparent 75%),linear-gradient(90deg,transparent,#0b192bdd 20% 80%,transparent);border-block:1px solid;border-image:linear-gradient(90deg,transparent,#dcb375,transparent) 1}
+.rewardStrip h2{display:flex;align-items:center;justify-content:center;gap:14px;font:clamp(27px,8vw,40px) Book;color:#ffe8a6;text-shadow:0 1px 12px #f39f32a8;margin:0 0 12px}
+.rewardStrip h2:before,.rewardStrip h2:after{content:"";height:1px;width:20%;background:linear-gradient(90deg,transparent,#ffe7a7)}
+.rewardStrip h2:after{transform:rotate(180deg)}
+.rewardStrip>small{color:#c3b9a7;font-size:12px}
+.spoilsRow{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;max-height:58svh;overflow:auto;overscroll-behavior:contain;margin-bottom:12px}
+.spoilsRow button{position:relative;display:flex;flex-direction:column;justify-content:flex-start;gap:1px;flex:0 0 25%;min-width:0;color:#ffe3a2;border:0;background:none;box-shadow:none;padding:10px 1px 4px;animation:prizeIn .38s var(--delay) both}
+.spoilsRow button>i,.spoilsRow button>svg,.spoilsRow button>img{display:block;width:clamp(46px,15vw,75px);height:auto;aspect-ratio:1}
+.spoilsRow button small{font-size:11px;line-height:1.25;color:#e4e6ed;overflow-wrap:anywhere}
+.spoilsRow button>b{font-size:13px}
+.rarePrize:before{content:"";position:absolute;inset:0 0 18%;z-index:-1;background:radial-gradient(ellipse,var(--tone),transparent 68%);opacity:.45;animation:lootBeam 1.6s infinite alternate}
+.rarePrize:after{content:"✦";position:absolute;right:12%;color:#fff5cb;text-shadow:0 0 6px var(--tone);animation:lootSpark 1s infinite alternate}
+.powerRise{position:fixed;left:50%;transform:translateX(-50%);top:max(6svh,env(safe-area-inset-top));z-index:1110;width:min(92vw,430px);pointer-events:none;text-align:center;padding:9px 14px;color:#ffdc87;background:linear-gradient(90deg,transparent,#071320f7 10% 90%,transparent);animation:powerFloat 2.9s both}
+.powerRise strong{font:22px Book;text-shadow:0 1px 8px #ffc14e66}
+.powerRise em{color:#90f4c1;font-style:normal}
+.powerRise small{display:block;color:white;font-size:12px;text-shadow:0 1px 2px black}
+@keyframes veilIn{from{opacity:0}}
+@keyframes prizeIn{from{opacity:0;transform:translateY(14px) scale(.72)}}
+@keyframes lootBeam{to{opacity:.85;transform:scale(1.13)}}
+@keyframes lootSpark{from{opacity:.2;transform:scale(.6)}to{transform:rotate(90deg) scale(1.35)}}
+@keyframes powerFloat{0%,100%{opacity:0;translate:0 9px}12%,84%{opacity:1;translate:0}}
+@media(max-width:370px){.spoilsRow button{flex-basis:33.33%}.pocketTab small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.powerRise,.lootCurtain,.spoilsRow button,.rarePrize:after,.rarePrize:before{animation:none}}
+i.archiveArt{background-image:url(art/archives.webp);background-repeat:no-repeat;background-size:300% 300%;aspect-ratio:1;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 2px 3px #0008)}
+.pocketTab.dot:after{content:"";position:absolute;background:#d6422f;border:1px solid #ffc276;border-radius:50%;width:7px;height:7px}
