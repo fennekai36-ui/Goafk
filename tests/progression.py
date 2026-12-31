@@ -29,7 +29,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     p.goto(url)
     if len(sys.argv)==1 or url.startswith("https://"):
         p.evaluate("""async () => {
-          for(const name of ["atlas","lords","disciplines","tide","frost","lelia","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts","titans","heirlooms","battlecourt","costume0","costume1",...Array.from({length:5},(_,i)=>"battlers"+i),...Array.from({length:9},(_,i)=>"gear-"+i)]){
+          for(const name of ["atlas","lords","disciplines","tide","frost","lelia","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts","titans","heirlooms","battlecourt","heroes",...Array.from({length:5},(_,i)=>"battlers"+i),...Array.from({length:9},(_,i)=>"gear-"+i)]){
             const img=new Image()
             img.src="art/"+name+".webp"
             await img.decode()
@@ -806,42 +806,30 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     }""")
     click('heirloom:45')
     check('dialog.innerText.includes("Сердце вечной мерзлоты")')
-    # Costumes affect appearance alone and survive a save round-trip.
-    p.evaluate("""() => {
-      Object.assign(s,newGame())
-      s.bag.equipped=itemTypes.map((_,i)=>makeGear(20,i))
-      s.bag.equipped.forEach(it=>discover(s,it))
-      hero()
-    }""")
-    click('dressing')
-    click('styleSet:20')
-    click('visor')
-    click('keepLook')
-    check('s.look.hidden&&s.look.locked.every(n=>n===20)')
+    # An old cosmetic override must not affect equipment or either portrait.
     p.evaluate("""() => {
       const verify=(ok,msg)=>{if(!ok)throw Error(msg)}
-      const original=stats(s).power
-      const old=JSON.parse(JSON.stringify(s))
-      delete old.look
-      verify(parseSave(JSON.stringify(old)).look.locked===null,'appearance migration')
-      for(const gender of ['male','female']){
-        s.profile.gender=gender
-        for(let i=0;i<9;i++){
-          const set=currentLook(),before=modelArt(set,false)
-          set[i]=41
-          verify(before!==modelArt(set,false),'layer '+i)
-        }
-        hero()
-        verify(dialog.querySelector('.outfit.'+gender)&&dialog.scrollWidth<=dialog.clientWidth,'model')
+      const old=newGame()
+      old.bag.equipped=itemTypes.map((_,i)=>makeGear(20,i))
+      old.bag.equipped.forEach(it=>discover(old,it))
+      old.look={hidden:true,locked:Array(9).fill(20)}
+      const power=stats(old).power
+      for(const loaded of [parseSave(JSON.stringify(old)),migrate(old)]){
+        verify(!("look" in loaded)&&stats(loaded).power===power,"legacy appearance")
+        verify(loaded.bag.equipped.every(it=>it.set===20),"equipment")
       }
-      const view=modelArt()
-      s.bag.equipped=itemTypes.map((_,i)=>makeGear(41,i))
-      verify(modelArt()===view&&stats(s).power>original,'independent gear')
-      const file=parseSave(JSON.stringify(s))
-      verify(file.look.locked[0]===20&&file.look.hidden,'saved style')
-      const power=stats(s).power
-      dressing();applyLook(false)
-      verify(view!==modelArt()&&!s.look.locked&&power===stats(s).power,'follow equipment')
+      Object.assign(s,old)
+      const positions=new Set()
+      for(const gender of ["male","female"]){
+        s.profile.gender=gender
+        hero()
+        const doll=dialog.querySelector(".doll")
+        positions.add(getComputedStyle(doll).backgroundPosition)
+        verify(getComputedStyle(doll).backgroundImage.includes("url("),"portrait")
+        verify(!dialog.querySelector(".outfit,[data-a=dressing]"),"no dressing room")
+        verify(doll.querySelectorAll("[data-a^='socket:']").length===9&&doll.querySelector(".familiar"),"slots")
+      }
+      verify(positions.size===2,"distinct portraits")
       verify(new Set(allies.map((_,i)=>miniature(i))).size===46,'sprites')
       s.company.copies.fill(1)
       s.war.sets[0]=[1,3,45,2,5]
