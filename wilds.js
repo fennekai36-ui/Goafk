@@ -1,4 +1,7 @@
 const eggTypes=["Лесное","Стихийное","Древнее","Мифическое","Небесное"];
+function eggArt(type){
+  return type===4?'<i class="trailArt celestialEgg" aria-hidden="true"></i>':trailArt([2,0,1,3][type]);
+}
 const eggHours=[2,6,12,24,48],wildHours=[2,6,12,24];
 const territories=["Охотничьи угодья","Логово дракона","Затонувшие пещеры","Проклятый лес","Лунные руины","Земли первозверей"];
 const affinities=[2,0,1,2,3,0];
@@ -10,7 +13,7 @@ function denLoot(){
   const pages=["rank","profile","tree","arts","kit","nest"];
   return [
     ...denGoods.map((name,k)=>[name,d.stock[k],trailArt(8+k),pages[k]==="nest"||v.levels[i]?"wild:"+pages[k]+":"+i+(k===4?":0":""):"pets:"+i]),
-    ...d.eggs.map((n,k)=>[eggTypes[k]+" яйцо",n,trailArt(v.path),"wild:nest:"+i+":"+k]),
+    ...d.eggs.map((n,k)=>[eggTypes[k]+" яйцо",n,eggArt(k),"wild:nest:"+i+":"+k]),
     ...d.pets.flatMap((p,j)=>p.shards?[["Осколки · "+petNames[j],p.shards,petFace(j),"pets:"+j]]:[]),
     ...d.bag.flatMap((n,x)=>n?[[gearKinds[kitSlot(x)]+" "+denRanks[kitTier(x)]+" · "+beastSets[x%3],n,trailArt(4+kitSlot(x)),v.active<0?"pets":"wild:kit:"+i+":"+kitSlot(x)]]:[])
   ];
@@ -30,11 +33,11 @@ function nest(i,type=den().eggs.findIndex(Boolean),path=petPath(i),boost=0){
   if(type<0)type=0;
   const chance=boost?[40,40,20]:[65,28,7];
   petModal(i,"Гнёзда",`<div class="nestRow">${d.nests.map((x,j)=>x?
-    `<div>${trailArt(x.path)}${eggTypes[x.type]}${countdown("hatch:"+j,x.end,"Открыть")}</div>`:
-    '<div>'+trailArt(path)+'Свободно</div>').join("")}</div>
+    `<div>${eggArt(x.type)}${eggTypes[x.type]}<small>${paths[x.path]}</small>${countdown("hatch:"+j,x.end,"Открыть")}</div>`:
+    '<div>'+eggArt(type)+'Свободно</div>').join("")}</div>
     ${slot<3?wildButton("expand:"+i,"Гнездо "+(slot+1)+" · "+slot+" походов зверей · "+trailArt(8)+cost,d.runs>=slot&&d.stock[0]>=cost):""}
     <p>Возвращений · ${d.runs} · Эссенция ${d.stock[0]}</p>
-    <div class="denOptions">${eggTypes.map((name,k)=>wildButton("nest:"+[i,k,path,boost].join(":"),name+" ×"+d.eggs[k],true,type===k?"on":"")).join("")}</div>
+    <div class="denOptions eggChoices">${eggTypes.map((name,k)=>wildButton("nest:"+[i,k,path,boost].join(":"),eggArt(k)+name+" ×"+d.eggs[k],true,type===k?"on":"")).join("")}</div>
     <div class="denForms">${paths.map((name,j)=>wildButton("nest:"+[i,type,j,boost].join(":"),trailArt(j)+name,true,j===path?"chosen":"")).join("")}</div>
     <p>${chance.map((n,j)=>denRanks[type+j]+" · "+n+"%").join("　")}</p>
     ${wildButton("nest:"+[i,type,path,1-boost].join(":"),trailArt(13)+"Катализатор ×"+d.stock[5],boost||d.stock[5],boost?"on":"")}
@@ -63,7 +66,7 @@ function hatch(j){
   p.rank=Math.max(p.rank,rank*6);p.shards+=extra;
   v.levels[i]||=1;
   if(v.active<0&&!busyPet(i)&&!d.support.includes(i))v.active=i;
-  update(()=>petModal(i,"Пробуждение",`<div class="grove hatch land${x.path}">${trailArt(x.path)}${beastArt(i,evoStage(v.levels[i]))}</div>
+  update(()=>petModal(i,"Пробуждение",`<div class="grove hatch land${x.path}">${eggArt(x.type)}${beastArt(i,evoStage(v.levels[i]))}</div>
     <h3>${petNames[i]} · ${rankLabel(rank*6)}</h3><p>${extra?"Осколки +"+extra:"Новый питомец"}</p>${button("pets:"+i,"К питомцу","primary")}${wildButton("nest:"+i,"Гнёзда")}`));
 }
 
@@ -80,7 +83,7 @@ function denHunt(state,wins){
   const gear=beastDrop(d,Math.min(5,Math.floor(wins/10)));
   const loot=[[trailArt(4+gearKinds.findIndex(name=>gear.startsWith(name))),gear],[trailArt(8+k),denGoods[k]],[trailArt(8),"Эссенция зверя"]];
   if(v.active>=0)loot.push([petFace(v.active),petNames[v.active]+" · осколки ×2"]);
-  if(wins%3===0)loot.push([trailArt(2),"Лесное яйцо"]);
+  if(wins%3===0)loot.push([eggArt(0),"Лесное яйцо"]);
   return loot;
 }
 function trailChance(ids,map,plan,time){

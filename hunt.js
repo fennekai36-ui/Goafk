@@ -168,7 +168,7 @@ function chaseBrief(){
       return huntImage(h.i,`<div><small>След ${n+1} · ${h.max} здоровья</small><h3>${hunts[h.i][0]}</h3></div>`);
     }).join("")}
     <p>Три сердца и один капкан на всю погоню. На каждого зверя есть 10 ходов. После победы выберите припасы на привале.</p>
-    <div class="chaseGifts">${trailArt(2)} Древнее яйцо ${trailArt(9)} Сердце первозверя</div>
+    <div class="chaseGifts">${eggArt(2)} Древнее яйцо ${trailArt(9)} Сердце первозверя</div>
     <small>${done?"Сегодня награда уже получена":vip()>=7?"Наградных прохождений осталось · "+(c.stamp<today()?2:1):"Награда за первую полную погоню в сутки"}</small>
     ${button("chaseStart",done?"Пройти без награды":"Выйти на след","primary")}
     <small>Побед · ${c.wins}　 Рекорд · ${c.best?c.best+" ход.":"—"}</small>
@@ -264,7 +264,7 @@ function bolt(action){
     if(chaseReady()){
       if(c.stamp===today())s.star.chase=today();
       c.stamp=today();s.vault.den.eggs[2]++;s.vault.den.stock[1]++;
-      loot=[[trailArt(2),"Древнее яйцо"],[trailArt(9),"Сердце первозверя"]];
+      loot=[[eggArt(2),"Древнее яйцо"],[trailArt(9),"Сердце первозверя"]];
     }else result+=" · Без награды";
   }else if(won){
     loot=huntReward(i);

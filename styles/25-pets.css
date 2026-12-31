@@ -101,3 +101,6 @@ dialog:has(.den) .body{padding:0}
  .denTools{padding:5px 0}
  .den .line{margin:0 auto 4px}
 }
+.trailArt.celestialEgg{background-image:url(art/celestial-egg.webp);background-size:contain}
+.eggChoices button{flex-direction:column;gap:2px;flex:1 0 29%;padding:5px 1px}
+.eggChoices .trailArt{width:clamp(32px,6svh,48px)}
