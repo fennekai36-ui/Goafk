@@ -55,7 +55,7 @@ with sync_playwright() as pw:
         for(const a of route)bolt(Number(a))
         check(s.hunts[i]===k+1,'classic')
       }))
-      check(s.company.seals===seals+9&&s.growth.books[2]===books+1,'classic drops')
+      check(s.company.seals===seals&&s.growth.books[2]===books+1,'classic drops')
     }""")
     assert not errors,errors
     print('Hunt OK')

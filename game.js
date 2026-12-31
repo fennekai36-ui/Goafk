@@ -75,7 +75,7 @@ function notify(msg) {
   noticeTimer = setTimeout(() => ($("#notice").textContent = ""), 3200);
 }
 window.addEventListener("storage", (e) => {
-  if (e.key === saveKey && e.newValue) {
+  if (e.key === saveKey && e.newValue && e.newValue!==lastSave && localStorage.getItem(saveKey)===e.newValue) {
     clearTimeout(repeatTimer);
     clearInterval(loop);
     document.body.inert = true;
@@ -83,9 +83,13 @@ window.addEventListener("storage", (e) => {
       "Прогресс изменён в другой вкладке. Обновите страницу.";
   }
 });
-function save() {
+let lastSave;
+function save(clockOnly=false) {
   try {
-    localStorage.setItem(saveKey, JSON.stringify(s));
+    if(clockOnly===true&&localStorage.getItem(saveKey)!==lastSave)return;
+    const raw=JSON.stringify(s);
+    localStorage.setItem(saveKey,raw);
+    lastSave=raw;
   } catch {
     unsaved = true;
     notify("Не удалось сохранить игру. Проверьте доступ к хранилищу.");
@@ -95,7 +99,7 @@ function header() {
   $("#bar").innerHTML = `
  ${button("hero", `<span class="avatar">${s.badge<3 ? atlas(s.badge) : `<img src="${portrait()}" alt="">`}<b>${s.level}</b></span><span class="player"><strong>${esc(s.profile.nickname)}</strong><span class="exp"><i style="width:${(s.xp * 100) / needed(s.level)}%"></i></span><small>${icon("zap")}${num(stats(s).power)} <span class="headXP">${s.xp} / ${needed(s.level)} XP</span></small></span>`, "profile")}
  <div class="logo"><img src="art/crest.svg" alt="">GOAFK</div>
- <div class="wallet">${button("bag", coin + num(s.gold), "currency", 'aria-label="Золото и рюкзак"')}${button("quests", gem + num(s.profile.diamonds), "currency", 'aria-label="Алмазы и задания"')}
+ <div class="wallet">${button("bag", coin + num(s.gold), "currency", 'aria-label="Золото и рюкзак"')}${button("treasury",walletGems(),"currency diamondPair",'aria-label="Алмазная лавка"')}
  ${tiny("sound", s.sound ? "volume-2" : "volume-x", "Звук")}${tiny("settings", "settings", "Настройки")}</div>`;
   rotateJobs(s.vault);
   if($(".shortcuts"))$(".shortcuts").innerHTML=shortcuts();
@@ -116,6 +120,7 @@ function header() {
 }
 let currentHour;
 function clock() {
+  onlineTick();
   const hour=Math.floor(Date.now()/3600000);
   if(hour!==currentHour){currentHour=hour;atmosphere();header()}
   if(dialog.open){wildClock();tickCalendar();huntClockTick()}
@@ -568,7 +573,6 @@ function finish(win) {
      ? `<h3>${coin} ${reward.gold} &nbsp; +${reward.xp} опыта ${reward.diamonds ? gem + " " + reward.diamonds : ""}</h3>
  ${reward.item ? `<div class="drop" ${color(reward.item)}>${art(reward.item)} ${itemName(reward.item)} · ${itemRarities[reward.item.rarity].name}</div>` : `<p>Добыча разобрана · +${reward.metal} металла</p>`}
  ${unlocked ? "<p>Северный тракт · открыто место «" + unlocked.name + "»</p>" : ""}
- ${reward.seals ? "<h3>+1 печать призыва</h3>" : ""}
  ${reward.study ? "<small>"+reward.study+"</small>":""}
  ${reward.discovered ? "<p>Новая запись в оружейной</p>" : ""}
  ${reward.levels ? "<h3>Новый уровень · " + s.level + "</h3>" : ""}${xpBar()}
@@ -747,16 +751,16 @@ function act(k, i) {
     },
     ...warActions,
     ...jewelActions,
-    ...capitalActions,
+    ...capitalActions,...giftActions,
     ...growthActions,
     ...travelActions,
     echoes,echoFight:()=>{const e=echoEnemy();if(s.stage>e.stage)start(e.stage,0,null,true)},
     claim,supplies,pets,petTrain,petEquip,petStance,attune,
     guild: (source) => {
-      if (s.profile.diamonds < guildCost()) return warn("Недостаточно алмазов");
+      if (diamondBalance() < guildCost()) return warn("Недостаточно алмазов");
       {
         const reward = collectIdle(s);
-        s.profile.diamonds -= guildCost();
+        spendDiamonds(guildCost());
         s.guild++;
         update(source===1?()=>venue(4):tasks);
         if (reward.minutes) notify(receipt(reward));
@@ -814,9 +818,9 @@ dialog.addEventListener("submit", (e) => {
   const price =
     (nickname !== s.profile.nickname ? 25 : 0) +
     (gender !== s.profile.gender ? 10 : 0);
-  if (s.renamed && price > s.profile.diamonds)
+  if (s.renamed && price > diamondBalance())
     return warn("Не хватает алмазов");
-  if (s.renamed) s.profile.diamonds -= price;
+  if (s.renamed) spendDiamonds(price);
   if (price) s.renamed = true;
   Object.assign(s.profile, { nickname, gender });
   dialog.close();
@@ -836,6 +840,7 @@ $("#sparks").innerHTML = Array.from(
 save();
 home();
 setInterval(clock, 1000);
+watchOnline();
 let incoming;
 function downloadSave() {
   const url = URL.createObjectURL(

@@ -377,7 +377,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
         chooseUnit(Math.floor(+a/3))
         challenge(+a%3)
       }
-      if(c.match || c.tour!==1 || c.bond[9]!==2 || s.profile.diamonds!==10 || c.seals!==1)throw Error('League')
+      if(c.match || c.tour!==1 || c.bond[9]!==2 || s.profile.diamonds!==10 || c.seals!==0)throw Error('League')
       c.tour=12
       c.match={ids:[9,10,11],level:11,history:"",ranks:[0,0,0]}
       showMatch()
@@ -385,7 +385,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
         chooseUnit(Math.floor(+a/3))
         challenge(+a%3)
       }
-      if(c.match || c.tour!==12 || s.profile.diamonds!==10 || c.seals!==1)throw Error('Repeat')
+      if(c.match || c.tour!==12 || s.profile.diamonds!==10 || c.seals!==0)throw Error('Repeat')
       dialog.close()
       Object.assign(s,newGame());home()
     }""")
@@ -400,7 +400,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     click('hunts')
     for action in "1220":
         click("bolt:"+action)
-    check('s.hunts[0]===1 && s.company.seals===4 && s.profile.diamonds===10')
+    check('s.hunts[0]===1 && s.company.seals===3 && s.profile.diamonds===10')
     p.evaluate("""() => {
       const paths=[['11220','1122010','1021100'],['112200','1102210','21102100'],['12100','2112000','12021120']]
       for(let i=0;i<3;i++)for(let level=0;level<3;level++){

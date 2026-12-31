@@ -3518,3 +3518,53 @@ button.summonCover{margin-bottom:12px;min-height:clamp(86px,26vw,135px)}
   .scrollRow button{font-size:11px}
   .chapterGifts footer button,.summonCover small,.summonCover strong{font-size:11px}
 }
+
+/* Daily online gifts and diamond counter */
+.summonCover.courier{background:linear-gradient(90deg,#061325a6,transparent 71%),url(art/online.webp) center/cover;min-height:clamp(100px,30vw,160px)}
+.courier span{width:63%}
+.onlinePanel progress{display:block;width:94%;height:6px;accent-color:#ffc874;margin:8px 0}
+.onlinePanel .scrollRow{grid-template-columns:18% 1fr 29%;min-height:66px}
+.onlinePanel .scrollRow>div>i{display:block;width:100%;height:auto;aspect-ratio:1}
+.onlinePanel .scrollRow.taken>div{opacity:.5}
+.onlinePanel .scrollRow span b{font-size:clamp(13px,3.8vw,16px)}
+.onlinePanel .scrollRow button small{font-variant-numeric:tabular-nums;color:#f5d399}
+.onlinePanel p{margin:6px;font-size:11px}
+.onlinePanel .onlineTime{font-variant-numeric:tabular-nums}
+i.crimson{filter:hue-rotate(153deg) saturate(1.7)}
+.wallet .diamondPair{flex-direction:column;gap:0;align-items:flex-start;padding:1px 5px;background:none;border:0;box-shadow:none}
+.diamondPair span,.redStock span,.redShelf span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.wallet .diamondPair .gem,.redShelf span .gem{width:17px;height:17px}
+.diamondPair span:last-child,.redStock span:last-child{color:#ffb5ad}
+.redStock{display:flex;align-items:center;justify-content:center;gap:20px;color:#b1edff}
+.treasury{text-align:center}
+.treasury p{font-size:13px}
+.trialTitle{padding:10px 0;background:linear-gradient(#2c091586,#080e1cf5),url(art/fortress-dusk.webp) center 40%/cover}
+.trialTitle h3{margin:0}
+.trialPacks,.redShelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.trialPacks button,.redShelf button{flex-direction:column;padding:7px 1px;gap:3px;background:radial-gradient(ellipse at top,#573045,#111926 80%);border-color:#85544b}
+.trialPacks .gem{width:40px;height:40px;display:block}
+.trialPacks strong{font-size:clamp(11px,3vw,14px);color:#ffdf92}
+.trialPacks s{font-size:12px;color:#c5b4b1}
+.redShelf{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.redShelf button{background:linear-gradient(#142b40,#081220);border-color:#495362;font-size:12px}
+.mysteryShard,.lootScroll{position:relative;display:inline-block;width:clamp(38px,11vw,59px);aspect-ratio:1;font-style:normal}
+.mysteryShard .relic,.lootScroll .relic,.lootGrid :is(.mysteryShard,.lootScroll) .relic{width:100%;height:100%;display:block}
+.mysteryShard.q0 .relic{filter:grayscale(1) brightness(1.8)}
+.mysteryShard.q1 .relic{filter:hue-rotate(139deg)}
+.mysteryShard.q2 .relic{filter:hue-rotate(215deg)}
+.mysteryShard.q3 .relic{filter:hue-rotate(279deg)}
+.mysteryShard.q4 .relic{filter:hue-rotate(45deg) brightness(1.45)}
+.lootScroll .relic{filter:hue-rotate(155deg)}
+i.mysteryShard>b,i.lootScroll>b,.onlinePanel .scrollRow i>b{position:absolute;bottom:0;right:0;font:700 11px Manrope;background:#06131feb;padding:0 3px;color:#ffdd91;border-radius:4px}
+.giftReveal{text-align:center;padding:15px 0 7px;background:radial-gradient(ellipse,#98733466,transparent 68%)}
+.giftReveal>i{width:87px;filter:drop-shadow(0 0 12px #ffc96777)}
+.giftReveal h3{margin:4px 0}
+.scrollReceipt{text-align:center}
+.shardDrops{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:12px 0}
+.shardDrops div{display:grid;gap:3px;justify-items:center;color:#ffde9a}
+.shardDrops .allyFace{width:54px;height:54px;border-radius:50%;border:1px solid #d5b571}
+@media(prefers-reduced-motion:no-preference){
+ .giftReveal>i,.scrollReceipt .afkTotals,.shardDrops div{animation:giftRise .5s ease-out both}
+ .scrollReceipt .afkItems{animation:giftRise .5s .15s ease-out both}
+ @keyframes giftRise{from{opacity:0;transform:translateY(12px) scale(.85);filter:brightness(2)}}
+}

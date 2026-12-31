@@ -78,6 +78,7 @@ function newGame() {
   } catch {}
   return {
     profile: profile || { gender: "male", nickname: "Странник", diamonds: 0 },
+    gifts:newGifts(),
     gearVersion: 1,
     bag: loadInventory(),
     chase:newChase(),hunts: [0,0,0], badge: 3, trailRun: null,
@@ -126,6 +127,7 @@ function migrate(state) {
     state.stage=convertStage(state.stage);
     if(state.trip) state.trip=extendTrip(state.trip);
   }
+  state.gifts??=newGifts();
   state.war??=newWar();
   delete state.growth.focus;
   state.chest??=newChest();
@@ -254,8 +256,8 @@ function goldPerMinute(s) {
     (s.north.duty === 0 ? s.north.ranks[0] : 0);
 }
 
-function idleReward(s, now = Date.now()) {
-  const minutes = Math.min(
+function idleReward(s, now = Date.now(), scrollMinutes = 0) {
+  const minutes = scrollMinutes || Math.min(
     chestLimit(s),
     Math.max(0, Math.floor((now - s.idle) / 60000)),
   );
@@ -280,6 +282,11 @@ function collectIdle(s, now = Date.now()) {
   const reward = idleReward(s, now);
   if (reward.minutes) {
     s.idle = reward.minutes === chestLimit(s) ? now : s.idle + reward.minutes * 60000;
+    applyIdleLoot(s,reward);
+  }
+  return reward;
+}
+function applyIdleLoot(s,reward,scroll=false){
     s.gold += reward.gold;
     s.bag.metal += reward.metal;
     s.north.ore = reward.ore;
@@ -289,13 +296,16 @@ function collectIdle(s, now = Date.now()) {
     s.talentBooks[s.studyPath]+=reward.seals;
     reward.studyPath=s.studyPath;
     addXP(s,reward.xp);
-    storeJewels(s,reward);
-    s.chest.seed=reward.rare.seed;
+    if(scroll){
+      for(const id of reward.jewels.drops)s.jewels.bag[id]++;
+      s.gifts.seed=reward.rare.seed;
+    }else{
+      storeJewels(s,reward);
+      s.chest.seed=reward.rare.seed;
+    }
     s.war.dust+=reward.rare.dust;
     s.growth.books[1]+=reward.rare.books;
     settleExtras(s,reward);
-  }
-  return reward;
 }
 
 function newNorth() {
@@ -325,7 +335,7 @@ function victory(s, stage, arena) {
     xp = battleXP(s, stage, arena),
     diamonds = 0;
   const fresh=!arena&&stage===s.stage;
-  const seals = !arena && stage === s.stage && (stage+1)%3 === 0 ? grantSeals(s.company,1) : 0;
+
   s.wins++;
   if (arena) {
     s.arena = arena;
@@ -364,7 +374,7 @@ function victory(s, stage, arena) {
     gold,
     xp,
     diamonds,
-    seals,study,
+    seals:0,study,
     item,
     metal: s.bag.metal - metal,
     discovered: s.collection.length > known,
@@ -417,6 +427,7 @@ function parseSave(raw) {
       Array.isArray(data.claimed),
   );
   const state = {
+    gifts:readGifts(data.gifts,check,integer),
     gearVersion: data.gearVersion||0,
     profile: {
       nickname: profile.nickname,

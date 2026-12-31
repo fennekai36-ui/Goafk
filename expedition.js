@@ -132,9 +132,9 @@ function bank(){
   s.gold+=b.gold;s.bag.metal+=b.metal;s.profile.diamonds+=b.diamonds;s.growth.books[1]+=b.books;
   const xp=(t.step+t.risks)*(22+5*t.level)*t.tier;
   addXP(s,xp);
-  if(win){s.vault.den.stock[1]++;s.talentBooks[t.map]+=3;s.vault.stock[1]++;s.vault.stock[3+s.vault.path]+=t.map+1;s.trips++;grantSeals(s.company,1+t.map)}
+  if(win){s.vault.den.stock[1]++;s.talentBooks[t.map]+=3;s.vault.stock[1]++;s.vault.stock[3+s.vault.path]+=t.map+1;s.trips++}
   s.trip=null;
-  update(()=>modal(win?"Поход завершён":"Возвращение",`<div class="center"><img class="treasure" src="art/chest.svg" alt=""><h3>+${num(xp)} опыта</h3>${bounty(t)}<p>${win?talentBooks[t.map]+" ×3 · Кодекс мастера · Сердце первозверя · "+goods[3+s.vault.path]+" ×"+(1+t.map)+" · Печати · "+(1+t.map):"Добыча доставлена в лагерь."}</p>${button("journey","Новый поход","primary")}</div>`));
+  update(()=>modal(win?"Поход завершён":"Возвращение",`<div class="center"><img class="treasure" src="art/chest.svg" alt=""><h3>+${num(xp)} опыта</h3>${bounty(t)}<p>${win?talentBooks[t.map]+" ×3 · Кодекс мастера · Сердце первозверя · "+goods[3+s.vault.path]+" ×"+(1+t.map):"Добыча доставлена в лагерь."}</p>${button("journey","Новый поход","primary")}</div>`));
 }
 function finishJourney(f,win){
   const t=s.trip;

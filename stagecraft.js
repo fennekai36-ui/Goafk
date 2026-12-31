@@ -42,7 +42,7 @@ function scoreTable(team,live=false){
 }
 function leagueResult(b,dust,seals,xp){
  const won=!living(b.foes).length;
- update(()=>modal(won?"Победа":"Отступление",`<div class="warStock">${heirArt(46)} +${dust} ${icon("sparkles")} +${seals} · +${xp} XP</div>
+ update(()=>modal(won?"Победа":"Отступление",`<div class="warStock">${heirArt(46)} +${dust} · +${xp} XP</div>
   <h3>Наш строй · ${num(warTotal(b))} урона</h3>${scoreTable(b.us)}
   <details class="scoreBook"><summary>Противник · ${b.turn} раундов</summary>${scoreTable(b.foes)}</details>
   <small>Лечение, полученный урон, поглощение щитом, добивания и особые приёмы</small>

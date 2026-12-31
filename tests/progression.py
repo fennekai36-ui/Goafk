@@ -519,11 +519,11 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
       s.company.copies[id]=1;s.company.team=[id];climb()
       assert(!fight,'school ban')
       towerBench();climb();clearInterval(loop);finish(true)
-      assert(s.stage===0&&c.floor===10&&s.company.seals===4&&c.progress===2,'first boss')
+      assert(s.stage===0&&c.floor===10&&s.company.seals===3&&c.progress===2,'first boss')
       c.floor=49;climb();clearInterval(loop);finish(true)
       assert(towerEnemy().zone===1&&c.progress===3,'district')
       patron(2)
-      assert(c.completed===1&&!c.patron&&s.company.seals===7,'contract')
+      assert(c.completed===1&&!c.patron&&s.company.seals===5,'contract')
       s.gold=10000;s.bag.metal=100
       buildDistrict(3);transcribe(1)
       assert(s.talentBooks.join()==='1,5,3'&&s.gold===8250&&s.bag.metal===70,'academy')
@@ -538,7 +538,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
       takeGift();takeGift()
       assert(c.visits===1&&s.vault.stock[2]===food+18,'calendar')
       takeLetter();takeLetter()
-      assert(c.mail===2&&s.company.seals===10,'post')
+      assert(c.mail===2&&s.company.seals===8,'post')
       const snapshot=parseSave(JSON.stringify(s))
       assert(snapshot.capital.seed===c.seed&&snapshot.capital.sold[0]===1&&snapshot.capital.floor===50,'export')
       snapshot.capital.marks=-1

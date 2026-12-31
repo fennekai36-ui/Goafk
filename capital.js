@@ -170,10 +170,10 @@ function shopOffers(type){
   ];
   return list.map(([name,price,grant,pic],i)=>({name,price:i<4?Math.ceil(price*10/(10+n)):price,grant,pic,i})).slice(type*4,type===2?undefined:type*4+4);
 }
-function balance(type){return [s.gold,s.profile.diamonds,s.capital.marks][type]}
+function balance(type){return [s.gold,diamondBalance(),s.capital.marks][type]}
 function stall(type){
   const c=s.capital,day=today(),unit=[coin,gem,icon("trophy")][type];
-  return `<p>${unit} ${num(balance(type))} · ${["По одной покупке в день","Осколки спутников · смена в 00:00 UTC","Знаки высоты · без ограничений"][type]}</p>`+
+  return `<p>${type===1?walletGems():unit+" "+num(balance(type))} · ${["По одной покупке в день","Осколки спутников · смена в 00:00 UTC","Знаки высоты · без ограничений"][type]}</p>`+
     shopOffers(type).map(({i,name,price,pic})=>{
       const sold=type!==2&&c.day===day&&c.sold[i];
       return `<div class="cityRow">${pic||""}<div>${name}</div>${button("buyCity:"+(day*20+i),sold?"Продано":unit+num(price),"",sold||balance(type)<price?"disabled":"")}</div>`
@@ -190,7 +190,7 @@ function buyCity(code){
     c.sold[i]=1;
   }
   if(!type)s.gold-=offer.price;
-  else if(type===1)s.profile.diamonds-=offer.price;
+  else if(type===1)spendDiamonds(offer.price);
   else c.marks-=offer.price;
   offer.grant();update(type===2?towerShop:()=>venue(type?5:2));celebrate(offer.name);
 }
@@ -225,7 +225,7 @@ function tower(){
     ${trait(e)}<p><b>${law}</b> · ${rule}</p>
     ${e.banned<0?"":`<p>Запрет школы «${schools[e.banned]}»${blocked.length?" · "+blocked.map(id=>allies[id][0]).join(", "):" ✓"}</p>`}
     ${blocked.length?button("towerBench","Убрать из отряда · "+blocked.length,"line"):button("climb","На этаж "+e.floor+" "+icon("swords"),"primary")}
-    <small>Награда · ${icon("trophy")} ${e.marks} · ${coin} ${e.gold}${e.boss?" · Печать призыва":""}</small>
+    <small>Награда · ${icon("trophy")} ${e.marks} · ${coin} ${e.gold}</small>
     <div class="actions">${button("towerShop","Лавка "+icon("trophy")+c.marks)}${button("towerClaim",!c.floor?"С первого этажа":canCollectTower()?"За день +"+towerDaily():"До 00:00 UTC","",canCollectTower()?"":"disabled")}</div>
     <small>Страж каждые 10 этажей. Награда дня растёт с высотой.</small></section></section>`,"city");
 }
@@ -242,10 +242,10 @@ function finishTower(f,win){
   const c=s.capital,e=f.e;
   if(win&&e.floor===c.floor+1){
     c.floor++;c.marks+=e.marks;s.gold+=e.gold;
-    if(e.boss)grantSeals(s.company,1);
+
   }
   save();leave();tower();
-  if(win)celebrate("Этаж "+e.floor+" · +"+e.marks+" знаков · +"+e.gold+" зол."+ (e.boss?" · +1 печать":""));
+  if(win)celebrate("Этаж "+e.floor+" · +"+e.marks+" знаков · +"+e.gold+" зол.");
   else warn("Поражение на этаже "+e.floor+". "+laws[e.law][1]);
 }
 function towerClaim(){
@@ -314,7 +314,7 @@ function takeLetter(){
   c.mail++;update(mailbox);celebrate(c.mail===1?"Печати призыва ×2":"Печать и кодекс мастера");
 }
 function events(){
-  modal("События",chapterInvite()+panorama(7,"Сегодня в королевстве")+
+  modal("События",onlineInvite()+chapterInvite()+
     button("hunts",s.trailRun?"Продолжить охоту":"Охота · "+hunts[today()%3][0],"line")+
     button("tower","Башня · этаж "+(s.capital.floor+1),"line")+
     button("venue:0",s.capital.patron?"Заказ · "+patrons[s.capital.patron-1][0]:"Заказы таверны","line")+
@@ -327,7 +327,7 @@ function shortcuts(){
   const c=s.capital;
   return [
     ["quests","Задания",hasPrize(s.vault)],
-    ["events","События",canCollectTower()||pendingChapters().length>0],
+    ["events","События",onlineReady().length>0||canCollectTower()||pendingChapters().length>0],
     ["mailbox","Почта",c.floor>=10*c.mail],
     ["calendar","Календарь",c.stamp<today()],
     ["hunts","Охота",s.trailRun||s.growth.huntDay<today()]

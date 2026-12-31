@@ -83,7 +83,7 @@ function tourney() {
     <p>${ready?"Первый боец принимает удары. Дуэлянты ищут самую слабую цель.":"Для турнира выберите трёх спутников."}</p>
     ${ready?button("enterMatch", "Начать бой","primary"):""}
     ${button("squads","Изменить состав","line")}
-    <small>Победа · +2 к верности каждого · 10 алмазов и печать</small>
+    <small>Победа · +2 к верности каждого · 10 алмазов</small>
     </section>`,"company");
 }
 function enterMatch() {
@@ -159,7 +159,7 @@ function challenge(k) {
     if(m.level===c.tour) {
       c.tour++;
       s.profile.diamonds+=10;
-      message+=" · 10 алмазов"+(grantSeals(c,1)?" · 1 печать":"");
+      message+=" · 10 алмазов";
     }
   }
   c.match=null;

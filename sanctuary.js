@@ -45,7 +45,7 @@ function altar(group){
     <div class="rarities">${pools(c).map((row,k)=>`<span>${grade(k)} ${+row.percent.toFixed(2)}%</span>`).join("")}</div>
     <p>Печати · ${c.seals} &nbsp; / &nbsp; 1 за карту</p>
     <div class="rites">${cost(1)}${cost(10)}</div>
-    <small>Печати дают за этапы, походы, турнир и каждые 2 часа AFK.</small></div>
+    <small>Печати дают в событиях «Онлайн», «Путь призыва» и за каждые 2 часа AFK.</small></div>
   </section>`,"company");
 }
 function odds(){
