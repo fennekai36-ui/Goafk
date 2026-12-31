@@ -12,27 +12,48 @@
 .firstOrb span{background:radial-gradient(ellipse,#09131eee,transparent);white-space:nowrap;line-height:1.55}
 .firstOrb.dot:after{top:0;right:13px}
 dialog:has(.firstPay) .body{padding:0}
-.firstPay{text-align:center;background:linear-gradient(145deg,#172e44,#060e1a);padding-bottom:12px}
-.firstBanner{display:flex;align-items:center;text-align:left;aspect-ratio:3;background:linear-gradient(90deg,#04122199,transparent 65%),url(art/first-payment.webp) center/cover}
-.firstBanner span{padding-left:5%;font:clamp(18px,5.6vw,29px) Book;color:#ffe3a2;text-shadow:0 2px 6px black}
-.firstBanner small{display:block;color:white;font:clamp(11px,3vw,14px) Manrope;margin-top:5px}
-.firstTabs{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:2px;border-block:1px solid #a68a50}
-.firstTabs button{background:#0d1a2a;position:relative;font-size:clamp(11px,3vw,14px);padding:11px 0;border:0;box-shadow:none;border-radius:0}
-.firstTabs .selected{background:linear-gradient(#734329,#371822);color:#ffe49e;box-shadow:inset 0 -2px #ecbf66}
-.firstTabs .dot:after{right:4px;top:4px;width:6px;height:6px}
-.firstDay{display:grid;grid-template-columns:21% 1fr 27%;gap:3%;align-items:center;text-align:left;padding:9px 3%;border-bottom:1px solid #ac92544d}
-.firstDay.active{background:linear-gradient(105deg,#8c542c66,#42312080)}
-.firstDay.done{background:#12373666}
-.firstDay small{color:#97bcd8;font-size:11px}
-.firstDay b{display:block;color:#ffebc5;font:clamp(13px,3.8vw,18px) Book;margin:3px 0}
-.firstDay em{font:12px Manrope;color:#f8bc6d}
-.firstDay button{min-width:0;padding:10px 0;font-size:clamp(11px,3vw,14px);margin:0;gap:3px}
-.firstDay button:disabled{opacity:1;border:0;background:none;color:#b1c6dc;flex-direction:column;box-shadow:none}
-.firstDay.done button{color:#87d9c0}
-.firstArt{display:grid;place-items:center;aspect-ratio:1;max-width:76px;background:radial-gradient(#9563397d,transparent 72%)}
-.firstArt>i,.firstArt .item-art{width:93%;height:auto;aspect-ratio:1;display:block}
-.firstArt .allyFace{border:1px solid #dbb573;border-radius:50%;box-shadow:0 2px 5px #0008}
-.firstPay p{font-size:12px;margin:10px 5%;color:#e1dccd}
-.firstPay>button{margin:0 auto;width:90%;font-size:14px}
-@media(max-height:600px){.firstDay{padding-block:5px}.firstArt{max-width:48px}.firstBanner{aspect-ratio:4}.shortcuts .firstOrb{top:100%}}
-@media(prefers-reduced-motion:no-preference){.firstDay.active .firstArt{animation:astralGlow 2s ease-in-out infinite alternate}}
+dialog:has(.firstPay){background:#060f20;border-color:#ad8d50;width:min(94vw,465px);box-shadow:0 12px 70px #000b}
+dialog:has(.firstPay) .modalHead{background:linear-gradient(#172139,#0b1425);border:0;padding:7px 12px;min-height:0}
+dialog:has(.firstPay) .modalHead h2{color:#ffe1a4;font-size:clamp(20px,5.6vw,27px);text-shadow:0 2px 6px black}
+.firstPay{text-align:center;background:radial-gradient(ellipse at 50% 75%,#132948,transparent 68%),#060e1e;padding-bottom:16px}
+.firstTabs,.giftSteps{display:flex;align-items:center;justify-content:center}
+.firstTabs{gap:4%;background:#0b1425;padding:0 2%}
+.firstTabs button,.giftDay{background:none;border:0;box-shadow:none;padding:0;border-radius:0;position:relative}
+.firstTabs button{color:#aab8d2;font:clamp(12px,3.55vw,16px) Book;min-height:36px;width:29%;white-space:nowrap}
+.firstTabs .selected{color:#ffdd97;background:radial-gradient(ellipse at bottom,#bc782749,transparent 70%)}
+.firstTabs .selected:before{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#ffda88,transparent)}
+.firstTabs .dot:after{right:1%;top:3px;width:6px;height:6px}
+.giftStage{
+ position:relative;height:min(70vw,36svh,351px);
+ background:linear-gradient(transparent 62%,#071023da 80%,#091326 100%),url(art/gift-hall.webp) center 31%/cover
+}
+.giftShow{position:absolute;height:55%;aspect-ratio:1;left:50%;top:34%;transform:translate(-50%,-50%);display:grid;place-items:center}
+.giftShow:before{content:"";position:absolute;inset:-25%;background:radial-gradient(ellipse,#ffe39455,transparent 66%)}
+.giftShow>i,.relicHalo>i{display:block;position:relative;aspect-ratio:1;height:auto;width:90%;filter:drop-shadow(0 3px 4px #0008)}
+.giftShow .allyFace,.relicHalo .allyFace{border-radius:50%;box-shadow:0 0 0 2px #321e1c,0 0 0 3px #f4cb70,0 0 16px #75bdea77}
+.giftShow .allyFace{width:81%}
+.giftShow .item-art{width:100%;filter:drop-shadow(0 3px 10px #f7b0417a)}
+.giftShow .lootScroll b{display:none}
+.giftName{position:absolute;bottom:4%;width:100%;text-shadow:0 1px 5px #000,0 2px 9px #000}
+.giftName strong{display:block;font:clamp(18px,5.2vw,26px) Book;color:#ffe5ae}
+.giftName span{display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(12px,3.4vw,16px);color:#e8cf98;margin-top:3px}
+.giftName span:before,.giftName span:after{content:"";width:13%;height:1px;background:linear-gradient(90deg,transparent,#c49952)}
+.giftName span:after{transform:rotate(180deg)}
+.giftSteps{background:linear-gradient(#091326,transparent);padding:10px 0 0;gap:5%}
+.giftDay{width:24%;flex-direction:column;gap:8px;min-width:0}
+.giftDay small{font:clamp(13px,3.6vw,17px) Book;color:#c3cee2}
+.relicHalo{display:grid;place-items:center;position:relative;aspect-ratio:1;width:min(16vw,9svh,74px);border:1px solid #928568;border-radius:50%;background:radial-gradient(#294266,#070e1c);box-shadow:0 0 0 3px #090f1b,0 0 0 4px #a5bedd36}
+.relicHalo>i{width:83%}
+.relicHalo b{position:absolute;bottom:-4px;right:-5px;color:#ffe1a0;font:700 12px Manrope;text-shadow:0 1px 2px black;background:#0b1425;padding:1px 4px;border-radius:8px;border:1px solid #957a48}
+.relicHalo .icon{width:14px;height:14px;display:block}
+.giftDay[aria-pressed=true] .relicHalo{border-color:#ffdc8c;box-shadow:0 0 0 3px #483119,0 0 0 4px #ffd17a,0 0 19px #edac4a8c}
+.giftDay[aria-pressed=true] small{color:#ffdd99}
+.giftDay.claimed .relicHalo b{color:#8bf9c5}
+.giftDay.ready .relicHalo:after{content:"";position:absolute;width:8px;height:8px;background:#d44327;border:1px solid #ffbd5b;border-radius:50%;top:0;right:0}
+.firstPay p{font-size:clamp(12px,3.3vw,15px);color:#d5dfeb;line-height:1.35;margin:12px 4%}
+.giftAction button{width:77%;min-height:45px;padding:8px;color:#351c0a;font:clamp(15px,4.4vw,20px) Book;background:linear-gradient(#ffecb4,#e8b052);border:1px solid #ffeaa9;box-shadow:inset 0 0 0 3px #aa6d2c99;border-radius:14px 4px}
+.giftAction [data-a=close]{background:linear-gradient(#1b3650,#0a1929);color:#ffdfa8;border-color:#9c7947;box-shadow:none}
+@media(max-height:590px){.giftStage{height:31svh}.firstPay p{margin-block:6px}.giftName strong{font-size:16px}.giftDay{gap:5px}.firstPay{padding-bottom:8px}}
+@media(prefers-reduced-motion:no-preference){.giftShow>i{animation:giftDisplay .35s ease-out both}.giftShow:before{animation:giftAura 2s ease-in-out infinite alternate}
+ @keyframes giftDisplay{from{transform:translateY(6px) scale(.92);opacity:.2}}
+ @keyframes giftAura{to{opacity:.55;transform:scale(.88)}}}

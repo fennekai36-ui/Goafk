@@ -751,7 +751,7 @@ function act(k, i) {
     },
     ...warActions,
     ...jewelActions,
-    ...capitalActions,...giftActions,...starActions,firstPay,firstTake,
+    ...capitalActions,...giftActions,...starActions,firstPay,firstTake,previewFirst,
     ...growthActions,
     ...travelActions,
     echoes,echoFight:()=>{const e=echoEnemy();if(s.stage>e.stage)start(e.stage,0,null,true)},

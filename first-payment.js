@@ -48,7 +48,7 @@ function firstDetails(r){
  if(r.books)return [talentArt(0),talentBooks[0],"×"+r.books];
  return [giftInfo(7)[1],"Свитки добычи","AFK · "+r.hours+" ч ×"+r.count];
 }
-function firstPay(tab,message=""){
+function firstPay(tab,message="",pick=-1){
  const v=s.star;
  if(!Number.isInteger(tab)||!firstGoals[tab]){
    tab=firstReadyTab();
@@ -59,21 +59,38 @@ function firstPay(tab,message=""){
    const ready=[0,1,2].some(d=>firstReady(k*3+d));
    return button("firstPay:"+k,k?n+" ₽":"Любая сумма",(tab===k?"selected ":"")+(ready?"dot":""),`aria-pressed="${tab===k}"`);
  }).join("");
- const rows=firstPrizes.slice(tab*3,tab*3+3).map((r,d)=>{
-   const i=tab*3+d,done=v.welcomeTaken&1<<i,ready=firstReady(i),[pic,name,info]=firstDetails(r);
-   const label=done?icon("circle-check")+"Получено":ready?"Забрать":!start?icon("lock-keyhole"):start+d-today()===1?"Завтра":"Через 2 дня";
-   return `<div class="firstDay ${ready?"active":done?"done":""}">
-    <div class="firstArt">${pic}</div><div><small>День ${d+1}</small><b>${name}</b><em>${info}</em></div>
-    ${button("firstTake:"+i,label,ready?"primary":"",ready?"":"disabled")}</div>`;
+ const ids=[0,1,2].map(d=>3*tab+d);
+ const focus=ids.includes(pick)?pick:ids.find(firstReady)??ids.find(i=>!(v.welcomeTaken&1<<i))??ids[0];
+ const [artwork,title,detail]=firstDetails(firstPrizes[focus]);
+ const taken=v.welcomeTaken&1<<focus,available=firstReady(focus);
+ const days=ids.map((i,d)=>{
+   const prize=firstPrizes[i],[pic,name,info]=firstDetails(prize);
+   const done=v.welcomeTaken&1<<i,ready=firstReady(i);
+   const count=prize.seals||prize.count||prize.books;
+   const badge=done?icon("circle-check"):count?"×"+count:prize.stars?"★"+prize.stars:info.split(" ")[0];
+   return button("previewFirst:"+i,`<span class="relicHalo">${pic}<b>${badge}</b></span><small>День ${d+1}</small>`,
+     "giftDay"+(ready?" ready":"")+(done?" claimed":""),`aria-pressed="${i===focus}" aria-label="День ${d+1} · ${name} · ${info}${done?" · Получено":ready?" · Доступно":""}"`);
  }).join("");
- const subtitle=complete?"Все дары получены":start?"День "+Math.min(3,today()-start+1)+" из 3":tab?"Осталось "+num(goal-v.total)+" ₽":"За любую покупку";
- const note=start?"Новый день в 00:00 UTC. Дары не сгорают.":"Платежи суммируются. У каждой вкладки свои три дня.";
+ const wait=start+focus%3-today();
+ const note=!start?(tab?"До открытия ещё "+num(goal-v.total)+" ₽":"Откроется после любого пополнения"):
+   complete?"Все три дара получены":taken?"Дар уже получен":available?"Можно забрать сейчас":(wait===1?"Завтра":"Через два дня")+" в 00:00 UTC";
+ const next=ids.find(firstReady);
+ const action=!start?button("treasury","Пополнить бесплатно"):
+   available?button("firstTake:"+focus,"Забрать дар"):
+   next!==undefined?button("previewFirst:"+next,"К награде дня "+(1+next%3)):button("close","Готово");
  modal("Первый платёж",`<section class="firstPay" data-tab="${tab}">
-  <div class="firstBanner"><span>Дары короны<small>${subtitle}</small></span></div>
-  <div class="firstTabs">${tabs}</div>${rows}
+  <div class="firstTabs">${tabs}</div>
+  <div class="giftStage">
+   <div class="giftShow">${artwork}</div>
+   <div class="giftName" aria-live="polite"><strong>${title}</strong><span>${detail}</span></div>
+  </div>
+  <div class="giftSteps">${days}</div>
   <p role="status">${message||note}</p>
-  ${!start?button("treasury","К пополнению · Бесплатно","primary"):button("close","Готово","line")}
+  <div class="giftAction">${action}</div>
  </section>`);
+}
+function previewFirst(i){
+ if(firstPrizes[i])firstPay(Math.floor(i/3),"",i);
 }
 function firstTake(i){
  const r=firstPrizes[i],tab=Math.floor(i/3);
