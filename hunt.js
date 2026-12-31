@@ -146,6 +146,7 @@ function bolt(action) {
       const j=wins%5===0?1:0;
       s.growth.books[j]++;prize=manuals[j];
     }
+    prize+=" · "+denHunt(s,wins);
     if(i===today()%3 && s.growth.huntDay<today()){
       s.growth.huntDay=today();s.growth.books[2]++;s.growth.tickets+=3;
       prize+=" · Событие дня · Трактат мастера и 3 билета";

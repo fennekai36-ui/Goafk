@@ -29,7 +29,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     p.goto(url)
     if len(sys.argv)==1 or url.startswith("https://"):
         p.evaluate("""async () => {
-          for(const name of ["campaign-icons","battle-banner","afk-open","afk-shut","afk-loot","atlas","lords","disciplines","tide","frost","lelia","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts","titans","heirlooms","battlecourt","heroes",...Array.from({length:5},(_,i)=>"battlers"+i),...Array.from({length:9},(_,i)=>"gear-"+i)]){
+          for(const name of ["evo0","evo1","evo2","evo3","groves","kennel","campaign-icons","battle-banner","afk-open","afk-shut","afk-loot","atlas","lords","disciplines","tide","frost","lelia","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts","titans","heirlooms","battlecourt","heroes",...Array.from({length:5},(_,i)=>"battlers"+i),...Array.from({length:9},(_,i)=>"gear-"+i)]){
             const img=new Image()
             img.src="art/"+name+".webp"
             await img.decode()
@@ -884,6 +884,50 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     check('s.war.dust===preview.rare.dust && s.chest.seed===preview.rare.seed && s.growth.books[1]===1+preview.rare.books')
     check('chestLimit(parseSave(JSON.stringify(s)))===510 && idleReward(s,s.idle+600*60000).minutes===510')
     check('document.querySelector("[data-a=collect]").disabled')
+    # Sanctuary. Exercise legacy import, families, upgrades and one-time rewards.
+    p.evaluate("""() => {
+      const verify=(ok,msg)=>{if(!ok)throw Error(msg)}
+      dialog.close();Object.assign(s,newGame(),{level:160,sound:false});leave()
+      const v=s.vault,d=den()
+      v.levels.fill(49);v.stock.fill(5000);v.active=0
+      const old=JSON.parse(JSON.stringify(s));delete old.vault.den
+      verify(parseSave(JSON.stringify(old)).vault.levels[0]===49,'migration')
+      petTrain(0);verify(v.levels[0]===49,'requires hearts')
+      d.stock.fill(200);petTrain(0,10)
+      verify(v.levels[0]===50&&d.stock[1]===198,'evolution')
+      animal(0).shards=10;wildActions.raise(0)
+      verify(animal(0).rank===1&&animal(0).shards===5,'rank')
+      growTree(0,1);verify(animal(0).tree[1]===0,'tree order')
+      growTree(0,0);growTree(0,1);wildActions.learn(0,2)
+      verify(animal(0).tree[1]===1&&animal(0).skills[2]===1,'skills')
+      d.bag[0]=3;consumeKit(0,0,true);swapGear(0,0,3)
+      verify(!d.bag[0]&&!d.bag[3]&&animal(0).gear[0]===3,'merge')
+      assignPet(0,1,10);assignPet(0,2,15);wildActions.remember(0,0)
+      verify(packLinks(packIds(s)).join()==='0,5','links')
+      incubate(0,0,0,1);hatch(0);verify(d.nests[0]&&!d.eggs[0],'early egg')
+      sendBeasts(0,0,0,0,1,2,3);arrive(0)
+      verify(d.trip&&parseSave(JSON.stringify(s)).vault.den.trip.ids.join()==='1,2,3','trip')
+      assignPet(0,1,1);verify(d.support[0]===10,'busy')
+      d.nests[0].roll=9999;d.nests[0].end=0;hatch(0);hatch(0)
+      verify(animal(0).shards===10&&!d.nests[0],'egg once')
+      d.trip.roll=0;d.trip.end=0;arrive(0);arrive(0)
+      verify(d.marks[0]===1&&d.runs===1&&d.log,'settle')
+      const stageBefore=s.stage
+      wildActions.challenge(0);clearInterval(loop);fight.enemy=1;tick()
+      verify(!fight&&d.wins[0]===1&&!d.marks[0]&&s.stage===stageBefore,'primal')
+      d.support=[-1,-1]
+      for(let i=0;i<20;i++){
+        v.active=i;start(0);clearInterval(loop)
+        const f=fight;f.enemy=f.e.health=1e8
+        for(let turn=0;turn<8;turn++){f.turn=turn;petTurn(f)}
+        verify(f.pack.casts>=1&&Number.isFinite(f.enemy),'finisher '+i)
+        leave()
+      }
+      verify(parseSave(JSON.stringify(s)).vault.den.wins[0]===1,'den import')
+      d.bag[0]=-1
+      try{parseSave(JSON.stringify(s))}catch(e){return}
+      throw Error('invalid kit')
+    }""")
     if len(sys.argv)>1 and not url.startswith("https://"):
         server.shutdown()
         server.server_close()

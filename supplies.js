@@ -9,14 +9,14 @@ const jobsBoard=[
   [["Мастер арсенала","Добудьте вещи в бою или рейде",6,8,12],["В яблочко","Нанесите критические удары",8,5,11],["Ударная группа","Сыграйте карты спутников",7,5,9]]
 ];
 function newVault(){
-  return {stock:[2,0,5,2,2,2,2],levels:Array(20).fill(0),guard:Array(20).fill(0),active:-1,path:0,
+  return {den:newDen(),stock:[2,0,5,2,2,2,2],levels:Array(20).fill(0),guard:Array(20).fill(0),active:-1,path:0,
     seed:Math.floor(Math.random()*1e8),epoch:periodId(),counts:Array(9).fill(0),taken:[0,0,0]};
 }
 function readVault(v,check,int){
   const vec=(a,n,max)=>{check(Array.isArray(a)&&a.length===n);return a.map(x=>int(x,max))};
   const active=int(v?.active,19,-1),levels=vec(v.levels,20);
   check(active<0||levels[active]>0);
-  return {active,levels,guard:vec(v.guard,20,1),stock:vec(v.stock,7),path:int(v.path,3),seed:int(v.seed,99999999),
+  return {den:readDen(v.den,levels,active,check,int),active,levels,guard:vec(v.guard,20,1),stock:vec(v.stock,7),path:int(v.path,3),seed:int(v.seed,99999999),
     epoch:int(v.epoch),counts:vec(v.counts,9),taken:vec(v.taken,3,1)};
 }
 function rotateJobs(v){
@@ -59,7 +59,7 @@ function tasks(){
         <div class="exp"><i style="width:${val*100/n}%"></i></div></div></div>
         <div>${relic(9)} 1 ${relic(11)} 2 ${gem} 3 ${v.taken[i]?icon("circle-check"):button("claim:"+(3*v.epoch+i),"Забрать","",val<n?"disabled":"")}</div></div>`;
     }).join("")}
-    <p>За все три задания — ${relic(10)} Кодекс мастера. Невостребованные награды сгорают при смене.</p>
+    <p>За все три задания — ${relic(10)} Кодекс мастера и катализатор жизни. Невостребованные награды сгорают при смене.</p>
     ${button("hunts",s.trailRun?"Продолжить охоту":"Охота дня","line")}
     <div class="row">${icon("users-round")}<div>Гильдия · ур. ${s.guild}<p>+${6*(20+s.chest.level)} золота в час</p></div>${button("guild",gem+guildCost())}</div>`);
 }
@@ -69,7 +69,7 @@ function claim(code){
   const i=code%3,[,,key,n]=jobList(v)[i];
   if(v.taken[i]||v.counts[key]<n)return;
   v.taken[i]=1;v.stock[0]++;v.stock[2]+=2;s.profile.diamonds+=3;
-  if(v.taken.every(Boolean))v.stock[1]++;
+  if(v.taken.every(Boolean)){v.stock[1]++;v.den.stock[5]++}
   update(tasks);
 }
 function goodsTabs(isLoot){
@@ -78,7 +78,7 @@ function goodsTabs(isLoot){
 function supplies(){
   const c=s.company,g=s.growth;
   const stock=goods.map((label,j)=>[label,s.vault.stock[j],relic(j+9),j<2?"skills":j===2?"pets":"pets:"+(j-3)*5]);
-  stock.push(...talentBooks.map((name,i)=>[name,s.talentBooks[i],talentArt(i),"mastery:"+(8*i)]),
+  stock.push(...denLoot(),...talentBooks.map((name,i)=>[name,s.talentBooks[i],talentArt(i),"mastery:"+(8*i)]),
     ...manuals.map((label,i)=>[label,g.books[i],sigil(i+8),"scribe"]),
     ["Звёздная пыль",s.war.dust,heirArt(46),"warHall"],["Ядро разлома",s.war.cores,heirArt(47),"worldBoss"],
     ["Металл",s.bag.metal,icon("anvil"),"hero"],["Печати",c.seals,icon("sparkles"),"altar"],

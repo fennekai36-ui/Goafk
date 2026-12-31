@@ -118,6 +118,7 @@ let currentHour;
 function clock() {
   const hour=Math.floor(Date.now()/3600000);
   if(hour!==currentHour){currentHour=hour;atmosphere();header()}
+  if(dialog.open)wildClock();
   const view=dialog.open&&$("#jobClock");
   if(rotateJobs(s.vault)){save();header();if(view)tasks()}
   else if(view)view.textContent=jobClock();
@@ -282,7 +283,7 @@ function start(n, arena = 0, trip = null, echo=false, towerEnemyData=null) {
     arena,
     e,
     a,
-    trip,isEcho:echo,tower:!!towerEnemyData,
+    trip,isEcho:echo,tower:!!towerEnemyData&&!e.primal,
     hp: trip ? Math.ceil((a.health * trip.vitality) / 1000) : a.health,
     enemy: e.health,
     poison: 0, regen: 0, chain: 0,
@@ -300,7 +301,7 @@ function start(n, arena = 0, trip = null, echo=false, towerEnemyData=null) {
   skyFor(trip ? tripRegion(trip) : arena ? -1 : locate(n).chapter);
   if(fight.tower)$("#sky").className="towerSky zone"+e.zone;
   stage.innerHTML = `<section class="battle">
- <div class="row">${tiny("leave", "x", "Отступить")}<strong>${fight.tower?"Башня · этаж "+e.floor:trip ? tripTitle(trip) : echo?"Эхо стражей":arena ? "Арена" : chapters[locate(n).chapter].name+" · "+(locate(n).index+1)+"/"+locate(n).length}</strong>${tiny("pause", "pause", "Пауза")}</div>
+ <div class="row">${tiny("leave", "x", "Отступить")}<strong>${e.primal?"Первозверь · "+(e.depth+1):fight.tower?"Башня · этаж "+e.floor:trip ? tripTitle(trip) : echo?"Эхо стражей":arena ? "Арена" : chapters[locate(n).chapter].name+" · "+(locate(n).index+1)+"/"+locate(n).length}</strong>${tiny("pause", "pause", "Пауза")}</div>
  <div class="duel">
  ${[s.profile.nickname, e.name].map((name, i) => `<div class="fighter" id="f${i}"><div class="photo ${i ? "foe" : ""}" style="${i ? portraitFor(e) : "background-image:url(" + portrait() + ")"}">${!i&&s.vault.active>=0?`<span class="petBadge" title="${petNames[s.vault.active]}">${petFace(s.vault.active)}<small></small></span>`:""}</div><h3>${esc(name)}</h3><div class="meter"><i></i><b></b></div></div>`).join('<span class="vs">' + icon("swords") + "</span>")}
  </div><div class="intent"></div><div class="trait">${traits[e.id][0]} · ${traits[e.id][1]}${condition(e)}</div><div id="combatLog" role="status"></div>
@@ -317,7 +318,7 @@ function renderFight(msg) {
   const f = fight;
   renderHand(f);
   const marker=$(".petBadge small");
-  if(marker)marker.textContent=f.turn%4?4-f.turn%4:"✦";
+  if(marker)showPetStatus(marker,f);
   [f.hp, f.enemy].forEach((value, i) => {
     const max = i ? f.e.health : f.a.health;
     $("#f" + i + " .meter i").style.width = (100 * value) / max + "%";
@@ -434,7 +435,8 @@ function tick() {
               : 1),
     );
   if(crit)countJob(s,8);
-  const dmg=talentStrike(f,landDamage(f,raw),crit);
+  const dmg=talentStrike(f,landDamage(f,Math.ceil(raw*(f.fracture?1.25:1))),crit);
+  if(f.fracture)f.fracture--;
   f.mark = false;
   const fire = f.burn ? Math.ceil(f.a.attack * .7*(1+talentRatio(s,4))) : 0;
   const venom = f.poison ? Math.ceil(f.a.attack*55/100*(1+talentRatio(s,19))) : 0;
@@ -499,6 +501,8 @@ function tick() {
     f.chain--;
     taken=Math.ceil(taken/2);
   }
+  taken=packDefend(f,taken,heavy);
+  if(!f.enemy)return finish(true);
   const absorbed = Math.min(taken,f.barrier);
   f.barrier -= absorbed;
   taken -= absorbed;
@@ -513,6 +517,7 @@ function tick() {
     f.cast = "Аурия · Возвращение к жизни";
   }
   revivePhoenix(f);
+  if(!f.hp&&f.ember){f.hp=Math.ceil(f.a.health*f.ember);f.ember=0;f.cast="Возрождение феникса"}
   if(f.hp&&taken&&s.mastery[11]){
     hit(1,Math.ceil(f.a.attack*talentRatio(s,11)));
     if(!f.enemy)return finish(true);
@@ -532,6 +537,7 @@ function finish(win) {
   clearInterval(loop);
   f.done = true;
   logFight(f,win);
+  if(f.e.primal)return finishPrimal(f,win);
   if (win) earnBond(s.company.team,1);
   if (win && !f.arena) s.kills[f.e.id]++;
   if(win)recordPatron(f);
@@ -587,6 +593,7 @@ function act(k, i) {
       return;
     }
     if (k === "leave") {
+      if(fight.e.primal){const m=fight.e.map;leave();lands(s.vault.active,m);return}
       if(fight.tower){leave();tower();return}
       if(fight.isEcho){leave();echoes();return}
       const trip = fight.trip;
@@ -768,6 +775,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-a]");
   if (!b) return;
   const [k, i] = b.dataset.a.split(":");
+  if(k==="wild" && dialog.open){const [_,key,...args]=b.dataset.a.split(":");wildActions[key]?.(...args.map(Number));sound();return}
   if(b.classList.contains("cityPin"))pressBuilding(b,()=>act(k,Number(i)));
   else act(k, Number(i));
   sound();

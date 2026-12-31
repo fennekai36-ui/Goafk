@@ -132,6 +132,7 @@ function migrate(state) {
   state.jewels??=newJewels();
   state.capital??=newCapital();
   state.vault??=newVault();
+  state.vault.den??=newDen();
   expandLessons(state.growth);
   state.hunts ??= [0,0,0];
   state.badge ??= 3;
@@ -195,13 +196,13 @@ function stats(s) {
   attributes[2]+=s.mastery[9]*talentData[9][2]+stones[7];
   attributes[3]+=stones[4];
   const [str, hp, armor, dex] = attributes;
-  const party=partyBoost(s);
+  const party=partyBoost(s), bond=packBond(s);
   const attack = Math.round(
-    (17 + str * 0.52 + s.forge * 5 + stones[0]) * (1+party.damage/100) *
+    (bond.atk + 17 + str * 0.52 + s.forge * 5 + stones[0]) * (1+party.damage/100) *
       (1 + s.skills[0] * 0.08 + s.north.ranks[1] * 0.03 + talentRatio(s,0) + trophies(s) * 0.04),
   );
   const health = Math.round(
-    (145 + hp * 3 + s.forge * 12 + stones[5]) * (1+party.life/100) *
+    (bond.hp + 145 + hp * 3 + s.forge * 12 + stones[5]) * (1+party.life/100) *
       (1 + s.skills[1] * 0.1 + s.north.ranks[0] * 0.04 + talentRatio(s,8) + trophies(s) * 0.04),
   );
   const rawCrit = (
@@ -338,6 +339,9 @@ function victory(s, stage, arena) {
   if(fresh&&locate(stage).boss){
     s.talentBooks=s.talentBooks.map(n=>n+2);
     study+=" · По 2 книги каждой ветки";
+    const egg=Math.min(4,Math.floor(locate(stage).chapter/5));
+    s.vault.den.eggs[egg]++;s.vault.den.stock[1]+=2;
+    study+=" · Сердце первозверя ×2 · "+eggTypes[egg]+" яйцо";
     s.vault.stock[1]++;s.vault.stock[3+s.vault.path]+=3;
     study+=" · Кодекс мастера · "+goods[3+s.vault.path]+" ×3";
   }
