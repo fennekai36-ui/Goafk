@@ -57,6 +57,7 @@ function readWar(w,c,check,int){
    const unit=u=>{
      const x={i:int(u.i,allies.length-1,-1)};
      for(const k of ["max","hp","atk","skill","level","energy","shield","ice","weak","mark","dot","ticks","source","dealt","aid","casts"])x[k]=int(u[k]);
+     for(const k of ["taken","blocks","kills"])x[k]=int(u[k]??0);
      check(x.hp<=x.max&&x.max>0&&x.energy<=100);
      return x;
    };
@@ -138,7 +139,7 @@ function warUnit(i,enemyRank=null){
  const scale=enemyRank===null?1:.78+.055*enemyRank+.001*enemyRank**2;
  const max=Math.round(([345,560,365,435,320,390][r]+f.life*3)*scale);
  const atk=Math.round(([62,37,42,58,56,49][r]+f.force*1.4)*scale);
- return {i,max,hp:max,atk,level,skill:f.skill+level*6,energy:0,shield:0,ice:0,weak:0,mark:0,dot:0,ticks:0,source:0,dealt:0,aid:0,casts:0};
+ return {i,max,hp:max,atk,level,skill:f.skill+level*6,energy:0,shield:0,ice:0,weak:0,mark:0,dot:0,ticks:0,source:0,dealt:0,taken:0,blocks:0,kills:0,aid:0,casts:0};
 }
 function warEnemies(rank){
  const groups=[[10,4,0,2,6],[10,13,9,14,17],[23,21,18,19,26],[28,30,31,29,35],[38,36,37,41,45]];
@@ -162,8 +163,9 @@ function warHit(a,u,n,b){
  let damage=Math.ceil(n*(weak?1.5:1)*(1+u.mark/100));
  u.mark=0;
  const block=boss&&weak&&b.boss===3?0:Math.min(damage,u.shield);
- u.shield-=block;
+ u.shield-=block;u.blocks+=block;
  damage=Math.min(u.hp,damage-block);
+ u.taken+=damage;if(u.hp===damage)a.kills++;
  u.hp-=damage;a.dealt+=damage;u.lost=(u.lost||0)+damage;
  if(!boss)u.energy=Math.min(100,u.energy+10);
 }
@@ -261,22 +263,45 @@ function titanMove(b){
  for(const u of targets)warHit(a,u,atk,b);
  b.log.push(titans[b.boss][1]+" · "+targets.map(warName).join(", "));
 }
-function warRound(b){
+function warRound(b,frames){
  b.log=[];
  for(const u of [...b.us,...b.foes]){u.lost=0;u.gained=0;u.fired=false}
  const raid=b.boss>=0;
+ // Capture actual action order and state changes for playback only, outside the save.
+ const all=[...b.us,...b.foes];
+ function action(unit,run,tick=false){
+   if(!frames)return run();
+   const before=all.map(u=>({...u}));
+   run();
+   const changes=[];
+   all.forEach((u,index)=>{
+     const prev=before[index];
+     if(["hp","shield","ice","energy","dot","weak","mark","casts","taken","aid"].some(k=>prev[k]!==u[k])){
+       changes.push({index,after:{...u},damage:u.taken-prev.taken,heal:u.hp-prev.hp+u.taken-prev.taken,blocked:u.blocks-prev.blocks});
+     }
+   });
+   const actor=all.indexOf(unit);
+   if(changes.length)frames.push({actor,changes,tick,ultimate:!tick&&unit.casts>before[actor].casts});
+ }
+ function move(ours,j){
+   const u=(ours?b.us:b.foes)[j];
+   if(u.hp)action(u,()=>warMove(b,ours,j));
+ }
  for(const [team,other] of [[b.us,b.foes],[b.foes,b.us]]){
    for(const u of living(team))if(u.dot){
-     warHit(other[u.source]||other[0],u,u.dot,b);
-     if(--u.ticks<=0)u.dot=0;
+     const source=other[u.source]||other[0];
+     action(source,()=>{
+       warHit(source,u,u.dot,b);
+       if(--u.ticks<=0)u.dot=0;
+     },true);
    }
  }
  for(let j=0;j<5;j++){
-   if(!raid&&b.turn%2)warMove(b,false,j);
-   warMove(b,true,j);
-   if(!raid&&!(b.turn%2))warMove(b,false,j);
+   if(!raid&&b.turn%2)move(false,j);
+   move(true,j);
+   if(!raid&&!(b.turn%2))move(false,j);
  }
- if(raid)titanMove(b);
+ if(raid)action(b.foes[0],()=>titanMove(b));
  b.turn++;
  if(b.boss===3&&b.turn%4===0)b.foes[0].shield=400+100*raidPhase(b);
  return !living(b.us).length||!living(b.foes).length||b.turn>=(raid?12:20);
@@ -399,7 +424,7 @@ function raidBook(){
 
 
 let warTimer=0;
-function stopWar(){clearTimeout(warTimer);warTimer=0}
+function stopWar(){clearTimeout(warTimer);warTimer=0;stopPlayback()}
 function warStart(mode){
  resetRaid();
  const w=s.war,raid=mode===1;
@@ -419,6 +444,7 @@ function warScreen(){
  const b=s.war.battle;
  if(!b)return;
  raidView=b.boss>=0;
+ if(!raidView)return leagueScreen(b);
  const row=(ours,rear)=>{
    const team=ours?b.us:b.foes;
    return `<div class="warRow">${team.map((u,j)=>{
@@ -444,6 +470,7 @@ function warStep(advance){
  resetRaid();
  const b=s.war.battle;
  if(!b)return warHub(raidView);
+ if(b.boss<0)return playLeague(b,advance);
  if(!warRound(b)){
    if(typeof advance==="function")warTimer=setTimeout(advance,1550);
    return update(warScreen);
@@ -454,6 +481,7 @@ function warResult(b){
  stopWar();
  if(s.war.battle!==b)return;
  const {dust,cores,seals,xp}=settleWar(b);
+ if(b.boss<0)return leagueResult(b,dust,seals,xp);
  const raid=b.boss>=0;
  update(()=>modal(raid?"Урон · "+num(warTotal(b)):living(b.foes).length?"Отступление":"Победа",
  `<div class="warStock">${heirArt(46)} +${dust} ${heirArt(47)} +${cores} ${icon("sparkles")} +${seals}</div>
@@ -479,7 +507,7 @@ const warActions={
  warHall:()=>warHub(false),worldBoss:()=>warHub(true),raidBook,warGuide,heirloom,forgeHeir,warPick,warSwap,warScout,
  warSet:i=>{s.war.slot=i;update(()=>warHub(raidView))},
  warFill:()=>{s.war.sets[s.war.slot]=[];warHub(raidView)},
- warStart,warStep,warExit,warAuto,warResume:warScreen,
+ warStart,warStep,warExit,warAuto,warResume:warScreen,skipVolley,pauseVolley,tempo,
  warRetreat:()=>{resetRaid();if(s.war.battle)warResult(s.war.battle);else warHub(true)},
  warHold:i=>{const b=s.war.battle;b.hold[i]=!b.hold[i];update(warScreen)},
  warTarget:i=>{const b=s.war.battle;b.target=b.target===i?-1:i;update(warScreen)}

@@ -177,7 +177,7 @@ function showHero(index){
     <div class="stats">${labels.map((k,i)=>`<span>${k}<b>${values[i]}</b></span>`).join("")}</div>`;
   const title=`<span class="heroTitle"><b>${esc(s.profile.nickname)}</b><small>Ур. ${s.level} · БР ${num(a.power)}</small><span class="exp" title="${s.xp} / ${needed(s.level)} XP"><i style="width:${100*s.xp/needed(s.level)}%"></i></span></span>`;
   modal(title,`<div class="character">
-    <div class="doll ${s.profile.gender}"><div>${cells.slice(0,5).join("")}</div><div>${cells.slice(5).join("")}${petSlot()}</div></div>
+    <div class="doll ${s.profile.gender}">${modelArt()}${button("dressing",icon("user-round")+"Облик","dressIcon")}<div>${cells.slice(0,5).join("")}</div><div>${cells.slice(5).join("")}${petSlot()}</div></div>
     <div class="sheet">${index<0?statsView:slotView(index)}</div></div>`,index<0?"":"hero",true);
 }
 function slotView(i){
@@ -753,6 +753,7 @@ function act(k, i) {
       update(forge);
     },
     ...warActions,
+    ...dressActions,
     ...jewelActions,
     ...capitalActions,
     ...growthActions,

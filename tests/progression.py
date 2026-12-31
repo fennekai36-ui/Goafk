@@ -1,8 +1,14 @@
 """Regression tests for the long campaign and the persistent idle systems."""
 from playwright.sync_api import sync_playwright
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from shutil import copyfile
 import sys
 
-with sync_playwright() as pw:
+with TemporaryDirectory() as offline, sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium')
     p = browser.new_page(viewport={'width':390,'height':691})
     errors=[]
@@ -13,11 +19,17 @@ with sync_playwright() as pw:
             url=sys.argv[1]
         else:
             p.set_default_navigation_timeout(90000)
-            p.route('**/*',lambda route:route.fulfill(path=sys.argv[1],content_type='text/html') if route.request.resource_type=='document' else route.abort())
+            # Test the actual standalone file in an empty directory without network access.
+            bundle=Path(offline)/"Goafk.html"
+            copyfile(sys.argv[1],bundle)
+            server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=offline))
+            Thread(target=server.serve_forever,daemon=True).start()
+            url=f"http://127.0.0.1:{server.server_port}/Goafk.html"
+            p.route("**/*",lambda route:route.continue_() if route.request.url==url else route.abort())
     p.goto(url)
     if len(sys.argv)==1 or url.startswith("https://"):
         p.evaluate("""async () => {
-          for(const name of ["atlas","lords","disciplines","tide","frost","lelia","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts","titans","heirlooms",...Array.from({length:9},(_,i)=>"gear-"+i)]){
+          for(const name of ["atlas","lords","disciplines","tide","frost","lelia","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts","titans","heirlooms","battlecourt","costume0","costume1",...Array.from({length:5},(_,i)=>"battlers"+i),...Array.from({length:9},(_,i)=>"gear-"+i)]){
             const img=new Image()
             img.src="art/"+name+".webp"
             await img.decode()
@@ -794,5 +806,65 @@ with sync_playwright() as pw:
     }""")
     click('heirloom:45')
     check('dialog.innerText.includes("Сердце вечной мерзлоты")')
+    # Costumes affect appearance alone and survive a save round-trip.
+    p.evaluate("""() => {
+      Object.assign(s,newGame())
+      s.bag.equipped=itemTypes.map((_,i)=>makeGear(20,i))
+      s.bag.equipped.forEach(it=>discover(s,it))
+      hero()
+    }""")
+    click('dressing')
+    click('styleSet:20')
+    click('visor')
+    click('keepLook')
+    check('s.look.hidden&&s.look.locked.every(n=>n===20)')
+    p.evaluate("""() => {
+      const verify=(ok,msg)=>{if(!ok)throw Error(msg)}
+      const original=stats(s).power
+      const old=JSON.parse(JSON.stringify(s))
+      delete old.look
+      verify(parseSave(JSON.stringify(old)).look.locked===null,'appearance migration')
+      for(const gender of ['male','female']){
+        s.profile.gender=gender
+        for(let i=0;i<9;i++){
+          const set=currentLook(),before=modelArt(set,false)
+          set[i]=41
+          verify(before!==modelArt(set,false),'layer '+i)
+        }
+        hero()
+        verify(dialog.querySelector('.outfit.'+gender)&&dialog.scrollWidth<=dialog.clientWidth,'model')
+      }
+      const view=modelArt()
+      s.bag.equipped=itemTypes.map((_,i)=>makeGear(41,i))
+      verify(modelArt()===view&&stats(s).power>original,'independent gear')
+      const file=parseSave(JSON.stringify(s))
+      verify(file.look.locked[0]===20&&file.look.hidden,'saved style')
+      const power=stats(s).power
+      dressing();applyLook(false)
+      verify(view!==modelArt()&&!s.look.locked&&power===stats(s).power,'follow equipment')
+      verify(new Set(allies.map((_,i)=>miniature(i))).size===46,'sprites')
+      s.company.copies.fill(1)
+      s.war.sets[0]=[1,3,45,2,5]
+      warStart(0)
+      const b=s.war.battle
+      b.us[2].energy=100;b.foes[0].dot=5;b.foes[0].ticks=2
+      const sim=structuredClone(b),frames=[]
+      warRound(sim,frames)
+      verify(frames.some(f=>f.ultimate&&f.actor===2)&&frames.some(f=>f.tick),'timeline')
+      verify(sim.foes.reduce((v,u)=>v+u.taken,0)===warTotal(sim),'damage report')
+      verify(parseSave(JSON.stringify(s)).war.battle.us[0].taken===0,'round trip')
+      verify(dialog.querySelectorAll('.court .combatant').length===10,'formation')
+    }""")
+    click('warStep')
+    click('pauseVolley')
+    check('volley.paused')
+    click('skipVolley')
+    check('!volley&&s.war.battle.turn===1&&dialog.querySelector(".frozen")!==null')
+    click('warExit')
+    click('warRetreat')
+    check('dialog.querySelectorAll(".scoreTable").length===2')
+    if len(sys.argv)>1 and not url.startswith("https://"):
+        server.shutdown()
+        server.server_close()
     assert not errors,errors
     print('Progression OK')

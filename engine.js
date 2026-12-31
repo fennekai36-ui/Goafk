@@ -79,6 +79,7 @@ function newGame() {
   return {
     profile: profile || { gender: "male", nickname: "Странник", diamonds: 0 },
     gearVersion: 1,
+    look:newLook(),
     bag: loadInventory(),
     hunts: [0,0,0], badge: 3, trailRun: null,
     company: newCompany(), war:newWar(), capital:newCapital(),jewels:newJewels(),
@@ -145,6 +146,7 @@ function migrate(state) {
     state.collection = [];
   }
   migrateGear(state);
+  state.look??=newLook();
   state.mastery=expandMastery(state.mastery);
   state.talentBooks??=[3,3,3];
   state.studyPath??=0;
@@ -486,5 +488,6 @@ function parseSave(raw) {
     }
     check(unspent(state) >= 0);
   }
+  state.look=readLook(data.look,state,check,integer);
   return migrate(state);
 }
