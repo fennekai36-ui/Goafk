@@ -80,7 +80,7 @@ function newGame() {
     profile: profile || { gender: "male", nickname: "Странник", diamonds: 0 },
     gearVersion: 1,
     bag: loadInventory(),
-    hunts: [0,0,0], badge: 3, trailRun: null,
+    chase:newChase(),hunts: [0,0,0], badge: 3, trailRun: null,
     company: newCompany(), war:newWar(), capital:newCapital(),chest:newChest(),jewels:newJewels(),
     north: newNorth(),
     growth: newGrowth(),vault:newVault(),
@@ -134,6 +134,7 @@ function migrate(state) {
   state.vault??=newVault();
   state.vault.den??=newDen();
   expandLessons(state.growth);
+  state.chase??=newChase();
   state.hunts ??= [0,0,0];
   state.badge ??= 3;
   state.trailRun ??= null;
@@ -444,13 +445,21 @@ function parseSave(raw) {
     state.hunts=data.hunts.map(n=>integer(n));
     state.badge=integer(data.badge,3);
     check(state.badge===3 || state.hunts[state.badge]>=3);
+    if(data.chase){
+      const {stamp,wins,best}=data.chase;
+      state.chase={stamp:integer(stamp),wins:integer(wins),best:integer(best,30)};
+    }
     if(data.trailRun!=null) {
-      const i=integer(data.trailRun.i,2);
-      const history=data.trailRun.history;
-      check(typeof history==="string" && /^[012]{0,7}$/.test(history));
-      const h=replayHunt(i,history,state.hunts);
-      check(h && h.hp && h.hearts);
-      state.trailRun={i,history};
+      const i=integer(data.trailRun.i,2),history=data.trailRun.history;
+      const run={i,history};
+      check(typeof history==="string");
+      if(data.trailRun.day!==undefined){
+        run.day=integer(data.trailRun.day);
+        check(i===run.day%3&&/^[0-6]{0,32}$/.test(history));
+      }else check(/^[012]{0,7}$/.test(history));
+      const h=readHunt(run,state.hunts);
+      check(h&&(h.camp||h.hp&&h.hearts&&h.turn<h.path.length));
+      state.trailRun=run;
     }
   }
   if (data.company !== undefined) state.company = validateCompany(data.company, check, integer);

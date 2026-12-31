@@ -118,7 +118,7 @@ let currentHour;
 function clock() {
   const hour=Math.floor(Date.now()/3600000);
   if(hour!==currentHour){currentHour=hour;atmosphere();header()}
-  if(dialog.open){wildClock();tickCalendar()}
+  if(dialog.open){wildClock();tickCalendar();huntClockTick()}
   const view=dialog.open&&$("#jobClock");
   if(rotateJobs(s.vault)){save();header();if(view)tasks()}
   else if(view)view.textContent=jobClock();
@@ -613,7 +613,7 @@ function act(k, i) {
     return;
   }
   const actions = {
-    realm, hunts: huntBoard, track, bolt, abandon, badges, badge,
+    realm, hunts: huntBoard, track, bolt, abandon, chaseStart, chaseBrief, huntStop, scoutMove, badges, badge,
     company, altar, odds, invoke, skipRite, school, inspectAlly, swap, lead, squads, storeTeam, recall,
     tourney, enterMatch, chooseUnit, challenge, retireMatch,
     north, rebuild, assign,

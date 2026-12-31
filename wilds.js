@@ -77,7 +77,11 @@ function denHunt(state,wins){
   d.stock[k]++;d.stock[0]++;
   if(v.active>=0)d.pets[v.active].shards+=2;
   if(wins%3===0)d.eggs[0]++;
-  return [beastDrop(d,Math.min(5,Math.floor(wins/10))),denGoods[k],"Эссенция",v.active>=0?petNames[v.active]+" ×2":"",wins%3===0?"Лесное яйцо":""].filter(Boolean).join(" · ");
+  const gear=beastDrop(d,Math.min(5,Math.floor(wins/10)));
+  const loot=[[trailArt(4+gearKinds.findIndex(name=>gear.startsWith(name))),gear],[trailArt(8+k),denGoods[k]],[trailArt(8),"Эссенция зверя"]];
+  if(v.active>=0)loot.push([petFace(v.active),petNames[v.active]+" · осколки ×2"]);
+  if(wins%3===0)loot.push([trailArt(2),"Лесное яйцо"]);
+  return loot;
 }
 function trailChance(ids,map,plan,time){
   const score=ids.reduce((n,id)=>n+Math.log2(1+beastStats(s,id).power/300)*3+(petPath(id)===affinities[map]?8:0),0);

@@ -330,7 +330,7 @@ function shortcuts(){
     ["events","События",canCollectTower()],
     ["mailbox","Почта",c.floor>=10*c.mail],
     ["calendar","Календарь",c.stamp<today()],
-    ["hunts","Охота",s.trailRun]
+    ["hunts","Охота",s.trailRun||s.growth.huntDay<today()]
   ].map(([a,label,ready],i)=>button(a,campaignIcon(i)+"<span>"+label+"</span>",
     "quickAction"+(ready?" dot":""),`aria-label="${label}${ready?" · доступно":""}"`)).join("");
 }
