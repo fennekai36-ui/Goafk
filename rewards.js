@@ -36,7 +36,8 @@ function onlineTick(flush=false){
  if(changed||(flush&&prev!==g.ms)||Math.floor(prev/15000)!==Math.floor(g.ms/15000))save(true);
  if(changed){
    header();
-   if(reset&&dialog.open&&$(".sphereView,.premium,.royalDaily"))treasury();
+   if(reset&&dialog.open&&$(".firstPay"))firstPay(Number($(".firstPay").dataset.tab));
+   else if(reset&&dialog.open&&$(".sphereView,.premium,.royalDaily"))treasury();
    else if(dialog.open&&$(".onlinePanel"))onlinePanel();
    else if(dialog.open&&$(".onlineInvite"))events();
  }
@@ -159,6 +160,7 @@ function treasury(){premiumPage(0)}
 function diamondShop(){
  return `<div class="treasury">
   <div class="redStock">${walletGems()}</div>
+  ${firstReadyTab()>=0?button("firstPay","Первый платёж · Забрать дары","line dot"):""}
   <p>Если синих алмазов не хватает, остаток спишется красными 1 к 1. За товары с красной ценой можно платить только красными.</p>
   <div class="trialTitle"><h3>Тестовое пополнение</h3><small>Цены примерные · без оплаты</small></div>
   <div class="trialPacks">${trialPacks.map(([n,price],i)=>button("trialPack:"+i,redGem+"<b>+"+num(n)+"</b><small>"+(s.star.first&1<<i?"Бонус получен":gem+" +"+num(n))+"</small><s>"+price+" ₽</s><strong>Бесплатно</strong>")).join("")}</div>

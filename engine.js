@@ -128,6 +128,7 @@ function migrate(state) {
     if(state.trip) state.trip=extendTrip(state.trip);
   }
   state.star??=newStar();
+  unlockFirstPay(state.star);
   state.gifts??=newGifts();
   state.war??=newWar();
   delete state.growth.focus;

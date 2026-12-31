@@ -332,7 +332,7 @@ function shortcuts(){
     ["calendar","Календарь",c.stamp<today()],
     ["hunts","Охота",s.trailRun||s.growth.huntDay<today()]
   ].map(([a,label,ready],i)=>button(a,campaignIcon(i)+"<span>"+label+"</span>",
-    "quickAction"+(ready?" dot":""),`aria-label="${label}${ready?" · доступно":""}"`)).join("")+sphereShortcut();
+    "quickAction"+(ready?" dot":""),`aria-label="${label}${ready?" · доступно":""}"`)).join("")+sphereShortcut()+firstPayIcon();
 }
 function celebrate(text){
   const el=document.createElement("div");

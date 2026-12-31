@@ -27,13 +27,14 @@ const offers=[...trialPacks.map(([n,c])=>[n+" красных",c,n]),["Недел
 function newStar(){
  return {total:0,day:0,spent:0,first:0,free:0,paid:0,funds:0,growth:0,conquest:0,daily:0,
   gift:0,instant:0,weekly:0,chase:0,refresh:0,until:[0,0],claimed:[0,0],feed:Array(20).fill(0),
-  choices:Array(5).fill(0),log:[]};
+  choices:Array(5).fill(0),log:[],welcome:[0,0,0],welcomeTaken:0};
 }
 function readStar(raw,check,int){
  const v=newStar();
  if(raw===undefined)return v;
- const max={first:127,free:2**20-1,paid:2**20-1,funds:3,growth:2**30-1,conquest:2**25-1,daily:127};
+ const max={welcomeTaken:511,first:127,free:2**20-1,paid:2**20-1,funds:3,growth:2**30-1,conquest:2**25-1,daily:127};
  for(const k in v){
+  if((k==="welcome"||k==="welcomeTaken")&&raw[k]===undefined)continue;
   if(k==="log"){
    check(Array.isArray(raw.log)&&raw.log.length<=200);
    v.log=raw.log.map(([time,i])=>[int(time),int(i,offers.length-1)]);
@@ -58,6 +59,7 @@ function buyTest(i){
  else v.funds|=1<<(i-9);
  v.spent+=cost;v.total+=cost;
  v.log.unshift([Date.now(),i]);v.log.length=Math.min(200,v.log.length);
+ unlockFirstPay(v);
  s.gifts.paidDay=today();s.gifts.red+=red;s.profile.diamonds+=extra;
  update(()=>premiumPage(i<7?0:i<9?2:i-6));
  if(vip()>before)$(".vipCourt")?.classList.add("rankUp");

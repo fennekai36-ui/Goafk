@@ -3671,3 +3671,41 @@ dialog:has(.premium) .modalHead h2{font-size:clamp(17px,5vw,25px)}
 }
 .player strong>em{font-style:normal}
 .payTabs button{position:relative}.payTabs .dot:after{right:7px;top:3px}.rankDaily .dot:after{right:5px}
+/* Three-day first payment gifts */
+.shortcuts .firstOrb{
+ position:absolute;top:calc(100% + 10px);left:6px;flex-direction:column;gap:3px;
+ background:none;border:0;box-shadow:none;padding:0;width:78px;color:#ffe4a8;font:11px Book;
+ text-shadow:0 1px 3px #000,0 1px 6px black
+}
+.firstOrb i{
+ display:block;width:clamp(42px,7svh,58px);aspect-ratio:1;border:2px solid #e6bf78;border-radius:50%;
+ background:#101f2d url(art/first-payment.webp) 94% center/280% auto no-repeat;
+ box-shadow:0 0 0 2px #241912,0 3px 8px #000a,inset 0 0 7px #281911
+}
+.firstOrb span{background:radial-gradient(ellipse,#09131eee,transparent);white-space:nowrap;line-height:1.55}
+.firstOrb.dot:after{top:0;right:13px}
+dialog:has(.firstPay) .body{padding:0}
+.firstPay{text-align:center;background:linear-gradient(145deg,#172e44,#060e1a);padding-bottom:12px}
+.firstBanner{display:flex;align-items:center;text-align:left;aspect-ratio:3;background:linear-gradient(90deg,#04122199,transparent 65%),url(art/first-payment.webp) center/cover}
+.firstBanner span{padding-left:5%;font:clamp(18px,5.6vw,29px) Book;color:#ffe3a2;text-shadow:0 2px 6px black}
+.firstBanner small{display:block;color:white;font:clamp(11px,3vw,14px) Manrope;margin-top:5px}
+.firstTabs{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:2px;border-block:1px solid #a68a50}
+.firstTabs button{background:#0d1a2a;position:relative;font-size:clamp(11px,3vw,14px);padding:11px 0;border:0;box-shadow:none;border-radius:0}
+.firstTabs .selected{background:linear-gradient(#734329,#371822);color:#ffe49e;box-shadow:inset 0 -2px #ecbf66}
+.firstTabs .dot:after{right:4px;top:4px;width:6px;height:6px}
+.firstDay{display:grid;grid-template-columns:21% 1fr 27%;gap:3%;align-items:center;text-align:left;padding:9px 3%;border-bottom:1px solid #ac92544d}
+.firstDay.active{background:linear-gradient(105deg,#8c542c66,#42312080)}
+.firstDay.done{background:#12373666}
+.firstDay small{color:#97bcd8;font-size:11px}
+.firstDay b{display:block;color:#ffebc5;font:clamp(13px,3.8vw,18px) Book;margin:3px 0}
+.firstDay em{font:12px Manrope;color:#f8bc6d}
+.firstDay button{min-width:0;padding:10px 0;font-size:clamp(11px,3vw,14px);margin:0;gap:3px}
+.firstDay button:disabled{opacity:1;border:0;background:none;color:#b1c6dc;flex-direction:column;box-shadow:none}
+.firstDay.done button{color:#87d9c0}
+.firstArt{display:grid;place-items:center;aspect-ratio:1;max-width:76px;background:radial-gradient(#9563397d,transparent 72%)}
+.firstArt>i,.firstArt .item-art{width:93%;height:auto;aspect-ratio:1;display:block}
+.firstArt .allyFace{border:1px solid #dbb573;border-radius:50%;box-shadow:0 2px 5px #0008}
+.firstPay p{font-size:12px;margin:10px 5%;color:#e1dccd}
+.firstPay>button{margin:0 auto;width:90%;font-size:14px}
+@media(max-height:600px){.firstDay{padding-block:5px}.firstArt{max-width:48px}.firstBanner{aspect-ratio:4}.shortcuts .firstOrb{top:100%}}
+@media(prefers-reduced-motion:no-preference){.firstDay.active .firstArt{animation:astralGlow 2s ease-in-out infinite alternate}}

@@ -13,6 +13,7 @@
 | Питомцы | beasts, menagerie, wilds | 25 | progression |
 | Задания, рюкзак | supplies, rewards | 16, 29 | rewards |
 | VIP, покупки, сфера | patronage, rewards | 29–30 | patronage, sphere |
+| Первый платёж | first-payment, patronage | 31 | firstpay |
 
 Команды из корня проекта
 
