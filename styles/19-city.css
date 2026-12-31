@@ -48,7 +48,7 @@ dialog:has(.cityMap,.spire) .modalHead{padding:5px 10px}
 .cityRow p,.landing p{font-size:13px;margin:6px 0}
 .cityRow small,.landing small{color:#c3d6e0}
 .cityRow button,.streetGrid button{padding:8px;font-size:13px;gap:5px;min-height:42px}
-.cityRow button .talentArt{width:28px}
+.cityRow button .pathBook{width:28px}
 .streetGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .streetGrid button{padding:5px}
 .construction{border-top:1px solid var(--line);margin-top:16px;padding:13px 0 0}

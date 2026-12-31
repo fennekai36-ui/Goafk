@@ -2698,9 +2698,10 @@ dialog:has(.sanctuary,.unveil) .body {padding:0}
 .path1 {--tree:url(art/bastion.webp);--spark:#9de4ff;--glow:#2685ef;--veil:#10233f}
 .path2 {--tree:url(art/huntress.webp);--spark:#caf88a;--glow:#68b434;--veil:#102c24}
 .talentArt {display:block;flex:none;width:40px;aspect-ratio:1;border-radius:50%;background:var(--tree) no-repeat center/305%}
-.lootGrid .talentArt,.bookGuide .talentArt {width:clamp(34px,11vw,56px);border:1px solid var(--spark)}
+.pathBook {display:block;flex:none;width:40px;aspect-ratio:1;background:url(art/tomes.webp) no-repeat center/300% auto;filter:drop-shadow(0 2px 2px #0008)}
+.lootGrid .pathBook {width:clamp(34px,11vw,56px)}
 .bookGuide {text-align:center}
-.bookGuide .talentArt {width:118px;margin:6px auto;box-shadow:0 0 25px color-mix(in srgb,var(--glow) 50%,transparent)}
+.bookGuide .pathBook {width:118px;margin:6px auto;filter:drop-shadow(0 3px 10px var(--veil))}
 dialog:has(.talents) {width:min(97vw,480px);max-height:97svh}
 dialog:has(.talents) .body {padding:0}
 dialog:has(.talents) .modalHead {padding:6px 12px}
@@ -2728,7 +2729,7 @@ dialog:has(.talents) .modalHead {padding:6px 12px}
 .constellation button:hover:enabled {background:none}
 .constellation button:active:enabled {transform:translate(-50%,-50%) scale(.96)}
 .centreTome {left:50%;top:48.13%;width:24%;aspect-ratio:1}
-.centreTome .talentArt {width:100%;box-shadow:0 0 14px var(--glow),inset 0 0 12px #020510;border:1px solid var(--spark)}
+.centreTome .pathBook {width:100%;filter:drop-shadow(0 0 6px var(--glow))}
 .centreTome span {position:absolute;bottom:-7%;left:50%;transform:translateX(-50%);color:#fff3c6;border:1px solid #b7975a;border-radius:12px;padding:1px 9px;background:#09121d;white-space:nowrap;font-size:13px;font-weight:bold}
 .talentNode {width:15%;aspect-ratio:1;color:#e9dfc9}
 .talentMedal {position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#fff1bc,#a57839 48%,#462611 55%,#fff5b0);box-shadow:0 3px 6px #000}
@@ -2814,7 +2815,7 @@ dialog:has(.cityMap,.spire) .modalHead{padding:5px 10px}
 .cityRow p,.landing p{font-size:13px;margin:6px 0}
 .cityRow small,.landing small{color:#c3d6e0}
 .cityRow button,.streetGrid button{padding:8px;font-size:13px;gap:5px;min-height:42px}
-.cityRow button .talentArt{width:28px}
+.cityRow button .pathBook{width:28px}
 .streetGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .streetGrid button{padding:5px}
 .construction{border-top:1px solid var(--line);margin-top:16px;padding:13px 0 0}
@@ -3157,7 +3158,6 @@ dialog:has(.afkPanel) .body{padding:0}
  .afkItems small{font-size:11px}
 }
 .afkPanel details{margin:0;padding:0;border:none}
-.afkItems .talentArt{filter:brightness(1.7)}
 @media(max-height:710px){
  .afkTotals{padding:4px 0}
  .afkScene{height:19svh}
@@ -3342,7 +3342,7 @@ dialog:has(.dawns) .modalHead h2{padding-left:3%}
 .dawnPrize i{width:auto;height:100%;aspect-ratio:1;filter:drop-shadow(0 3px 4px #0008)}
 .dawnPrize b{position:absolute;right:8%;bottom:0;font:600 15px Manrope;color:#fff4d8;text-shadow:0 1px 3px #000,1px 1px 3px #000}
 .dawnName{font:500 clamp(11px,3vw,14px)/1.2 Manrope;min-height:2.4em;display:grid;place-items:center;max-width:98%}
-.dawnPrize .talentArt{position:absolute;width:37%;height:auto;border-radius:15%;filter:brightness(1.7) drop-shadow(1px 2px 2px #0009)}
+.dawnPrize .pathBook{position:absolute;width:37%;height:auto;filter:drop-shadow(1px 2px 2px #0009)}
 .dawnPrize i:first-child:not(:only-of-type){transform:translate(-58%,3%) rotate(-18deg)}
 .dawnPrize i:last-of-type:not(:only-of-type){transform:translate(58%,3%) rotate(18deg)}
 .dawnPrize i:nth-child(2){z-index:1;margin-bottom:8%}
@@ -3730,3 +3730,6 @@ dialog:has(.firstPay) .modalHead h2{color:#ffe1a4;font-size:clamp(20px,5.6vw,27p
 @media(prefers-reduced-motion:no-preference){.giftShow>i{animation:giftDisplay .35s ease-out both}.giftShow:before{animation:giftAura 2s ease-in-out infinite alternate}
  @keyframes giftDisplay{from{transform:translateY(6px) scale(.92);opacity:.2}}
  @keyframes giftAura{to{opacity:.55;transform:scale(.88)}}}
+.giftDay .relicHalo:has(.pathBook){background:none;border:none;box-shadow:none}
+.relicHalo .pathBook{width:96%}
+.giftDay[aria-pressed=true] .pathBook{filter:drop-shadow(0 0 6px #ffbd52)}

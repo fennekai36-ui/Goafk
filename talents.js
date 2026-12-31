@@ -65,6 +65,7 @@ function canStudy(id){
   return learned(s.mastery,id)&&unspent(s)>=p&&s.talentBooks[talentBranch(id)]>=t;
 }
 function talentArt(b,i=0){
+  if(!i)return `<i class="pathBook path${b}" aria-hidden="true" style="background-position:${b*50}% center"></i>`;
   return `<i class="talentArt path${b}" aria-hidden="true" style="background-position:${i%3*50}% ${Math.floor(i/3)*50}%"></i>`;
 }
 function talentLines(start){

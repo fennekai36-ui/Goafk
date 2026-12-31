@@ -29,7 +29,7 @@ dialog:has(.dawns) .modalHead h2{padding-left:3%}
 .dawnPrize i{width:auto;height:100%;aspect-ratio:1;filter:drop-shadow(0 3px 4px #0008)}
 .dawnPrize b{position:absolute;right:8%;bottom:0;font:600 15px Manrope;color:#fff4d8;text-shadow:0 1px 3px #000,1px 1px 3px #000}
 .dawnName{font:500 clamp(11px,3vw,14px)/1.2 Manrope;min-height:2.4em;display:grid;place-items:center;max-width:98%}
-.dawnPrize .talentArt{position:absolute;width:37%;height:auto;border-radius:15%;filter:brightness(1.7) drop-shadow(1px 2px 2px #0009)}
+.dawnPrize .pathBook{position:absolute;width:37%;height:auto;filter:drop-shadow(1px 2px 2px #0009)}
 .dawnPrize i:first-child:not(:only-of-type){transform:translate(-58%,3%) rotate(-18deg)}
 .dawnPrize i:last-of-type:not(:only-of-type){transform:translate(58%,3%) rotate(18deg)}
 .dawnPrize i:nth-child(2){z-index:1;margin-bottom:8%}

@@ -64,7 +64,6 @@ dialog:has(.afkPanel) .body{padding:0}
  .afkItems small{font-size:11px}
 }
 .afkPanel details{margin:0;padding:0;border:none}
-.afkItems .talentArt{filter:brightness(1.7)}
 @media(max-height:710px){
  .afkTotals{padding:4px 0}
  .afkScene{height:19svh}

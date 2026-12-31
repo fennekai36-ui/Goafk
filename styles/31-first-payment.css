@@ -57,3 +57,6 @@ dialog:has(.firstPay) .modalHead h2{color:#ffe1a4;font-size:clamp(20px,5.6vw,27p
 @media(prefers-reduced-motion:no-preference){.giftShow>i{animation:giftDisplay .35s ease-out both}.giftShow:before{animation:giftAura 2s ease-in-out infinite alternate}
  @keyframes giftDisplay{from{transform:translateY(6px) scale(.92);opacity:.2}}
  @keyframes giftAura{to{opacity:.55;transform:scale(.88)}}}
+.giftDay .relicHalo:has(.pathBook){background:none;border:none;box-shadow:none}
+.relicHalo .pathBook{width:96%}
+.giftDay[aria-pressed=true] .pathBook{filter:drop-shadow(0 0 6px #ffbd52)}
