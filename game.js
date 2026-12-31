@@ -118,7 +118,7 @@ let currentHour;
 function clock() {
   const hour=Math.floor(Date.now()/3600000);
   if(hour!==currentHour){currentHour=hour;atmosphere();header()}
-  if(dialog.open)wildClock();
+  if(dialog.open){wildClock();tickCalendar()}
   const view=dialog.open&&$("#jobClock");
   if(rotateJobs(s.vault)){save();header();if(view)tasks()}
   else if(view)view.textContent=jobClock();

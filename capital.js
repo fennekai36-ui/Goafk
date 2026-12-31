@@ -254,19 +254,51 @@ function towerClaim(){
   update(tower);celebrate("Знаки высоты ×"+n);
 }
 function towerShop(){modal("Лавка высоты",panorama(8,"За знаки высоты")+stall(2),"tower")}
-const gifts=["Корм ×6","Книга приёмов ×3","Печать призыва","Алмазы ×12","Книга каждой ветки","Трактат мастера","Печати призыва ×5"];
+const gifts=[
+  ["Корм",6,()=>relic(11),n=>s.vault.stock[2]+=n],
+  ["Книга приёмов",3,()=>relic(9),n=>s.vault.stock[0]+=n],
+  ["Печать призыва",1,()=>lootIcon(3),n=>grantSeals(s.company,n)],
+  ["Алмазы",12,()=>relic(8),n=>s.profile.diamonds+=n],
+  ["Книга каждой ветки",1,()=>[0,1,2].map(k=>talentArt(k)).join(""),n=>s.talentBooks=s.talentBooks.map(x=>x+n)],
+  ["Трактат мастера",1,()=>sigil(10),n=>s.growth.books[2]+=n],
+  ["Печати призыва",5,()=>lootIcon(3).repeat(3),n=>grantSeals(s.company,n)]
+];
 function calendar(){
-  const c=s.capital,ready=c.stamp<today(),index=(c.visits+(ready?0:6))%7;
-  modal("Календарь",panorama(6,"Семь рассветов")+`<p>Пропуск дня сохраняет прогресс. Новый подарок в 00:00 UTC.</p>`+
-    gifts.map((g,j)=>`<div class="cityRow"><small>День ${j+1}</small><div>${g}</div>${j===index&&ready?button("takeGift","Забрать"):j<=index-Number(ready)?icon("check"):""}</div>`).join(""));
+  const c=s.capital,ready=c.stamp<today(),claimed=ready?c.visits%7:1+(c.visits-1)%7;
+  const day=claimed+Number(ready);
+  const title=`<span class="dawnTitle"><small>Календарь</small>Семь рассветов<span>Получено · ${claimed} из 7</span></span>`;
+  const days=gifts.map(([name,count,art],j)=>{
+    const done=j<claimed,active=ready&&j===claimed;
+    return `<li class="${done?"received":active?"available":"waiting"}" ${active?'aria-current="step"':""}>
+      <span class="dawnDay">День ${j+1}</span>
+      <span class="dawnState" aria-label="${done?"Получено":active?"Доступно":"Закрыто"}">${done?icon("check"):active?"✦":icon("lock-keyhole")}</span>
+      <span class="dawnPrize">${art()}${count>1?"<b>×"+count+"</b>":""}</span>
+      <span class="dawnName">${name}</span></li>`;
+  }).join("");
+  modal(title,`<section class="dawns">
+    <ol>${days}</ol>
+    ${ready?button("takeGift","Забрать подарок · День "+day,"primary"):
+      `<div class="dawnTaken" role="status">${icon("circle-check")} ${day===7?"Все семь подарков получены":"Подарок за сегодня получен"}</div>`}
+    <div class="dawnNext">${icon("clock-3")} ${claimed===7?"Новый круг":"Обновление"} через <b id="dawnClock" data-day="${today()}"></b></div>
+    <small>Пропуск дня не сбрасывает прогресс</small>
+  </section>`);
+  tickCalendar();
+}
+function tickCalendar(){
+  const clock=$("#dawnClock");
+  if(!clock)return;
+  const day=Number(clock.dataset.day);
+  if(day!==today())return calendar();
+  clock.textContent=chestTime(Math.max(0,Math.ceil(((day+1)*86400000-Date.now())/1000)));
 }
 function takeGift(){
-  const c=s.capital,j=c.visits%7;
-  if(c.stamp>=today())return;
-  [()=>s.vault.stock[2]+=6,()=>s.vault.stock[0]+=3,()=>grantSeals(s.company,1),
-    ()=>s.profile.diamonds+=12,()=>s.talentBooks=s.talentBooks.map(n=>n+1),
-    ()=>s.growth.books[2]++,()=>grantSeals(s.company,5)][j]();
-  c.visits++;c.stamp=today();update(calendar);celebrate(gifts[j]);
+  const c=s.capital,day=today(),j=c.visits%7;
+  if(c.stamp>=day)return;
+  const [,count,,give]=gifts[j];
+  give(count);
+  c.visits++;c.stamp=day;
+  update(calendar);
+  dialog.querySelectorAll(".dawns li")[j].classList.add("justTaken");
 }
 function mailbox(){
   const c=s.capital;
