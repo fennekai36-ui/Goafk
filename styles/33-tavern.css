@@ -1,0 +1,61 @@
+dialog:has(.innHall){background:linear-gradient(145deg,#241912,#0c1016 62%,#151312)}
+.body:has(.innHall){padding:0}
+.innHall{text-align:center;padding:0 12px 12px}
+.innHall .innScene{margin:0 -12px}
+.innScene{position:relative;aspect-ratio:1.5;background:url(art/copper-wolf.webp) center/cover;border-bottom:1px solid #91633a;isolation:isolate}
+.innScene:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 65%,#0a0807ae)}
+.innSpot{position:absolute;background:none;border:0;box-shadow:none;padding:0;z-index:1;align-items:end}
+.innSpot:first-child{left:1%;width:31%;top:16%;height:55%}
+.innSpot:nth-child(2){left:33%;width:32%;top:10%;height:66%}
+.innSpot:last-child{right:1%;width:33%;top:53%;height:42%}
+.innSpot span{font:clamp(13px,3.8vw,19px) Book;color:#ffe5a7;background:linear-gradient(#352418f5,#110f10);border:1px solid #dcb475;box-shadow:0 3px 8px #000b;padding:5px 8px;border-radius:4px;transition:.18s}
+.innSpot:is(:hover,:active,:focus-visible) span{filter:brightness(1.35);transform:translateY(-3px)}
+.innIcon{display:inline-block;vertical-align:middle;background:url(art/inn-menu.webp) no-repeat center/200%;width:26px;aspect-ratio:1;flex:none}
+.innWallet,.innBar,.innFoot,.innBonus,.innRep div{display:flex;align-items:center;justify-content:space-between}
+.innWallet{font-size:13px;color:#edce95;margin:0 -12px;padding:4px 14px;background:#1a110ca8;border-bottom:1px solid #76553388}
+.innBar strong{font:20px Book;color:#ffe1a3}
+.innBar{min-height:40px}
+.innPlain{padding:7px 3px;box-shadow:none;border:0;background:none;color:#ebcb91;font-size:13px}
+.innPlain .icon{width:16px}
+.innGuests,.innMenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.innGuests article{display:flex;flex-direction:column;align-items:center;position:relative;min-width:0;background:linear-gradient(#35251b,#151318);box-shadow:0 3px 8px #0006;border:1px solid #805537;border-radius:44px 44px 5px 5px;overflow:hidden}
+.innGuest{display:block;width:100%;border:0;box-shadow:none;background:none;position:relative;padding:0;border-radius:0}
+.innGuest .allyFace{display:block;width:100%;height:auto;aspect-ratio:1;mask-image:linear-gradient(black 63%,transparent 99%)}
+.innGuest span{position:absolute;inset:auto 0 2px;font:clamp(13px,4vw,17px) Book;color:#ffe2a5;text-shadow:0 1px 3px black,0 1px 4px black}
+.innGuests article>b{display:grid;place-items:center;font:clamp(13px,3.45vw,16px)/1.07 Book;color:#ffdfaa;min-height:2.55em;padding:1px 4px}
+.innGuests small,.innRep small,.innHall>small{font-size:12px;color:#d5c7b6;line-height:1.25}
+.innGuests small{padding:2px;flex:1}
+.innPay,.innBonus{display:flex;align-items:center;justify-content:center;gap:4px;color:#ffe2a6;font-size:13px;padding:5px 0}
+.innPay i{width:30px}
+.innAccept,.innGuests .innAccept{font:16px Book;min-height:38px;border-radius:4px;border:1px solid #d7a862;background:linear-gradient(#fed590,#c48941);color:#281607;text-shadow:0 1px #fff4;flex:1}
+.innGuests .innAccept{width:100%;flex:none;padding:3px}
+.innGuests.signed{display:block}
+.innGuests.signed article{display:grid;grid-template-columns:34% 1fr;gap:3px 8px;border-radius:5px;padding:6px}
+.signed .innGuest{grid-row:1/5}
+.signed article>b{min-height:0;font-size:18px}
+.signed .innPlain{grid-row:5;grid-column:1}
+.signed .innAccept{grid-column:2}
+.innHall progress{width:100%;height:7px;accent-color:#e4b25c}
+.innRep{border-block:1px solid #b1865350;padding:8px 0;color:#eac48c;font-size:14px}
+.innRep small{display:block;font-size:11px}
+.innFoot{padding-top:5px}
+.innDish{margin:0 -12px;background:linear-gradient(#07060455,#0c0c10bb),url(art/copper-wolf.webp) center/cover;padding:16px}
+.innDish i{width:min(39vw,175px);filter:drop-shadow(0 6px 6px black)}
+.innMenu button{flex-direction:column;padding:6px 2px;font-size:14px}
+.innMenu i{width:76%}
+.innHall p{font-size:14px;margin:9px auto}
+.innHall>small{display:block;margin:10px auto}
+.innStory{text-align:center}
+.innStory .allyFace{width:136px;aspect-ratio:1;display:block;margin:auto;mask-image:linear-gradient(black 72%,transparent)}
+.innFelt{background:radial-gradient(ellipse,#265047,#092823 88%);border:4px double #b58b51;border-radius:25px;padding:18px 6px;margin:15px 0;box-shadow:inset 0 0 22px #000b}
+.innDice{display:flex;gap:4px;margin:24px auto 15px;justify-content:center}
+.innDice button{min-width:0;flex:1;max-width:70px;padding:0;aspect-ratio:1;background:linear-gradient(150deg,#fff8dc,#d6be97);color:#2e180f;box-shadow:0 4px 0 #856342,0 7px 9px #000a;border:2px solid #f5e1b5;font:clamp(32px,11vw,55px)/1 sans-serif;opacity:1;transition:transform .15s}
+.innDice .held{transform:translateY(-9px);background:#ffd066;border-color:#fff4ab;box-shadow:0 4px 0 #915520,0 0 14px #ffc1469c}
+.innHall .actions .innAccept{padding:7px 2px}
+.duel:has(.innBattle){position:relative}
+.innBattle{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:12px;color:#ffdca2}
+@media(prefers-reduced-motion:no-preference){.rolled button:not(.held){animation:innToss .33s ease-out}}
+@keyframes innToss{from{transform:translateY(-14px) rotate(-120deg)}70%{transform:translateY(3px) rotate(8deg)}}
+.innBrowse{display:flex;align-items:center;justify-content:space-around}
+.innDice button svg{width:100%;height:auto}
+.innDice button:first-child svg{color:#8e2918}

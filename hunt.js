@@ -230,6 +230,7 @@ function abandon(){
   update(huntBoard);
 }
 function huntReward(i){
+  innProgress(5);
   countJob(s,3);
   const wins=++s.hunts[i],loot=[];
   if(wins<=3){
@@ -258,6 +259,7 @@ function bolt(action){
   const won=!h.hp,chase=r.day!==undefined,i=h.i,c=s.chase;
   let loot=[],result=h.hearts?"Зверь ушёл с тропы":"Сердца закончились";
   if(won&&chase){
+    innProgress(5);
     const turns=run.history.length-2;
     c.wins++;c.best=c.best?Math.min(turns,c.best):turns;
     result="Три зверя · Ходов "+turns+" · Рекорд "+c.best;

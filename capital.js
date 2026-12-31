@@ -12,7 +12,7 @@ function readCapital(raw,check,int){
       const a=raw[key];
       check(Array.isArray(a)&&a.length===c[key].length);
       c[key]=a.map(n=>int(n,key==="sold"?1:undefined));
-    }else c[key]=int(raw[key],({patron:3,progress:12,seed:999999})[key]);
+    }else c[key]=int(raw[key],({patron:6,progress:12,seed:999999})[key]);
   }
   return c;
 }
@@ -46,7 +46,7 @@ function city(){
     ${cityPins.map(([a,name,box,[lx,ly],d],i)=>{
       const [x,y,w,h]=box;
       const rank=i===0?c.floor:i===1?s.company.copies.filter(Boolean).length:c.districts[+a.slice(-1)];
-      const mark=i===0?" · "+(rank+1):rank?" · "+rank:"";
+      const mark=a==="venue:0"&&innReady()?" · ✓":i===0?" · "+(rank+1):rank?" · "+rank:"";
       const style=`left:${100*x/660}%;top:${100*y/990}%;width:${100*w/660}%;height:${100*h/990}%;--lx:${100*(lx-x)/w}%;--ly:${100*(ly-y)/h}%`;
       return button(a,`<svg viewBox="${box.join(" ")}" aria-hidden="true">
           <defs><clipPath id="cut${i}"><path id="edge${i}" d="${d}"/></clipPath></defs>
@@ -82,8 +82,9 @@ function buildDistrict(i){
   update(()=>venue(i));celebrate(venues[i]+" · Ур. "+c.districts[i]);
 }
 function venue(i){
+  if(i===0)return tavern();
   const c=s.capital,n=c.districts[i],[gold,metal]=buildCost(n);
-  const screens=[tavern,workshop,()=>stall(0),academy,guildHall,()=>stall(1)];
+  const screens=[null,workshop,()=>stall(0),academy,guildHall,()=>stall(1)];
   modal(venues[i],panorama(i,["У медного волка","Кузня мастера Эйна","Ярмарка у ворот","Зал созвездий","Дом искателей","Лавка без вывески"][i])+
     screens[i]()+`<details class="construction"><summary>${icon("hammer")} Развитие здания · Ур. ${n}</summary>
     <p>${perks[i]} · ${benefit(i,n)} → ${benefit(i,n+1)}</p>
@@ -91,35 +92,38 @@ function venue(i){
     ${button("buildDistrict:"+i,"Расширить "+coin+num(gold)+icon("anvil")+num(metal),"line")}</details>`,"city");
 }
 const patrons=[
-  ["Караван под осадой","Победите в любых боях",6,"3 книги приёмов"],
-  ["Ступени в небо","Пройдите новые этажи башни",3,"2 печати призыва"],
-  ["Охотник за головами","Победите боссов кампании или башни",2,"Кодекс мастера"]
+  ["Караван под осадой","Победы героя",6,"3 книги приёмов"],
+  ["Ступени в небо","Новые этажи башни",3,"2 печати призыва"],
+  ["Охотник за головами","Боссы глав и башни",2,"Кодекс мастера"],
+  ["Тайник у брода","Быстрые рейды",5,"120 металла"],
+  ["Волчий след","Успешная охота",1,"30 корма"],
+  ["Пропавший дозор","Переходы похода",4,"2 учебника тактики"]
 ];
 function patronId(j){return (s.capital.completed*7+j*13+2)%allies.length}
-function tavern(){
-  const c=s.capital;
-  return `<p>Один заказ за раз. Награда включает ${300+c.districts[0]*100} золота. При отказе прогресс теряется.</p>`+
-    patrons.map(([name,task,n,prize],j)=>{
-      if(c.patron&&c.patron!==j+1)return "";
-      const who=patronId(j),ready=c.progress>=n;
-      return `<div class="cityRow">${face(who)}<div><small>${allies[who][0]}</small><b>${name}</b><p>${task} · ${c.progress}/${n}</p><small>${prize}</small></div>${button("patron:"+(j+1),c.patron?ready?"Забрать":"Отказ":"Принять")}</div>`
-    }).join("")+button("errands","Поручение спутнику","line");
-}
 function patron(id){
   const c=s.capital;
+  if(!patrons[id-1])return;
   if(!c.patron){c.patron=id;return update(()=>venue(0))}
   if(c.patron!==id)return;
   if(c.progress<patrons[id-1][2])return modal("Отказаться от заказа?",button("cancelPatron","Отказаться и потерять прогресс","line"),"venue:0");
   if(id===1)s.vault.stock[0]+=3;
   if(id===2)grantSeals(s.company,2);
   if(id===3)s.vault.stock[1]++;
-  const gold=300+c.districts[0]*100;
-  s.gold+=gold;c.completed++;cancelPatron();celebrate(patrons[id-1][3]+" · "+gold+" зол.");
+  if(id===4)s.bag.metal+=120;
+  if(id===5)s.vault.stock[2]+=30;
+  if(id===6)s.growth.books[1]+=2;
+  const gold=innGold();
+  s.inn.tokens+=c.completed%5===4?5:2;
+  s.gold+=gold;c.completed++;cancelPatron();
 }
 function cancelPatron(){s.capital.patron=s.capital.progress=0;update(()=>venue(0))}
+function innProgress(id,n=1){
+  const c=s.capital;
+  if(c.patron===id)c.progress=Math.min(c.progress+n,patrons[id-1][2]);
+}
 function recordPatron(f){
   const c=s.capital;
-  if([false,true,!!f.tower,!!f.e.boss&&!f.arena&&!f.trip&&!f.isEcho][c.patron])
+  if([false,true,!!f.tower,!!f.e.boss&&!f.arena&&!f.trip&&!f.isEcho,false,false,!!f.trip][c.patron])
     c.progress=Math.min(c.progress+1,patrons[c.patron-1][2]);
 }
 function workshop(){

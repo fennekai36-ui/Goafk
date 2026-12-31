@@ -124,7 +124,7 @@ function clock() {
   onlineTick();
   const hour=Math.floor(Date.now()/3600000);
   if(hour!==currentHour){currentHour=hour;atmosphere();header()}
-  if(dialog.open){wildClock();tickCalendar();huntClockTick()}
+  if(dialog.open){wildClock();tickCalendar();huntClockTick();if($(".innDice")&&s.inn.day!==today())innDice()}
   const view=dialog.open&&$("#jobClock");
   if(rotateJobs(s.vault)){save();header();if(view)tasks()}
   else if(view)view.textContent=jobClock();
@@ -291,6 +291,7 @@ function start(n, arena = 0, trip = null, echo=false, towerEnemyData=null) {
   clearTimeout(repeatTimer);
   const e = towerEnemyData || (trip ? encounter(trip, trip.path) : echo?echoEnemy():opponent(n, arena)),
     a = trip ? journeyStats(trip) : stats(s);
+  innBuff(a);
   fight = {
     n,
     arena,
@@ -315,7 +316,7 @@ function start(n, arena = 0, trip = null, echo=false, towerEnemyData=null) {
   if(fight.tower)$("#sky").className="towerSky zone"+e.zone;
   stage.innerHTML = `<section class="battle">
  <div class="row">${tiny("leave", "x", "Отступить")}<strong>${e.primal?"Первозверь · "+(e.depth+1):fight.tower?"Башня · этаж "+e.floor:trip ? tripTitle(trip) : echo?"Эхо стражей":arena ? "Арена" : chapters[locate(n).chapter].name+" · "+(locate(n).index+1)+"/"+locate(n).length}</strong>${tiny("pause", "pause", "Пауза")}</div>
- <div class="duel">
+ <div class="duel">${s.inn.left?`<span class="innBattle" title="${innFood[s.inn.meal-1][1]}">${innIcon(s.inn.meal-1)}${s.inn.left}</span>`:""}
  ${[s.profile.nickname, e.name].map((name, i) => `<div class="fighter" id="f${i}"><div class="photo ${i ? "foe" : ""}" style="${i ? portraitFor(e) : "background-image:url(" + portrait() + ")"}">${!i&&s.vault.active>=0?`<span class="petBadge" title="${petNames[s.vault.active]}">${petFace(s.vault.active)}<small></small></span>`:""}</div><h3>${esc(name)}</h3><div class="meter"><i></i><b></b></div></div>`).join('<span class="vs">' + icon("swords") + "</span>")}
  </div><div class="intent"></div><div class="trait">${traits[e.id][0]} · ${traits[e.id][1]}${condition(e)}</div><div id="combatLog" role="status"></div>
  ${s.company.team.length ? `<div class="effects" role="status"></div><div class="hand">${hand()}</div>` : ""}
@@ -550,6 +551,7 @@ function finish(win) {
   clearInterval(loop);
   f.done = true;
   logFight(f,win);
+  if(win)innWin();
   if(f.e.primal)return trackLoot(()=>finishPrimal(f,win));
   if (win) earnBond(s.company.team,1);
   if (win && !f.arena) s.kills[f.e.id]++;
@@ -631,7 +633,7 @@ function act(k, i) {
     return;
   }
   const actions = {
-    ...stashActions,
+    ...stashActions,...innActions,
     realm, hunts: huntBoard, track, bolt, abandon, chaseStart, chaseBrief, huntStop, scoutMove, badges, badge,
     company, altar, odds, invoke, skipRite, school, inspectAlly, swap, lead, squads, storeTeam, recall,
     tourney, enterMatch, chooseUnit, challenge, retireMatch,

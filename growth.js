@@ -282,6 +282,7 @@ function sweep(code){
   if(!canPlayStage(s,n)||n>=s.stage||!count||g.tickets<count)return;
   countJob(s,6,count);
   g.tickets-=count;g.patrols+=count;
+  innProgress(4,count);
   let items=0;
   const before=s.bag.metal,level=s.level;
   for(let i=0;i<count;i++){

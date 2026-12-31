@@ -12,6 +12,7 @@ function inventoryIndex(){
    out.set(String(id),{id:String(id),name,pic,n,rank,group,info,source,action});
  }
  const v=s.vault,c=s.company;
+ put("wolf","Медный волк",innIcon(3),s.inn.tokens,2,6,"Жетон для покупки угощений в таверне.","Заказы таверны и игра «Пять волков»","innKitchen");
  put("gold","Золото",coin,s.gold,0,6,"Тренировка героя, кузница и усиление слотов.","Кампания, сундук AFK, онлайн","training");
  put("blue","Алмазы",gem,s.profile.diamonds,2,6,"Покупки за синие алмазы. Красные покрывают недостающую сумму.","Задания, календарь и онлайн","treasury");
  put("red","Красные алмазы",redGem,s.gifts.red,5,6,"Заменяют синие 1 к 1. Красную цену можно оплатить только красными.","Тестовое пополнение","treasury");
@@ -167,7 +168,7 @@ function trackLoot(action){
  action();
  receivedLoot(before);
 }
-const lootActions=new Set("bank fuseJewel collect onlineTake firstTake claimChapter takeGift takeLetter rankClaim takeRoyal passClaim trackTake vipPick openGift useSphere claim collectTome retrieve sweep towerClaim bolt buyCity trialPack buyTest redBuy craft bindBooks transcribe".split(" "));
+const lootActions=new Set("innCash patron bank fuseJewel collect onlineTake firstTake claimChapter takeGift takeLetter rankClaim takeRoyal passClaim trackTake vipPick openGift useSphere claim collectTome retrieve sweep towerClaim bolt buyCity trialPack buyTest redBuy craft bindBooks transcribe".split(" "));
 function displayLoot(rows){
  $(".lootCurtain")?.remove();
  const layer=document.createElement("section");

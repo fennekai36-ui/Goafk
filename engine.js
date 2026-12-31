@@ -82,7 +82,7 @@ function newGame() {
     gearVersion: 1,
     bag: loadInventory(),
     chase:newChase(),hunts: [0,0,0], badge: 3, trailRun: null,
-    company: newCompany(), war:newWar(), capital:newCapital(),chest:newChest(),jewels:newJewels(),
+    company: newCompany(), war:newWar(), capital:newCapital(),inn:newInn(),chest:newChest(),jewels:newJewels(),
     north: newNorth(),
     growth: newGrowth(),vault:newVault(),
     gold: 120,
@@ -135,6 +135,7 @@ function migrate(state) {
   state.chest??=newChest();
   state.jewels??=newJewels();
   state.capital??=newCapital();
+  state.inn??=newInn();
   state.vault??=newVault();
   state.vault.den??=newDen();
   expandLessons(state.growth);
@@ -458,6 +459,7 @@ function parseSave(raw) {
   for (const key of ["sound", "auto", "renamed"])
     state[key] = Boolean(data[key]);
   if(data.capital!==undefined)state.capital=readCapital(data.capital,check,integer);
+  state.inn=readInn(data.inn,check,integer);
   if(data.vault!==undefined)state.vault=readVault(data.vault,check,integer);
   if(data.growth) state.growth=readGrowth(data.growth,check,integer);
   if(data.chest!==undefined){
