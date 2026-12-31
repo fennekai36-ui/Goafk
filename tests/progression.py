@@ -29,7 +29,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     p.goto(url)
     if len(sys.argv)==1 or url.startswith("https://"):
         p.evaluate("""async () => {
-          for(const name of ["atlas","lords","disciplines","tide","frost","lelia","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts","titans","heirlooms","battlecourt","heroes",...Array.from({length:5},(_,i)=>"battlers"+i),...Array.from({length:9},(_,i)=>"gear-"+i)]){
+          for(const name of ["afk-open","afk-shut","afk-loot","atlas","lords","disciplines","tide","frost","lelia","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts","titans","heirlooms","battlecourt","heroes",...Array.from({length:5},(_,i)=>"battlers"+i),...Array.from({length:9},(_,i)=>"gear-"+i)]){
             const img=new Image()
             img.src="art/"+name+".webp"
             await img.decode()
@@ -851,6 +851,29 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     click('warExit')
     click('warRetreat')
     check('dialog.querySelectorAll(".scoreTable").length===2')
+    p.evaluate("""() => {
+      dialog.close()
+      Object.assign(s,newGame())
+      s.gold=10000;s.bag.metal=500;s.idle=Date.now()-481*60000
+      s.chest.seed=1
+      home()
+      const old=JSON.parse(JSON.stringify(s))
+      delete old.chest
+      if(chestLimit(parseSave(JSON.stringify(old)))!==480)throw Error('Legacy chest')
+      if(document.querySelectorAll('[data-a="idle"]').length!==1)throw Error('Duplicate chest')
+    }""")
+    click('idle')
+    check('document.querySelector("#afkPercent").textContent==="Полон" && dialog.scrollWidth<=dialog.clientWidth')
+    click('chestLog')
+    check('dialog.querySelectorAll("tbody tr").length===8')
+    click('idle')
+    click('chestWorkshop')
+    p.evaluate('window.preview=idleReward(s)')
+    click('upgradeChest')
+    check('s.chest.level===1 && idleReward(s).minutes===0 && s.gold===5000+preview.gold && s.bag.metal===250+preview.metal')
+    check('s.war.dust===preview.rare.dust && s.chest.seed===preview.rare.seed && s.growth.books[1]===1+preview.rare.books')
+    check('chestLimit(parseSave(JSON.stringify(s)))===510 && idleReward(s,s.idle+600*60000).minutes===510')
+    check('document.querySelector("[data-a=collect]").disabled')
     if len(sys.argv)>1 and not url.startswith("https://"):
         server.shutdown()
         server.server_close()

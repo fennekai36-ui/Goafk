@@ -95,7 +95,7 @@ function header() {
   $("#bar").innerHTML = `
  ${button("hero", `<span class="avatar">${s.badge<3 ? atlas(s.badge) : `<img src="${portrait()}" alt="">`}<b>${s.level}</b></span><span class="player"><strong>${esc(s.profile.nickname)}</strong><span class="exp"><i style="width:${(s.xp * 100) / needed(s.level)}%"></i></span><small>${icon("zap")}${num(stats(s).power)} <span class="headXP">${s.xp} / ${needed(s.level)} XP</span></small></span>`, "profile")}
  <div class="logo"><img src="art/crest.svg" alt="">GOAFK</div>
- <div class="wallet">${button("idle", coin + num(s.gold), "currency", 'aria-label="Золото и доход"')}${button("quests", gem + num(s.profile.diamonds), "currency", 'aria-label="Алмазы и задания"')}
+ <div class="wallet">${button("bag", coin + num(s.gold), "currency", 'aria-label="Золото и рюкзак"')}${button("quests", gem + num(s.profile.diamonds), "currency", 'aria-label="Алмазы и задания"')}
  ${tiny("sound", s.sound ? "volume-2" : "volume-x", "Звук")}${tiny("settings", "settings", "Настройки")}</div>`;
   rotateJobs(s.vault);
   if($(".shortcuts"))$(".shortcuts").innerHTML=shortcuts();
@@ -121,20 +121,7 @@ function clock() {
   const view=dialog.open&&$("#jobClock");
   if(rotateJobs(s.vault)){save();header();if(view)tasks()}
   else if(view)view.textContent=jobClock();
-  const el = $("#idleTime");
-  const { minutes } = idleReward(s);
-  if (el)
-    el.textContent =
-      minutes === 480
-        ? "Сундук полон"
-        : [
-            Math.floor(minutes / 60),
-            minutes % 60,
-            Math.max(0, Math.floor((Date.now() - s.idle) / 1000) % 60),
-          ]
-            .map((n) => String(n).padStart(2, "0"))
-            .join(":");
-  if ($("#income")) $("#income").innerHTML = income();
+  tickChest();
 }
 function modal(title, html, back = "", wide = false) {
   const hall=String(title).includes("heroTitle")?0:["Герой","Рюкзак","Умения","Мир","Спутники","Поход","Охота","Арена","Задания"].indexOf(title);
@@ -144,17 +131,6 @@ function modal(title, html, back = "", wide = false) {
   dialog.innerHTML = `<div class="modalHead">${back ? tiny(back, "chevron-left", "Назад") : ""}<h2 id="modalTitle">${title}</h2>${tiny("close", "x", "Закрыть")}</div><div class="body">${html}</div>`;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
-}
-function income() {
-  const { minutes, gold, xp, metal,lesson,units,jewels } = idleReward(s);
-  const tomes=Math.floor((s.company.minutes+minutes)/120);
-  return `<p>${minutes} из 480 минут · ${goldPerMinute(s)*(s.growth.focus===1?2:1)} золота в минуту</p><h3>${coin} ${gold} &nbsp; +${xp} опыта ${metal ? " · +" + metal + " металла" : ""}</h3><p>${s.company.team.length?"Каждому в отряде · "+num(lesson)+" XP · Осколки ×"+units+"<br>":""}Записи ×${units} · Билеты ×${units}<br>Книги приёмов ×${tomes} · ${talentBooks[s.studyPath]} ×${tomes} · Корм ×${3*units} · Питомцу · ${goods[3+s.vault.path]} ×${units}</p>${jewelIncome(jewels)}${button("collect", minutes ? "Забрать" : "Доход через минуту", "primary", minutes ? "" : "disabled")}`;
-}
-function idle() {
-  modal(
-    "Награда AFK",
-    `<div class="center">${painted(6)}<p>Пока вас нет, отряд собирает золото и опыт. Забирайте добычу каждые 8 часов.</p><div class="modes">${modes.map((n,i)=>button("setFocus:"+i,n,s.growth.focus===i?"on":"")).join("")}</div><small>${["Двойной опыт отряду","Двойной доход золота","Дополнительная добыча металла"][s.growth.focus]}. Смена собирает добычу.</small><div id="income">${income()}</div>${button("north", dutyLabel(), "line")}</div>`,
-  );
 }
 function toolsRow(entries){
   return `<div class="toolsRow">${entries.map(([key,label,art,badge,disabled])=>
@@ -670,7 +646,7 @@ function act(k, i) {
     skills,
     settings,
     quests: tasks,
-    idle,
+    idle,chestLog,chestWorkshop,upgradeChest,
     forge,
     help,
     node,

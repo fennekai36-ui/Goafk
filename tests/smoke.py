@@ -1,19 +1,35 @@
 """Run with python tests/smoke.py against the local server on port 3000."""
 from playwright.sync_api import sync_playwright
 
-with sync_playwright() as pw:
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from shutil import copyfile
+import sys
+
+with TemporaryDirectory() as offline, sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium')
     p = browser.new_page(viewport={'width':390,'height':844})
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.set_default_timeout(8000)
     p.set_default_navigation_timeout(30000)
-    from pathlib import Path
-    import sys
+    url='http://127.0.0.1:3000/'
     if len(sys.argv)>1:
-        p.set_default_navigation_timeout(90000)
-        p.route('**/*',lambda route:route.fulfill(path=sys.argv[1],content_type='text/html') if route.request.resource_type=='document' else route.abort())
-    p.goto('http://127.0.0.1:3000/')
+        if sys.argv[1].startswith('https://'):
+            url=sys.argv[1]
+        else:
+            p.set_default_navigation_timeout(90000)
+            # Test the actual standalone file in an empty directory without network access.
+            bundle=Path(offline)/"Goafk.html"
+            copyfile(sys.argv[1],bundle)
+            server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=offline))
+            Thread(target=server.serve_forever,daemon=True).start()
+            url=f"http://127.0.0.1:{server.server_port}/Goafk.html"
+            p.route("**/*",lambda route:route.continue_() if route.request.url==url else route.abort())
+    p.goto(url)
     def click(a):
         if a in ('arena','journey','north') and not p.locator('dialog').is_visible():
             click('realm')
@@ -210,13 +226,13 @@ with sync_playwright() as pw:
     click('rebuild:1')
     p.evaluate('s.idle=Date.now()-600000')
     click('assign:1')
-    check('s.gold===99840 && s.north.duty===1 && s.bag.metal===4995')
+    check('s.gold===99880 && s.north.duty===1 && s.bag.metal===5005')
     p.reload()
     check('s.north.ranks.join() === "1,1,0" && s.north.duty===1')
     p.evaluate("""() => {
       s.idle=0
       collectIdle(s,9*60000)
-      if(s.north.ore!==9 || collectIdle(s,10*60000).metal!==1) throw Error('Ore')
+      if(s.north.ore!==9 || collectIdle(s,10*60000).metal!==2) throw Error('Ore')
       if(collectIdle(s,10*60000).metal) throw Error('Duplicate')
       const old = {...s}
       delete old.north
@@ -224,7 +240,7 @@ with sync_playwright() as pw:
       for(let i=0;i<3;i++) for(let j=0;j<6;j++) rebuild(i)
       const copy=parseSave(JSON.stringify(s))
       if(copy.north.ranks.join()!=='7,7,6') throw Error('Extended ranks')
-      if(idleReward({...copy,idle:0},600*60000).metal!==336) throw Error('Limit')
+      if(idleReward({...copy,idle:0},600*60000).metal!==816) throw Error('Limit')
       copy.north.ranks[2]=-1
       try { parseSave(JSON.stringify(copy)) } catch { return }
       throw Error('Invalid rank')
@@ -400,5 +416,8 @@ with sync_playwright() as pw:
       badge(1)
       if(parseSave(JSON.stringify(s)).badge!==1)throw Error('Badge')
     }""")
+    if len(sys.argv)>1 and not url.startswith("https://"):
+        server.shutdown()
+        server.server_close()
     assert not errors,errors
     print('OK')

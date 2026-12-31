@@ -81,7 +81,7 @@ function home() {
     <div class="battleStart">${button(locked?"return":"battle",icon(locked?"lock-keyhole":"swords")+(locked?"К текущей главе":done===length?"Повторить":"В бой"),"primary enter")}${tiny("story","circle-help","Этапы и история")}</div>
     ${locked?"":`<div class="previewLoot"><b>+${num(battleXP(s,n))} XP</b> ${coin} ${num(stageGold(n,s.stage))} ${icon("sparkles")} Предмет</div>`}
     </section>
-    ${button("idle",painted(6)+'Добыча AFK<small id="idleTime"></small>',"chest")}`;
+    ${button("idle",'<i class="afkArt"></i>Сундук AFK<small id="idleTime"></small>',"chest")}`;
   clock();
 }
 function worldMap(page) {

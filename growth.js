@@ -1,13 +1,13 @@
 const manuals=["Полевые записи","Учебник тактики","Трактат мастера"];
 const bookXP=[50,300,1800];
 const attrNames=["Сила","Стойкость","Техника"];
-const modes=["Наставничество","Караван","Рудокопы"];
+
 const guildCost=()=>15+s.guild*3;
 function newGrowth(){
   return {
     hero:[0,0,0,0], slots:Array(9).fill(0), arts:Array(8).fill(0),equip:[0,4],
     builds:[null,null,null], xp:blankRoster(), drills:Array.from({length:allies.length},()=>[0,0,0]),
-    books:[5,1,0], focus:0, minutes:0, tickets:2, reports:[],
+    books:[5,1,0], minutes:0, tickets:2, reports:[],
     errand:null, huntDay:0, bosses:Array(25).fill(0), elite:0, patrols:0
   };
 }
@@ -25,7 +25,7 @@ function readGrowth(data,check,int){
   expandLessons(data);
   for(const key of ["hero","slots","arts","xp","books","bosses"]) g[key]=vector(data[key],g[key].length);
   for(const key of ["tickets","huntDay","elite","patrols"])g[key]=int(data[key]);
-  g.focus=int(data.focus,2);g.minutes=int(data.minutes,59);
+  g.minutes=int(data.minutes,59);
   check(Array.isArray(data.drills)&&data.drills.length===allies.length);
   g.drills=data.drills.map(v=>vector(v,3));
   const pair=v=>{
@@ -258,7 +258,7 @@ function arena(){
 }
 function idleExtras(state,minutes){
   const units=Math.floor((state.growth.minutes+minutes)/60);
-  return {units,lesson:minutes*(1+Math.floor(state.stage/20))*(state.growth.focus===0?2:1)};
+  return {units,lesson:minutes*(1+Math.floor(state.stage/20))*2};
 }
 function settleExtras(state,r){
   const g=state.growth;
@@ -269,12 +269,6 @@ function settleExtras(state,r){
   v.stock[0]+=r.seals;v.stock[2]+=3*r.units;v.stock[3+v.path]+=r.units;
   for(const id of state.company.team){study(state,id,r.lesson);state.company.shards[id]+=r.units}
   countJob(state,1,r.minutes);
-}
-function setFocus(i){
-  if(!modes[i]||i===s.growth.focus)return;
-  const r=collectIdle(s);s.growth.focus=i;
-  update(idle);
-  if(r.minutes)notify(receipt(r));
 }
 function sweepOffer(n){
   if(n>=s.stage)return "";
@@ -335,7 +329,7 @@ function retrieve(){
   update(()=>schoolDesk(e.id));
 }
 const growthActions={
-  training,skills,reports,sweep,errands,sendScout,retrieve,schoolDesk,bindBooks,scribe,readBook,drill,ascend,shardTrade,setFocus,
+  training,skills,reports,sweep,errands,sendScout,retrieve,schoolDesk,bindBooks,scribe,readBook,drill,ascend,shardTrade,
   bulk:code=>{batchSize=code%100;stay([training,()=>showHero(openSlot),skills][Math.floor(code/100)])},
   trainHero:i=>buyRank("hero",i,training),trainSlot:i=>i===openSlot&&buyRank("slots",i,()=>showHero(i)),
   trainArt:i=>trainBook("arts",i),learn:i=>trainBook("skills",i),

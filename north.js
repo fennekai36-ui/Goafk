@@ -2,7 +2,7 @@ const outposts = [
   {
     name: "Ольховая мельница", tab: "Мельница", stage: 0,
     bonus: n => "+" + n * 4 + "% здоровья",
-    rate: n => "+" + n * 60 + " золота/ч",
+    rate: n => "+" + n * 6 * (20+s.chest.level) + " золота/ч",
     works: ["Запруда", "Водяное колесо", "Жернова", "Зернохранилище", "Пекарня"],
     story: [
       "Весной река размыла запруду. Мельник Мирон один таскает камни к пролому.",
@@ -30,7 +30,7 @@ const outposts = [
   {
     name: "Волчий перевал", tab: "Башня", stage: 9,
     bonus: n => "+" + n + " п. п. к криту, избыток — в урон",
-    rate: n => "+" + n * 60 + " опыта/ч",
+    rate: n => "+" + n * 3 * (20+s.chest.level) + " опыта/ч",
     works: ["Лестница", "Жаровня", "Караульня", "Сигнальные зеркала", "Цепь маяков"],
     story: [
       "На перевале пропал обоз. С верхней площадки видно обе долины, но лёд выломал ступени.",
@@ -50,7 +50,7 @@ function dutyLabel() {
 
 
 function receipt(r) {
-  return `Добыча AFK · ${r.jewels.drops.length?"Камни ×"+r.jewels.drops.length+" · ":""}${r.seals ? "+" + r.seals + " печ. · "+talentBooks[r.studyPath]+" ×"+r.seals+" · " : ""}${r.gold} золота, ${r.xp} опыта` + (r.metal ? `, ${r.metal} металла` : "");
+  return `Добыча AFK · ${r.rare.books?"Учебник ×"+r.rare.books+" · ":""}${r.rare.dust?"Пыль ×"+r.rare.dust+" · ":""}${r.jewels.drops.length?"Камни ×"+r.jewels.drops.length+" · ":""}${r.seals ? "+" + r.seals + " печ. · "+talentBooks[r.studyPath]+" ×"+r.seals+" · " : ""}${r.gold} золота, ${r.xp} опыта` + (r.metal ? `, ${r.metal} металла` : "");
 }
 
 function project(i) {

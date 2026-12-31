@@ -27,7 +27,7 @@ function readJewels(raw,state,check,int){
   check(slots.every((level,j)=>!level||socketOpen(state,Math.floor(j/3),j%3)));
   let prev=0,last=0;
   const windows=raw.windows.map(pair=>{
-    const [end,chapter]=vector(pair,2,480);
+    const [end,chapter]=vector(pair,2,chestLimit(state));
     check(end>prev&&chapter>last&&chapter<jewelChapter(state));
     prev=end;last=chapter;
     return [end,chapter];
@@ -51,7 +51,7 @@ function jewelChapter(state){
 function recordJewelWindow(state,now=Date.now()){
   const chapter=jewelChapter(state),a=state.jewels.windows;
   if(chapter<9||chapter>=25)return;
-  const end=Math.min(480,Math.ceil((now-state.idle)/60000));
+  const end=Math.min(chestLimit(state),Math.ceil((now-state.idle)/60000));
   if(end>(a.at(-1)?.[0]||0))a.push([end,chapter]);
 }
 function jewelRate(chapter){
@@ -84,7 +84,7 @@ function jewelLoot(state,elapsed){
     start=until;
     if(start===elapsed)break;
   }
-  return {drops,seed,minutes,full:elapsed===480};
+  return {drops,seed,minutes,full:elapsed===chestLimit(state)};
 }
 function storeJewels(state,reward){
   const j=state.jewels,{drops,seed,minutes}=reward.jewels;

@@ -3294,3 +3294,75 @@ dialog:has(.leagueStage) .body{padding:0 0 8px}
 @media(prefers-reduced-motion:reduce){.pawn.venom .statusFx{animation:none}}
 .castSigil{display:grid;place-items:center;position:absolute;inset:0;pointer-events:none;z-index:5;filter:drop-shadow(0 1px 5px #ffe4a0)}
 .castSigil .heirArt{width:64%}
+
+/* AFK treasury */
+.chest{mix-blend-mode:normal}
+.afkArt{display:block;aspect-ratio:1.5;background:url(art/afk-shut.webp) center/contain no-repeat;pointer-events:none}
+.hasLoot .afkArt{background-image:url(art/afk-open.webp);filter:drop-shadow(0 0 calc(4px + 12px * var(--fill)) #ffac3688)}
+.chest .afkArt{width:100%;margin-bottom:3px}
+.chest small{font-variant-numeric:tabular-nums}
+body:has(dialog[open] .afkPanel) .chest{visibility:hidden}
+dialog:has(.afkPanel) .body{padding:0}
+.afkPanel,.afkInfo{text-align:center;background:radial-gradient(ellipse at top,#193644,transparent 70%)}
+.afkScene{height:clamp(124px,24svh,228px);display:flex;align-items:flex-start;justify-content:space-between;position:relative;isolation:isolate;padding:12px}
+.afkScene:before,.afkScene:after{content:"";position:absolute;inset:0;z-index:-1}
+.afkScene:before{background:linear-gradient(#07101b55,#09162155 54%,#101e2b),url(art/venues.webp) 0 50%/305% 305%;mask-image:linear-gradient(black 65%,transparent)}
+.afkScene:after{background:radial-gradient(ellipse closest-side,#ffc95bbb,transparent);opacity:var(--fill)}
+.afkScene .afkArt{position:absolute;height:97%;max-width:84%;left:50%;bottom:0;transform:translateX(-50%);z-index:0}
+.afkLink{position:relative;gap:4px;padding:6px 9px;border:1px solid #ac925d;background:#08121de3;color:#ffe1a5;font-size:13px;border-radius:20px;min-height:36px}
+.afkLink .icon{width:17px;height:17px}
+.afkGauge,.afkBar{margin:0 5%}
+.afkGauge{display:flex;justify-content:space-between;font-size:14px;color:#aabfce;font-variant-numeric:tabular-nums}
+.afkGauge strong{color:#fff3ce}
+.afkGauge b,.afkTeam b{color:#8de5d3}
+.afkBar{height:9px;border-radius:8px;box-shadow:0 0 0 1px #98815a;background:#050e16;padding:1px;margin-block:7px 12px}
+.afkBar:before{content:"";display:block;width:calc(var(--fill)*100%);height:100%;border-radius:8px;background:linear-gradient(#c0fff3,#28b7aa 65%,#29837f);box-shadow:0 0 9px #47dece88}
+.afkLoot{display:inline-block;background:url(art/afk-loot.webp) 0 0/300% 200%;width:32px;aspect-ratio:1;vertical-align:middle}
+#afkRewards{padding:0 3%}
+.afkTotals{display:grid;grid-template-columns:repeat(3,1fr);padding-block:8px 11px;background:linear-gradient(90deg,transparent,#20344177,transparent);border-image:linear-gradient(90deg,transparent,#b09158,transparent) 1;border-block:1px solid}
+.afkTotals div+div{border-left:1px solid #c09c583d}
+.afkTotals b{font:600 clamp(15px,4.7vw,21px) Georgia,serif;color:#ffda8b;display:block;overflow-wrap:anywhere}
+.afkTotals div:nth-child(2) b{color:#92f4df}
+.afkTotals div:last-child b{color:#d6e7ff}
+.afkTotals small,.afkItems small{font-size:12px;color:#cad4de;display:block}
+.afkItems{display:flex;flex-wrap:wrap;justify-content:center;row-gap:8px}
+.afkItems:not(:empty){padding:12px 0}
+.afkItems div{position:relative;width:25%}
+.afkItems div>i{display:inline-block;width:39px;height:39px;vertical-align:bottom;margin:0 7px 2px 0}
+.afkItems b{position:absolute;top:24px;left:50%;font-size:13px;color:#fff4d3;text-shadow:0 1px 3px #000,1px 1px 2px #000,-1px -1px 2px #000}
+.afkItems .rareFind small{color:#ffd175}
+.rareFind i{filter:drop-shadow(0 0 7px #ffd36b80)}
+.afkTeam{display:flex;align-items:center;justify-content:center;font-size:13px;gap:4px;padding:6px 0;border-top:1px solid #c09c583d}
+.afkTeam .allyFace{display:inline-block;width:27px;height:27px;border:1px solid #d5b571;border-radius:50%;margin-left:-7px;vertical-align:middle}
+.afkTeam .afkLoot{width:24px}
+.afkPanel footer{position:sticky;bottom:0;padding:10px 5% 14px;background:linear-gradient(transparent,#08111b 15%);z-index:1}
+.afkPanel footer button,.afkInfo .primary{width:100%;margin:0}
+.afkPanel summary,.afkInfo summary{padding:8px;cursor:pointer;color:var(--gold)}
+.afkInfo table{font-size:13px;width:100%;font-variant-numeric:tabular-nums}
+.afkInfo td{padding:4px 0}
+.afkInfo tr:nth-child(odd){background:#b3e8fa0a}
+@media(prefers-reduced-motion:no-preference){
+ .afkScene .afkArt{animation:afkReveal .45s ease-out}
+ .hasLoot .afkScene:after{animation:afkPulse 3s ease-in-out infinite alternate}
+ @keyframes afkReveal{from{transform:translateX(-50%) scale(.82);opacity:0}}
+ @keyframes afkPulse{to{opacity:.3}}
+}
+@media(max-height:710px){
+ dialog:has(.afkPanel) .modalHead{padding-block:6px}
+ .afkScene{height:21svh}
+ .afkItems:not(:empty){padding:7px 0}
+ .afkItems div>i{width:34px;height:34px}
+ .afkItems b{top:20px}
+}
+@media(max-width:365px){
+ .afkLink{font-size:11px;padding:4px 6px}
+ .afkTeam{flex-wrap:wrap;font-size:11px}
+ .afkItems small{font-size:11px}
+}
+.afkPanel details{margin:0;padding:0;border:none}
+.afkItems .talentArt{filter:brightness(1.7)}
+@media(max-height:710px){
+ .afkTotals{padding:4px 0}
+ .afkScene{height:19svh}
+ .afkPanel footer{padding-block:6px 10px}
+}

@@ -61,7 +61,7 @@ function tasks(){
     }).join("")}
     <p>За все три задания — ${relic(10)} Кодекс мастера. Невостребованные награды сгорают при смене.</p>
     ${button("hunts",s.trailRun?"Продолжить охоту":"Охота дня","line")}
-    <div class="row">${icon("users-round")}<div>Гильдия · ур. ${s.guild}<p>+1 золото в минуту</p></div>${button("guild",gem+guildCost())}</div>`);
+    <div class="row">${icon("users-round")}<div>Гильдия · ур. ${s.guild}<p>+${6*(20+s.chest.level)} золота в час</p></div>${button("guild",gem+guildCost())}</div>`);
 }
 function claim(code){
   const v=s.vault;

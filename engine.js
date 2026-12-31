@@ -81,7 +81,7 @@ function newGame() {
     gearVersion: 1,
     bag: loadInventory(),
     hunts: [0,0,0], badge: 3, trailRun: null,
-    company: newCompany(), war:newWar(), capital:newCapital(),jewels:newJewels(),
+    company: newCompany(), war:newWar(), capital:newCapital(),chest:newChest(),jewels:newJewels(),
     north: newNorth(),
     growth: newGrowth(),vault:newVault(),
     gold: 120,
@@ -127,6 +127,8 @@ function migrate(state) {
     if(state.trip) state.trip=extendTrip(state.trip);
   }
   state.war??=newWar();
+  delete state.growth.focus;
+  state.chest??=newChest();
   state.jewels??=newJewels();
   state.capital??=newCapital();
   state.vault??=newVault();
@@ -239,7 +241,7 @@ function goldPerMinute(s) {
 
 function idleReward(s, now = Date.now()) {
   const minutes = Math.min(
-    480,
+    chestLimit(s),
     Math.max(0, Math.floor((now - s.idle) / 60000)),
   );
   const { duty, ranks, ore } = s.north;
@@ -247,9 +249,11 @@ function idleReward(s, now = Date.now()) {
   const mined = ore + (duty === 1 ? bonus : 0);
   return {
     minutes,
-    gold: minutes * goldPerMinute(s) * (s.growth.focus===1?2:1),
-    xp: Math.floor(minutes * (1 + s.stage * 0.17 + s.stage**2/130)) + (duty === 2 ? bonus : 0),
-    metal: Math.floor(mined / 10) + (s.growth.focus===2?minutes*(1+Math.floor(s.stage/25)):0),
+    seals: Math.floor((s.company.minutes+minutes)/120),
+    rare: chestFinds(s,minutes),
+    gold: Math.floor(minutes * goldPerMinute(s) * 2 * (20+s.chest.level)/20),
+    xp: Math.floor((minutes * (1 + s.stage * 0.17 + s.stage**2/130) + (duty === 2 ? bonus : 0)) * (20+s.chest.level)/20),
+    metal: Math.floor(mined / 10) + minutes*(1+Math.floor(s.stage/25)),
     ...idleExtras(s,minutes),
     jewels:jewelLoot(s,minutes),
     ore: mined % 10,
@@ -260,7 +264,7 @@ function idleReward(s, now = Date.now()) {
 function collectIdle(s, now = Date.now()) {
   const reward = idleReward(s, now);
   if (reward.minutes) {
-    s.idle = reward.minutes === 480 ? now : s.idle + reward.minutes * 60000;
+    s.idle = reward.minutes === chestLimit(s) ? now : s.idle + reward.minutes * 60000;
     s.gold += reward.gold;
     s.bag.metal += reward.metal;
     s.north.ore = reward.ore;
@@ -271,6 +275,9 @@ function collectIdle(s, now = Date.now()) {
     reward.studyPath=s.studyPath;
     addXP(s,reward.xp);
     storeJewels(s,reward);
+    s.chest.seed=reward.rare.seed;
+    s.war.dust+=reward.rare.dust;
+    s.growth.books[1]+=reward.rare.books;
     settleExtras(s,reward);
   }
   return reward;
@@ -418,6 +425,11 @@ function parseSave(raw) {
   if(data.capital!==undefined)state.capital=readCapital(data.capital,check,integer);
   if(data.vault!==undefined)state.vault=readVault(data.vault,check,integer);
   if(data.growth) state.growth=readGrowth(data.growth,check,integer);
+  if(data.chest!==undefined){
+    const level=integer(data.chest.level);
+    check(level===0||Number.isSafeInteger(chestPrice(level-1).gold));
+    state.chest={level,seed:integer(data.chest.seed,0xffffffff)};
+  }else state.chest=newChest();
   if(data.jewels!==undefined)state.jewels=readJewels(data.jewels,state,check,integer);
   if (data.kills !== undefined) {
     check(Array.isArray(data.kills) && data.kills.length === 18);
