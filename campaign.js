@@ -66,19 +66,19 @@ function home() {
   const start=currentStage(), {length}=regions[selected], last=length-1;
   const done=Math.max(0,Math.min(length,s.stage-start)), locked=start>s.stage;
   const n=start+Math.min(done,last), enemy=opponent(n,0), cycle=locate(s.stage).cycle;
-  const offset=Math.min(length-9,Math.max(0,done-4));
+  const progress=locked?"Закрыто":done===length?"Пройдена":"Этап "+(done+1)+" / "+length;
+  const foe=locked?"Пройдите главу "+roman[selected-1]:enemy.name;
   skyFor(selected);atmosphere();
   stage.innerHTML=`
     <div class="shortcuts">${shortcuts()}</div>
     <section class="intro">
     <button data-a="map" class="eyebrow"><span></span>Глава ${roman[selected]}${cycle?" · Круг "+(cycle+1):""}${icon("chevron-right")}</button>
     <h1>${chapters[selected].name.replace(" ","<br>")}</h1>
-    <div class="step">${icon("compass")} ${locked?"Глава закрыта":done===length?"Пройдена":(selected+1)+"–"+(done+1)+" / "+length}<em></em>${locked?"Пройдите главу "+roman[selected-1]:enemy.name}</div>
-    <div class="road">${Array.from({length:9},(_,j)=>{
-      const i=j+offset;
-      return button("node:"+i,i===last?icon("skull"):"<i></i>",i<done?"passed":!locked&&i===done?"here":"","aria-label=\"Этап "+(i+1)+"\"");
-    }).join("")}</div>
-    <div class="battleStart">${button(locked?"return":"battle",icon(locked?"lock-keyhole":"swords")+(locked?"К текущей главе":done===length?"Повторить":"В бой"),"primary enter")}${tiny("story","circle-help","Этапы и история")}</div>
+    <button class="chapterPath" data-a="story" aria-label="${progress} · ${foe} · Этапы и история">
+      <b>${progress}</b><span>${foe}</span>${icon("chevron-right")}
+      <i style="--cleared:${100*done/length}%"></i>
+    </button>
+    ${button(locked?"return":"battle",locked?"К текущей главе":campaignIcon(5)+(done===length?"Повторить":"В бой"),"battleBanner")}
     ${locked?"":`<div class="previewLoot"><b>+${num(battleXP(s,n))} XP</b> ${coin} ${num(stageGold(n,s.stage))} ${icon("sparkles")} Предмет</div>`}
     </section>
     ${button("idle",'<i class="afkArt"></i>Сундук AFK<small id="idleTime"></small>',"chest")}`;

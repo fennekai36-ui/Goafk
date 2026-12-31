@@ -288,12 +288,19 @@ function events(){
     button("venue:0",s.capital.patron?"Заказ · "+patrons[s.capital.patron-1][0]:"Заказы таверны","line")+
     button("calendar","Подарки за вход","line"));
 }
+function campaignIcon(i){
+  return `<i class="campaignIcon" aria-hidden="true" style="background-position:${i%3*50}% ${Math.floor(i/3)*100}%"></i>`;
+}
 function shortcuts(){
   const c=s.capital;
-  return [["quests","Задания",painted(4),hasPrize(s.vault)],["events","События",icon("sparkles"),canCollectTower()],
-    ["mailbox","Почта",icon("mail"),c.floor>=10*c.mail],["calendar","Календарь",icon("clock-3"),c.stamp<today()],
-    ["hunts","Охота",atlas(today()%3),s.trailRun]].map(([a,label,img,ready])=>
-      button(a,img,"roundLink"+(ready?" dot":""),`title="${label}" aria-label="${label}${ready?" · доступно":""}"`)).join("");
+  return [
+    ["quests","Задания",hasPrize(s.vault)],
+    ["events","События",canCollectTower()],
+    ["mailbox","Почта",c.floor>=10*c.mail],
+    ["calendar","Календарь",c.stamp<today()],
+    ["hunts","Охота",s.trailRun]
+  ].map(([a,label,ready],i)=>button(a,campaignIcon(i)+"<span>"+label+"</span>",
+    "quickAction"+(ready?" dot":""),`aria-label="${label}${ready?" · доступно":""}"`)).join("");
 }
 function celebrate(text){
   const el=document.createElement("div");

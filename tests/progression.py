@@ -29,7 +29,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     p.goto(url)
     if len(sys.argv)==1 or url.startswith("https://"):
         p.evaluate("""async () => {
-          for(const name of ["afk-open","afk-shut","afk-loot","atlas","lords","disciplines","tide","frost","lelia","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts","titans","heirlooms","battlecourt","heroes",...Array.from({length:5},(_,i)=>"battlers"+i),...Array.from({length:9},(_,i)=>"gear-"+i)]){
+          for(const name of ["campaign-icons","battle-banner","afk-open","afk-shut","afk-loot","atlas","lords","disciplines","tide","frost","lelia","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts","titans","heirlooms","battlecourt","heroes",...Array.from({length:5},(_,i)=>"battlers"+i),...Array.from({length:9},(_,i)=>"gear-"+i)]){
             const img=new Image()
             img.src="art/"+name+".webp"
             await img.decode()
@@ -463,6 +463,16 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     }""")
     # City navigation, spending, migration and tower combat.
     p.evaluate('dialog.close();Object.assign(s,newGame(),{sound:false});leave()')
+    # Chapter VII on the mobile home screen.
+    p.evaluate('s.stage=regions[6].start+3;leave()')
+    check('document.querySelectorAll(".shortcuts .campaignIcon").length===5')
+    check('$(".chapterPath b").textContent==="Этап 4 / 17" && $(".battleBanner").getBoundingClientRect().right<=$(".chest").getBoundingClientRect().left')
+    click('story')
+    check('dialog.querySelectorAll(".stageGrid button").length===17 && dialog.querySelectorAll(".stageGrid button:enabled").length===4')
+    click('node:2')
+    check('dialog.querySelector("button.primary").dataset.a==="start:"+(s.stage-1)')
+    click('close')
+    p.evaluate('s.stage=0;leave()')
     check('!document.querySelector("nav [data-a=quests]")')
     p.locator('.shortcuts [data-a=quests]').click()
     check('document.querySelectorAll(".job").length===3')
