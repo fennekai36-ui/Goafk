@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     p.goto(url)
     if len(sys.argv)==1 or url.startswith("https://"):
         p.evaluate("""async () => {
-          for(const name of ["atlas","lords","disciplines","tide","frost","lelia","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts",...Array.from({length:9},(_,i)=>"gear-"+i)]){
+          for(const name of ["atlas","lords","disciplines","tide","frost","lelia","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts","titans","heirlooms",...Array.from({length:9},(_,i)=>"gear-"+i)]){
             const img=new Image()
             img.src="art/"+name+".webp"
             await img.decode()
@@ -702,5 +702,97 @@ with sync_playwright() as pw:
     click('inspectAlly:45')
     click('schoolDesk:45')
     check('dialog.innerText.includes("Лёлия")')
+    # League, daily rift, migration and all 46 personal relics.
+    p.evaluate("""() => {
+      const old=newGame()
+      delete old.war
+      Object.assign(s,parseSave(JSON.stringify(old)))
+      s.company.copies[45]=1
+      dialog.close()
+      home()
+    }""")
+    click('realm')
+    click('warHall')
+    click('warSet:1')
+    click('warPick:0')
+    click('warSwap:45')
+    check('s.war.sets[1][0]===45 && new Set(s.war.sets[1]).size===5 && s.war.sets[0][0]!==45')
+    click('warStart:0')
+    click('warTarget:1')
+    click('warHold:0')
+    click('warStep')
+    check('s.war.battle.turn===1 && s.war.battle.hold[0] && s.war.battle.target===1')
+    click('close')
+    click('realm')
+    click('warHall')
+    click('warAuto')
+    p.wait_for_function('!s.war.battle', timeout=45000)
+    click('warHall')
+    click('worldBoss')
+    click('raidBook')
+    check('dialog.querySelectorAll(".raidEntry").length===7')
+    click('worldBoss')
+    click('warStart:1')
+    click('warStep')
+    p.evaluate("""() => {
+      const verify=(ok,msg)=>{if(!ok)throw Error(msg)}
+      const roundtrip=()=>parseSave(JSON.stringify(s))
+      const w=s.war
+      w.battle=roundtrip().war.battle
+      const first=w.battle
+      while(!warRound(first)){}
+      warResult(first)
+      const reward=w.dust
+      warResult(first)
+      verify(w.dust===reward&&w.cores>=1&&w.day.total===warTotal(first),'boss rewards')
+      for(let j=0;j<2;j++){warStart(1);warResult(w.battle)}
+      warStart(1)
+      verify(!w.battle&&w.day.tries===3&&w.dust===reward,'attempt cap')
+      w.day.date=today()-1;resetRaid()
+      verify(!w.day.total&&!w.day.tries,'daily reset')
+      for(let id=0;id<7;id++){
+        w.day.date=today()+((id+7-today()%7)%7);w.day.tries=0
+        warStart(1)
+        const b=w.battle
+        verify(b.boss===id,'schedule')
+        while(!warRound(b))roundtrip()
+        verify(b.turn>4&&warTotal(b)>500,'raid '+id)
+        warResult(b)
+      }
+      w.day=warDay()
+      s.company.copies.fill(1)
+      verify(new Set(signatures.map(row=>row[0])).size===46,'unique heirlooms')
+      w.dust=8;w.cores=0;forgeHeir(45);forgeHeir(45)
+      verify(w.levels[45]===1&&w.dust===0,'forge price')
+      w.dust=10000;forgeHeir(45);forgeHeir(45)
+      verify(w.levels[45]===2,'core required')
+      w.cores=1;forgeHeir(45)
+      verify(roundtrip().war.levels[45]===3&&w.cores===0,'forge save')
+      for(let i=0;i<46;i++){
+        w.levels[i]=1
+        const hero={a:{health:1000,attack:100},hp:500,barrier:0,chain:0,charge:5,burn:0,freeze:0,regen:0}
+        verify(heroHeir(hero,i)===6,'campaign '+i)
+        const b={boss:-1,us:[warUnit(i)],foes:warEnemies(7),hold:[true],log:[],target:-1}
+        b.us[0].energy=100;b.us[0].hp=70
+        warMove(b,true,0)
+        verify(b.us[0].casts===0,'hold')
+        b.hold[0]=false
+        warMove(b,true,0)
+        verify(b.us[0].casts===1&&b.us.concat(b.foes).every(u=>Number.isFinite(u.hp)&&u.hp>=0&&u.hp<=u.max),'signature '+i)
+      }
+      w.sets[0]=[1,3,45,2,5];w.slot=0;w.stage=0
+      warStart(0)
+      const b=w.battle
+      while(!warRound(b)){}
+      warResult(b)
+      verify(w.stage===1&&s.growth.xp[45]>0,'league victory')
+      const broken=roundtrip()
+      broken.war.sets[0][0]=3
+      let rejected=false
+      try{parseSave(JSON.stringify(broken))}catch(e){rejected=true}
+      verify(rejected,'duplicate in rank')
+    }""")
+    click('heirloom:45')
+    check('dialog.innerText.includes("Сердце вечной мерзлоты")')
     assert not errors,errors
     print('Progression OK')

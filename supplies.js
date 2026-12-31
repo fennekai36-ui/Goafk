@@ -80,6 +80,7 @@ function supplies(){
   const stock=goods.map((label,j)=>[label,s.vault.stock[j],relic(j+9),j<2?"skills":j===2?"pets":"pets:"+(j-3)*5]);
   stock.push(...talentBooks.map((name,i)=>[name,s.talentBooks[i],talentArt(i),"mastery:"+(8*i)]),
     ...manuals.map((label,i)=>[label,g.books[i],sigil(i+8),"scribe"]),
+    ["Звёздная пыль",s.war.dust,heirArt(46),"warHall"],["Ядро разлома",s.war.cores,heirArt(47),"worldBoss"],
     ["Металл",s.bag.metal,icon("anvil"),"hero"],["Печати",c.seals,icon("sparkles"),"altar"],
     ["Билеты",g.tickets,painted(4),"story"],["Золото",s.gold,coin,"training"],["Алмазы",s.profile.diamonds,gem,"quests"]);
   const shards=c.shards.map((n,i)=>n?[allies[i][0],n,face(i),"inspectAlly:"+i]:null).filter(Boolean);

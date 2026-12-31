@@ -187,6 +187,7 @@ function inspectAlly(i) {
     ${f?`<div class="cardAttrs">${[f.force,f.life,f.skill].map((n,j)=>`<span>${icon(["sword","shield","zap"][j])}<b>${num(n)}</b><small>${attrNames[j]}</small></span>`).join("")}</div>`:""}
     <div class="cardLore"><p><b>${skill}.</b> ${info}</p>
     <p class="${count>=3?"lit":""}">${icon("sparkles")} <b>${count>=3?"Пробуждён":"На 3 ★"}</b> · ${upgrade}</p></div>
+    ${button("heirloom:"+i,heirArt(i)+"<span>"+signatures[i][0]+"<small>Артефакт · "+(s.war.levels[i]?"Ур. "+s.war.levels[i]:"Ковка")+"</small></span>"+icon("chevron-right"),"heirLink")}
     ${count?starPanel(i):button("altar:"+group,icon("sparkles")+"К алтарю","line")}
     ${count?button("schoolDesk:"+i,sigil(9)+"Обучение · Ур. "+follower(s,i).level+" "+icon("chevron-right"),"studyLink"):""}
     <div class="swap">${choices}</div>
@@ -230,6 +231,7 @@ function squads() {
     ${c.team.map((i,j)=>button("inspectAlly:"+i,face(i)+`<span><b>${allies[i][0]}</b> · ${j?"Боец":"Командир"}<small>${roleOf(i)[0]} · Верность ${c.bond[i]}</small></span>`+icon("chevron-right"),"trooper")).join("")}
     ${c.team.length<3?button("company","+ Выбрать спутника","line"):""}
     ${c.team.length?`<p>Командир · ${c.bond[c.team[0]]>=5?"Активно":"Откроется при верности 5"}. ${roleOf(c.team[0])[2]}</p>`:""}
+    ${button("warHall","Боевые составы · 5 × 5","line")}
     <h3>Сохранённые составы</h3>
     ${c.squads.map((ids,j)=>`<div class="squadRow"><span>${lineFaces(ids)}</span>${button("recall:"+j,"Взять","",ids.length?"":"disabled")}${button("storeTeam:"+j,ids.length?"Заменить":"Записать","",c.team.length?"":"disabled")}</div>`).join("")}
     <p>Первая позиция командует в боях героя. Победа вместе даёт каждому 1 очко верности, на турнире — 2. На турнире каждая повторная копия, а также каждые 10 очков верности начиная с 5 дают по 1 здоровью.</p>
@@ -347,6 +349,7 @@ function playAlly(i) {
       f.burn+=plus?4:2;
       break;
   }
+  damage+=heroHeir(f,i);
   damage+=Math.ceil(a*follower(s,i).skill/100);
   f.cast=allies[i][0]+" · "+allies[i][1]+(damage?" −"+damage:"");
   sound(330+i*54,.28);

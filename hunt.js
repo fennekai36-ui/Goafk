@@ -40,7 +40,10 @@ function resolveHunt(h, action) {
 const huntHealth = [[16,22,25],[20,19,21],[19,22,23]];
 const atlas = (i) => `<i class="wildArt wArt${i}" aria-hidden="true"></i>`;
 function realm() {
+  resetRaid();
   const links = [
+    ["warHall","Лига пяти",s.war.battle?.boss===-1?"Продолжить":"5 × 5 · Бой "+(s.war.stage+1),7],
+    ["worldBoss","Мировой босс",titans[s.war.day.date%7][0]+" · "+(3-s.war.day.tries)+"/3",s.war.day.date%7],
     ["map","Карта глав","Глава "+roman[selected],4],
     ["echoes","Эхо стражей","Испытание "+(s.growth.elite+1),5],
     ["north","Северный тракт",s.north.ranks.some(Boolean) ? dutyLabel() : "Построить мельницу",6],
@@ -50,7 +53,7 @@ function realm() {
   ];
   const target=today()%3;
   modal("Мир",button("hunts",atlas(target)+`<span><small>СОБЫТИЕ ДНЯ</small><b>${s.trailRun?"Продолжить охоту":"Охота · "+hunts[target][0]}</b></span>`+icon("chevron-right"),"eventLink")+'<div class="realm">'+links.map(([key,title,detail,i])=>
-    button(key,(i===null ? painted(2) : atlas(i))+`<b>${title}</b><small>${detail}</small>`,"destination")
+    button(key,(key==="worldBoss"||key==="warHall"?titanArt(i):i===null ? painted(2) : atlas(i))+`<b>${title}</b><small>${detail}</small>`,"destination")
   ).join("")+"</div>");
 }
 

@@ -254,7 +254,7 @@ function arena(){
   modal("Арена",`<div class="banner" style="${zone(3)}"></div><h3>${icon("trophy")} Лига ${league} · ${s.arena%8}/8</h3>
     <p>Победы · ${s.arena}. Следующий ранг — ${ranks[(next-1)%8]}. За каждого восьмого соперника вы переходите в новую лигу.</p>
     ${enemyRow(opponent(0,next))}<p>${coin} ${num(next*120)} · ${gem} 10 · ${num(battleXP(s,0,next))} XP · Учебник</p>
-    ${button("duel","Начать дуэль","primary")}`,"realm");
+    ${button("duel","Начать дуэль","primary")}${button("warHall","Лига пяти · 5 × 5","line")}`,"realm");
 }
 function idleExtras(state,minutes){
   const units=Math.floor((state.growth.minutes+minutes)/60);

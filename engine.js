@@ -81,7 +81,7 @@ function newGame() {
     gearVersion: 1,
     bag: loadInventory(),
     hunts: [0,0,0], badge: 3, trailRun: null,
-    company: newCompany(), capital:newCapital(),jewels:newJewels(),
+    company: newCompany(), war:newWar(), capital:newCapital(),jewels:newJewels(),
     north: newNorth(),
     growth: newGrowth(),vault:newVault(),
     gold: 120,
@@ -126,6 +126,7 @@ function migrate(state) {
     state.stage=convertStage(state.stage);
     if(state.trip) state.trip=extendTrip(state.trip);
   }
+  state.war??=newWar();
   state.jewels??=newJewels();
   state.capital??=newCapital();
   state.vault??=newVault();
@@ -436,6 +437,7 @@ function parseSave(raw) {
     }
   }
   if (data.company !== undefined) state.company = validateCompany(data.company, check, integer);
+  if(data.war!==undefined)state.war=readWar(data.war,state.company,check,integer);
   if (data.north !== undefined) {
     const n = data.north;
     check(Array.isArray(n?.ranks) && n.ranks.length === 3);

@@ -752,6 +752,7 @@ function act(k, i) {
       s.forge++;
       update(forge);
     },
+    ...warActions,
     ...jewelActions,
     ...capitalActions,
     ...growthActions,
@@ -795,6 +796,7 @@ document.addEventListener("click", (e) => {
   else act(k, Number(i));
   sound();
 });
+dialog.addEventListener("close",stopWar);
 dialog.addEventListener("click", (e) => {
   if (
     e.target === dialog &&
