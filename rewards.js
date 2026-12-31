@@ -6,12 +6,12 @@ const onlinePrizes=[
  [45,"seal",3],[60,"blue",100],[75,"food",25],[90,"seal",5],[120,"blue",100]
 ];
 function newGifts(){
- return {day:today(),ms:0,mask:0,red:0,items:Array(10).fill(0),seed:Math.floor(Math.random()*4294967296)};
+ return {day:today(),paidDay:0,sphereDay:0,ms:0,mask:0,red:0,items:Array(10).fill(0),seed:Math.floor(Math.random()*4294967296)};
 }
 function readGifts(g,check,int){
  if(g===undefined)return newGifts();
  check(Array.isArray(g.items)&&g.items.length===10);
- return {day:int(g.day),ms:int(g.ms,86400000),mask:int(g.mask,1023),red:int(g.red),
+ return {day:int(g.day),paidDay:int(g.paidDay??0),sphereDay:int(g.sphereDay??0),ms:int(g.ms,86400000),mask:int(g.mask,1023),red:int(g.red),
    items:g.items.map(n=>int(n)),seed:int(g.seed,4294967295)};
 }
 function onlineReady(){
@@ -36,7 +36,8 @@ function onlineTick(flush=false){
  if(changed||(flush&&prev!==g.ms)||Math.floor(prev/15000)!==Math.floor(g.ms/15000))save(true);
  if(changed){
    header();
-   if(dialog.open&&$(".onlinePanel"))onlinePanel();
+   if(reset&&dialog.open&&$(".sphereView,.treasury"))treasury();
+   else if(dialog.open&&$(".onlinePanel"))onlinePanel();
    else if(dialog.open&&$(".onlineInvite"))events();
  }
  if(dialog.open){
@@ -160,6 +161,7 @@ function treasury(){
   <p>Если синих алмазов не хватает, остаток спишется красными 1 к 1. За товары с красной ценой можно платить только красными.</p>
   <div class="trialTitle"><h3>Тестовое пополнение</h3><small>Цены примерные · без оплаты</small></div>
   <div class="trialPacks">${trialPacks.map(([n,price],i)=>button("trialPack:"+i,redGem+"<b>+"+n+"</b><s>"+price+" ₽</s><strong>Бесплатно</strong>")).join("")}</div>
+  ${sphereReady()?button("showSphere",'<i class="orbArt"></i>Сфера опыта · +60% '+icon("chevron-right"),"orbLink"):""}
   <h3>Свитки добычи AFK</h3>${redShelf(5)}<h3>Случайные осколки</h3>${redShelf(0)}
   ${button("supplies","В рюкзак","line")}</div>`);
 }
@@ -173,6 +175,7 @@ function trialPack(i){
  if(!trialPacks[i])return;
  const [n]=trialPacks[i];
  s.gifts.red+=n;
+ s.gifts.paidDay=today();
  update(treasury);notify("Тестовое пополнение · +"+n+" красных алмазов. Оплата не взималась.");
 }
 function redOffer(i){
@@ -188,4 +191,42 @@ function redBuy(i){
  s.gifts.items[i]++;
  update(()=>giftView(i));notify("В рюкзаке · "+giftInfo(i)[0]+" +1");
 }
-const giftActions={onlinePanel,onlineTake,treasury,trialPack,redOffer,redBuy,giftView,openGift};
+const giftActions={showSphere,useSphere,onlinePanel,onlineTake,treasury,trialPack,redOffer,redBuy,giftView,openGift};
+
+function sphereReady(){
+ const day=today();
+ return s.gifts.paidDay===day&&s.gifts.sphereDay!==day;
+}
+function sphereShortcut(){
+ return sphereReady()?button("showSphere",'<i class="orbArt"></i><span>Сфера</span>',"quickAction dot",'aria-label="Сфера опыта"'):"";
+}
+const spherePrice=100;
+function sphereXP(){return Math.round(needed(s.level)*.6)}
+function showSphere(){
+ if(!sphereReady())return treasury();
+ const amount=sphereXP(),after={level:s.level,xp:s.xp};
+ addXP(after,amount);
+ const blue=Math.min(s.profile.diamonds,spherePrice),red=spherePrice-blue;
+ const missing=spherePrice-diamondBalance();
+ const payment=missing>0?"Не хватает "+num(missing)+" алм.":red===0?"":`Спишется ${blue?gem+blue+" + ":""}${redGem}${red}`;
+ const action=missing>0?button("treasury","Пополнить баланс","primary"):button("useSphere","Активировать · "+gem+spherePrice,"primary");
+ modal("Сфера опыта",`<section class="sphereView">
+  <div class="orbScene"><div>+60%<strong>+${num(amount)} XP</strong></div></div>
+  <div class="orbInfo">
+   <h3>${s.level===after.level?"Уровень "+s.level:"Уровень "+s.level+" → "+after.level}</h3>
+   <div>После активации · ${num(after.xp)} / ${num(needed(after.level))} XP</div>
+   <small>Один раз до 00:00 UTC</small>
+   ${payment?`<div class="orbCost">${payment}${missing>0?" · Цена "+gem+spherePrice:""}</div>`:""}${action}
+  </div></section>`);
+}
+function useSphere(){
+ if(!sphereReady()||!dialog.open||!$(".sphereView [data-a=useSphere]"))return;
+ if(!spendDiamonds(spherePrice))return showSphere();
+ s.gifts.sphereDay=today();
+ const amount=sphereXP(),before=s.level;
+ addXP(s,amount);
+ update(()=>modal("Сфера активирована",`<section class="sphereView orbDone">
+  <div class="orbScene"><div>+${num(amount)}<strong>Опыт героя</strong></div></div>
+  <div class="orbInfo">${before<s.level?`<h3>Уровень ${before} → ${s.level}</h3>`:""}
+  ${xpBar()}${button("close","Готово","primary")}</div></section>`));
+}

@@ -3568,3 +3568,26 @@ i.mysteryShard>b,i.lootScroll>b,.onlinePanel .scrollRow i>b{position:absolute;bo
  .scrollReceipt .afkItems{animation:giftRise .5s .15s ease-out both}
  @keyframes giftRise{from{opacity:0;transform:translateY(12px) scale(.85);filter:brightness(2)}}
 }
+
+.shortcuts:has(.orbArt){grid-template-columns:repeat(6,minmax(0,1fr));width:min(100%,480px)}
+.shortcuts:has(.orbArt) .quickAction{font-size:clamp(9px,2.6vw,13px);min-width:0}
+.orbArt{display:block;width:clamp(34px,min(11vw,6.6svh),54px);aspect-ratio:1;border-radius:50%;background:url(art/experience.webp) 49% 31%/161%;box-shadow:0 0 7px #41ffda77,inset 0 0 0 1px #ffdc79}
+.orbLink{margin:12px auto;width:100%;background:linear-gradient(110deg,#133e40,#061c29);color:#abffe1;border-color:#50947c}
+.orbLink .orbArt{width:34px}
+dialog:has(.sphereView) .body{padding:0}
+.sphereView{text-align:center;background:linear-gradient(#04181f,#0a2b31 67%,#06121d);color:#d8fff6}
+.orbScene{height:min(44svh,85vw,410px);background:linear-gradient(transparent 72%,#0a2b31),url(art/experience.webp) center 36%/cover;display:grid;place-items:center;position:relative}
+.orbScene>div{position:absolute;top:41%;transform:translateY(-50%);color:#ffebaf;font:clamp(21px,6.4vw,36px) Book;text-shadow:0 2px 6px #001a19,0 0 12px #00f1ba}
+.orbScene strong{display:block;font:700 clamp(13px,3.8vw,20px) Manrope;color:white;margin-top:3px}
+.orbInfo{padding:0 6% 16px;font-size:13px}
+.orbInfo h3{margin:0 0 6px}
+.orbInfo small{display:block;margin:6px;color:#b1ccce}
+.orbCost{display:flex;justify-content:center;align-items:center;gap:5px}
+.orbInfo .primary{width:100%;margin:12px 0 0;background:linear-gradient(#10675f,#07302d);color:#fff3c4;border-color:#77e9c6;box-shadow:inset 0 0 8px #54ffbb70,0 0 10px #2ce3ad33;text-shadow:0 1px 3px #000}
+.orbDone .xpRow{flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){
+ .orbScene>div{animation:orbLight 2s ease-in-out infinite alternate}
+ .orbDone .orbScene{animation:orbFlash .9s ease-out}
+ @keyframes orbLight{to{text-shadow:0 0 9px #fff7c0,0 0 24px #00ffcb}}
+ @keyframes orbFlash{from{filter:brightness(2.8)}}
+}
