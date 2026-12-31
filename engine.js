@@ -78,7 +78,7 @@ function newGame() {
   } catch {}
   return {
     profile: profile || { gender: "male", nickname: "Странник", diamonds: 0 },
-    gifts:newGifts(),
+    star:newStar(),gifts:newGifts(),
     gearVersion: 1,
     bag: loadInventory(),
     chase:newChase(),hunts: [0,0,0], badge: 3, trailRun: null,
@@ -127,6 +127,7 @@ function migrate(state) {
     state.stage=convertStage(state.stage);
     if(state.trip) state.trip=extendTrip(state.trip);
   }
+  state.star??=newStar();
   state.gifts??=newGifts();
   state.war??=newWar();
   delete state.growth.focus;
@@ -261,6 +262,7 @@ function idleReward(s, now = Date.now(), scrollMinutes = 0) {
     chestLimit(s),
     Math.max(0, Math.floor((now - s.idle) / 60000)),
   );
+  const boost=afkBoost(s);
   const { duty, ranks, ore } = s.north;
   const bonus = minutes * ranks[duty];
   const mined = ore + (duty === 1 ? bonus : 0);
@@ -268,9 +270,9 @@ function idleReward(s, now = Date.now(), scrollMinutes = 0) {
     minutes,
     seals: Math.floor((s.company.minutes+minutes)/120),
     rare: chestFinds(s,minutes),
-    gold: Math.floor(minutes * goldPerMinute(s) * 2 * (20+s.chest.level)/20),
-    xp: Math.floor((minutes * (1 + s.stage * 0.17 + s.stage**2/130) + (duty === 2 ? bonus : 0)) * (20+s.chest.level)/20),
-    metal: Math.floor(mined / 10) + minutes*(1+Math.floor(s.stage/25)),
+    gold: Math.floor(minutes * goldPerMinute(s) * 2 * (20+s.chest.level)/20*(100+boost[1])/100),
+    xp: Math.floor((minutes * (1 + s.stage * 0.17 + s.stage**2/130) + (duty === 2 ? bonus : 0)) * (20+s.chest.level)/20*(100+boost[2])/100),
+    metal: Math.floor((Math.floor(mined / 10) + minutes*(1+Math.floor(s.stage/25)))*(100+boost[3])/100),
     ...idleExtras(s,minutes),
     jewels:jewelLoot(s,minutes),
     ore: mined % 10,
@@ -320,7 +322,7 @@ function loot(s,stage=s.stage) {
   const worn = s.bag.equipped[item.type];
   const upgrade = !worn || totalItemStats(item) > totalItemStats(worn);
   if (
-    s.bag.items.length < inventoryCapacity &&
+    s.bag.items.length < capacity(s) &&
     (upgrade || item.rarity >= s.filter)
   ) {
     s.bag.items.push(item);
@@ -405,6 +407,7 @@ function parseSave(raw) {
     };
   }
   const { profile, bag } = data;
+  const star=readStar(data.star,check,integer);
   check(data.gearVersion===undefined||data.gearVersion===1);
   check(
     typeof profile.nickname === "string" &&
@@ -412,7 +415,7 @@ function parseSave(raw) {
       profile.nickname.length <= 24,
   );
   check(["male", "female"].includes(profile.gender));
-  check(Array.isArray(bag.items) && bag.items.length <= inventoryCapacity);
+  check(Array.isArray(bag.items) && bag.items.length <= capacity({star}));
   check(
     Array.isArray(bag.equipped) && bag.equipped.length === itemTypes.length,
   );
@@ -427,7 +430,7 @@ function parseSave(raw) {
       Array.isArray(data.claimed),
   );
   const state = {
-    gifts:readGifts(data.gifts,check,integer),
+    star,gifts:readGifts(data.gifts,check,integer),
     gearVersion: data.gearVersion||0,
     profile: {
       nickname: profile.nickname,

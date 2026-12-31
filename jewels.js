@@ -27,7 +27,7 @@ function readJewels(raw,state,check,int){
   check(slots.every((level,j)=>!level||socketOpen(state,Math.floor(j/3),j%3)));
   let prev=0,last=0;
   const windows=raw.windows.map(pair=>{
-    const [end,chapter]=vector(pair,2,chestLimit(state));
+    const [end,chapter]=vector(pair,2,chestLimit(state)+240);
     check(end>prev&&chapter>last&&chapter<jewelChapter(state));
     prev=end;last=chapter;
     return [end,chapter];
@@ -73,7 +73,8 @@ function jewelLoot(state,elapsed){
       const {low,high,min,max}=jewelRate(chapter);
       while(minutes>=60){
         minutes-=60;
-        const count=low+roll(high-low+1);
+        const base=low+roll(high-low+1),bonus=vip(state)>=16?25:vip(state)>=8?10:0;
+        const count=base+Math.floor(base*bonus/100)+(bonus&&roll(100)<base*bonus%100?1:0);
         for(let k=0;k<count;k++){
           let level=min;
           while(level<max&&roll(100)<40)level++;
@@ -109,7 +110,7 @@ function jewelIncome(reward){
   if(chapter<10)return "<p>Самоцветы откроются в главе X</p>";
   const {min,max,low,high}=jewelRate(chapter),{drops,minutes}=reward;
   const range=(a,b)=>a===b?a:a+"–"+b;
-  return `<div class="jewelIncome"><b>Самоцветы · ${range(low,high)} в час · Ур. ${range(min,max)}</b>
+  return `<div class="jewelIncome"><b>Самоцветы · ${range(low,high)} в час${vip()>=8?" +"+(vip()>=16?25:10)+"% VIP":""} · Ур. ${range(min,max)}</b>
     ${drops.length?"<small>Найдено · "+drops.length+"</small>"+jewelPile(drops):""}<small>${reward.full?"Сундук полон":"До следующей находки · "+(60-minutes)+" мин."}</small></div>`;
 }
 function jewelDots(i){
@@ -182,7 +183,7 @@ function jewelForge(id){
     id=ready<0?Math.max(0,bag.findIndex(Boolean)):ready;
   }
   if(id<0||id>=90)return;
-  const i=Math.floor(id/10),lv=id%10+1,price=(lv+1)*5000;
+  const i=Math.floor(id/10),lv=id%10+1,price=stoneFee(lv+1);
   const [stone,stat]=jewelTypes[i],max=lv===10;
   const types=jewelTypes.map(([name],t)=>{
     const row=bag.slice(t*10,t*10+10),count=row.reduce((a,b)=>a+b,0);
@@ -200,11 +201,11 @@ function jewelForge(id){
     ${max?"<h3>Высшая огранка · Ур. 10</h3>":button("fuseJewel:"+id,"Слияние "+coin+num(price),"primary",bag[id]<3||s.gold<price?"disabled":"")}
     <small>${max?"":bag[id]<3?"Нужно ещё "+(3-bag[id])+" шт. уровня "+lv:s.gold<price?"Не хватает "+num(price-s.gold)+" золота":"Три одинаковых камня дадут один уровня "+(lv+1)}</small>
     ${button(slotReturn(i),itemTypes[i].name+" · Гнёзда "+icon("chevron-right"),"line")}
-    <details><summary>Добыча и стоимость</summary><p>Камни выпадают за каждый полный час AFK с главы X. Доступны по уровню героя — 50, 100 и 150. Сырьё для питомцев хранится отдельно. За слияние нужно 5 000 золота × уровень результата. Вставленные камни защищены. Сначала снимите их в слоте героя. Уровни IX и X доступны только через слияние.</p></details>
+    <details><summary>Добыча и стоимость</summary><p>Камни выпадают за каждый полный час AFK с главы X. Доступны по уровню героя — 50, 100 и 150. Сырьё для питомцев хранится отдельно. За слияние нужно ${num(stoneFee(1))} золота × уровень результата. Вставленные камни защищены. Сначала снимите их в слоте героя. Уровни IX и X доступны только через слияние.</p></details>
     </section>`,"venue:1");
 }
 function fuseJewel(id){
-  const bag=s.jewels.bag,lv=id%10+1,cost=(lv+1)*5000;
+  const bag=s.jewels.bag,lv=id%10+1,cost=stoneFee(lv+1);
   if(!Number.isInteger(id)||!(bag[id]>=3)||lv>=10||s.gold<cost)return;
   bag[id]-=3;bag[id+1]++;s.gold-=cost;
   stay(()=>jewelForge(id));

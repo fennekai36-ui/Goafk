@@ -44,7 +44,7 @@ with sync_playwright() as pw:
     click('redBuy:0')
     click('openGift:10')
     snap(3)
-    check('s.company.shards.reduce((a,b)=>a+b)===6&&s.gifts.red===50&&s.profile.diamonds===250')
+    check('s.company.shards.reduce((a,b)=>a+b)===6&&s.gifts.red===50&&s.profile.diamonds===310')
     click('supplies')
     click('giftView:5')
     click('openGift:5')
@@ -53,8 +53,8 @@ with sync_playwright() as pw:
     check("""() => {
       const verify=(ok,msg)=>{if(!ok)throw Error(msg)}
       const g=s.gifts
-      verify(!spendDiamonds(51,true)&&!spendDiamonds(301),'underflow')
-      verify(spendDiamonds(260)&&g.red===40&&!s.profile.diamonds,'mixed')
+      verify(!spendDiamonds(51,true)&&!spendDiamonds(361),'underflow')
+      verify(spendDiamonds(320)&&g.red===40&&!s.profile.diamonds,'mixed')
       const old=newGame();delete old.gifts
       verify(parseSave(JSON.stringify(old)).gifts.red===0,'legacy balance')
       const stock=s.vault.stock[2]

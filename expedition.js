@@ -30,7 +30,7 @@ function readTrip(t,check,int){
     seed:int(t.seed,8),level:int(t.level,undefined,1),vitality:int(t.vitality,1000,1),risks:int(t.risks,step*2),
     cache:int(t.cache,step),sentGold:int(t.sentGold),sentMetal:int(t.sentMetal),
     choices:t.choices.map(j=>int(j,5)),path:t.path===null?null:int(t.path,3)};
-  check(haul(out).gold>=0&&haul(out).metal>=0);
+  check(haul(out,false).gold>=0&&haul(out,false).metal>=0);
   return out;
 }
 function beginJourney(){
@@ -59,11 +59,13 @@ function encounter(t,path){
   const atk=(160+(t.level-1)*34)*.065*scale*(boss?1.18:1)*trails[path][3]*(climate(t)===1?1.18:1);
   return {...e,health:Math.round(hp),attack:Math.round(atk)};
 }
-function haul(t){
+function haul(t,bonus=vip()>=19){
   const win=t.step===tripLength(t),factor=1+.25*(t.tier-1)+.15*t.map;
-  return {gold:Math.floor((40+t.level*3)*(t.step+t.risks)*factor*(t.kit===2?1.3:1))-t.sentGold,
+  const r={gold:Math.floor((40+t.level*3)*(t.step+t.risks)*factor*(t.kit===2?1.3:1))-t.sentGold,
     metal:Math.floor(25*(t.step+t.risks*2)*factor)-t.sentMetal,diamonds:win?5+t.risks+5*t.map:0,
     books:t.cache+t.choices.filter(x=>x===4).length+(win?2:0)};
+  if(win&&bonus)for(const key of Object.keys(r))r[key]=Math.floor(r[key]*1.2);
+  return r;
 }
 function bounty(t){
   const b=haul(t);
@@ -146,7 +148,7 @@ function finishJourney(f,win){
     if(t.path===3)t.food+=2;
     t.path=null;t.vitality=Math.ceil(1000*f.hp/f.a.health);s.wins++;
     countJob(s,2);
-    for(const id of s.company.team)study(s,id,30*t.tier);
+    for(const id of s.company.team)study(s,id,combatStudy(s,30*t.tier));
   }
   leave();
   if(!win){

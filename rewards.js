@@ -36,7 +36,7 @@ function onlineTick(flush=false){
  if(changed||(flush&&prev!==g.ms)||Math.floor(prev/15000)!==Math.floor(g.ms/15000))save(true);
  if(changed){
    header();
-   if(reset&&dialog.open&&$(".sphereView,.treasury"))treasury();
+   if(reset&&dialog.open&&$(".sphereView,.premium,.royalDaily"))treasury();
    else if(dialog.open&&$(".onlinePanel"))onlinePanel();
    else if(dialog.open&&$(".onlineInvite"))events();
  }
@@ -153,17 +153,18 @@ function spendDiamonds(cost,redOnly=false){
  s.gifts.red-=cost-blue;
  return true;
 }
-const trialPacks=[[60,99],[330,499],[720,999]];
+const trialPacks=[[60,99],[180,299],[330,499],[720,999],[1500,1990],[4000,4990],[8500,9990]];
 const redOffers=[10,20,40,80,150,15,28,50,70,130];
-function treasury(){
- modal("Алмазная лавка",`<div class="treasury">
+function treasury(){premiumPage(0)}
+function diamondShop(){
+ return `<div class="treasury">
   <div class="redStock">${walletGems()}</div>
   <p>Если синих алмазов не хватает, остаток спишется красными 1 к 1. За товары с красной ценой можно платить только красными.</p>
   <div class="trialTitle"><h3>Тестовое пополнение</h3><small>Цены примерные · без оплаты</small></div>
-  <div class="trialPacks">${trialPacks.map(([n,price],i)=>button("trialPack:"+i,redGem+"<b>+"+n+"</b><s>"+price+" ₽</s><strong>Бесплатно</strong>")).join("")}</div>
+  <div class="trialPacks">${trialPacks.map(([n,price],i)=>button("trialPack:"+i,redGem+"<b>+"+num(n)+"</b><small>"+(s.star.first&1<<i?"Бонус получен":gem+" +"+num(n))+"</small><s>"+price+" ₽</s><strong>Бесплатно</strong>")).join("")}</div>
   ${sphereReady()?button("showSphere",'<i class="orbArt"></i>Сфера опыта · +60% '+icon("chevron-right"),"orbLink"):""}
   <h3>Свитки добычи AFK</h3>${redShelf(5)}<h3>Случайные осколки</h3>${redShelf(0)}
-  ${button("supplies","В рюкзак","line")}</div>`);
+  ${button("supplies","В рюкзак","line")}</div>`;
 }
 function redShelf(start){
  return `<div class="redShelf">${Array.from({length:5},(_,k)=>{
@@ -171,13 +172,7 @@ function redShelf(start){
   return button("redOffer:"+i,giftInfo(i)[1]+`<span>${redGem}${redOffers[i]}</span>`,"",`aria-label="${giftInfo(i)[0]} за ${redOffers[i]} красных"`);
  }).join("")}</div>`;
 }
-function trialPack(i){
- if(!trialPacks[i])return;
- const [n]=trialPacks[i];
- s.gifts.red+=n;
- s.gifts.paidDay=today();
- update(treasury);notify("Тестовое пополнение · +"+n+" красных алмазов. Оплата не взималась.");
-}
+function trialPack(i){if(trialPacks[i])buyTest(i)}
 function redOffer(i){
  if(!redOffers[i])return;
  const [name,pic]=giftInfo(i),ok=s.gifts.red>=redOffers[i];

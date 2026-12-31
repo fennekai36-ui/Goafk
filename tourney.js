@@ -154,7 +154,7 @@ function challenge(k) {
   let message="Попробуйте поставить защитника впереди или сменить цель.";
   if(d.result===1) {
     earnBond(m.ids,2);
-    for(const id of m.ids)study(s,id,80);
+    for(const id of m.ids)study(s,id,combatStudy(s,80));
     message="Каждому +80 XP и +2 верности";
     if(m.level===c.tour) {
       c.tour++;

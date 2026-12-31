@@ -158,7 +158,7 @@ function shopOffers(type){
     [talentBooks[day%3]+" ×2",1700,()=>s.talentBooks[day%3]+=2],
     ["Печать призыва",2600,()=>grantSeals(s.company,1)],
     ...Array.from({length:3},(_,j)=>{
-      const id=(day*7+j*16)%allies.length,count=5+c.districts[5];
+      const id=(day*7+j*16+(s.star.refresh===day?3:0))%allies.length,count=5+c.districts[5];
       return [allies[id][0]+" · "+grades[quality[id]]+" ×"+count,10+quality[id]*6,()=>s.company.shards[id]+=count,face(id)];
     }),
     ["Кодекс мастера",30,()=>s.vault.stock[1]++],
@@ -177,7 +177,7 @@ function stall(type){
     shopOffers(type).map(({i,name,price,pic})=>{
       const sold=type!==2&&c.day===day&&c.sold[i];
       return `<div class="cityRow">${pic||""}<div>${name}</div>${button("buyCity:"+(day*20+i),sold?"Продано":unit+num(price),"",sold||balance(type)<price?"disabled":"")}</div>`
-    }).join("")+(type===0?button("venue:5","Тайная лавка","line"):"");
+    }).join("")+(type===0?button("venue:5","Тайная лавка","line"):type===1&&vip()>=13?button("refreshSecret","Обновить товары · VIP","line",s.star.refresh===day?"disabled":""):"");
 }
 function buyCity(code){
   const i=code%20,type=Math.min(2,Math.floor(i/4)),c=s.capital;

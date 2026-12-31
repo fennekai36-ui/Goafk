@@ -97,7 +97,7 @@ function save(clockOnly=false) {
 }
 function header() {
   $("#bar").innerHTML = `
- ${button("hero", `<span class="avatar">${s.badge<3 ? atlas(s.badge) : `<img src="${portrait()}" alt="">`}<b>${s.level}</b></span><span class="player"><strong>${esc(s.profile.nickname)}</strong><span class="exp"><i style="width:${(s.xp * 100) / needed(s.level)}%"></i></span><small>${icon("zap")}${num(stats(s).power)} <span class="headXP">${s.xp} / ${needed(s.level)} XP</span></small></span>`, "profile")}
+ ${button("hero", `<span class="avatar">${s.badge<3 ? atlas(s.badge) : `<img src="${portrait()}" alt="">`}<b>${s.level}</b></span><span class="player"><strong><em>${esc(s.profile.nickname)}</em>${rankInHeader()}</strong><span class="exp"><i style="width:${(s.xp * 100) / needed(s.level)}%"></i></span><small>${icon("zap")}${num(stats(s).power)} <span class="headXP">${s.xp} / ${needed(s.level)} XP</span></small></span>`, "profile")}
  <div class="logo"><img src="art/crest.svg" alt="">GOAFK</div>
  <div class="wallet">${button("bag", coin + num(s.gold), "currency", 'aria-label="Золото и рюкзак"')}${button("treasury",walletGems(),"currency diamondPair",'aria-label="Алмазная лавка"')}
  ${tiny("sound", s.sound ? "volume-2" : "volume-x", "Звук")}${tiny("settings", "settings", "Настройки")}</div>`;
@@ -751,7 +751,7 @@ function act(k, i) {
     },
     ...warActions,
     ...jewelActions,
-    ...capitalActions,...giftActions,
+    ...capitalActions,...giftActions,...starActions,
     ...growthActions,
     ...travelActions,
     echoes,echoFight:()=>{const e=echoEnemy();if(s.stage>e.stage)start(e.stage,0,null,true)},
@@ -857,7 +857,7 @@ dialog.addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   try {
-    if (file.size > 100000) throw new Error();
+    if (file.size > 200000) throw new Error();
     const state = parseSave(await file.text());
     if (!dialog.open || !e.target.isConnected) return;
     incoming = state;

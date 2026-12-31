@@ -324,6 +324,7 @@ function settleWar(b){
  w.dust+=dust;w.cores+=cores;
  if(seals)grantSeals(s.company,seals);
  const trained=b.us.filter(u=>s.company.copies[u.i]);
+ xp=combatStudy(s,xp);
  if(xp)for(const u of trained)study(s,u.i,xp);
  w.battle=null;
  return {dust,cores,seals,xp:trained.length?xp:0};

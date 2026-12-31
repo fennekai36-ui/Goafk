@@ -66,7 +66,7 @@ function priceOf(kind,k){
   const rank=s.growth[kind][k];
   let total=0;
   for(let n=0;n<batchSize;n++)total+=trainingPrice(kind,k,rank+n);
-  return total;
+  return kind==="slots"?Math.ceil(total*(vip()>=17?85:vip()>=9?95:100)/100):total;
 }
 function buyRank(kind,i,view){
   const ranks=s.growth[kind];
@@ -121,7 +121,7 @@ function partyBoost(state){
   return {damage,life};
 }
 function rewardStudy(state,stage,arena,fresh){
-  const boss=!arena&&locate(stage).boss, amount=arena?45:boss?60:12+Math.floor(stage/10);
+  const boss=!arena&&locate(stage).boss, amount=combatStudy(state,arena?45:boss?60:12+Math.floor(stage/10));
   for(const i of state.company.team)study(state,i,amount);
   const book=arena?1:!fresh?-1:boss?2:(stage+1)%5===0?0:-1;
   if(book>=0)state.growth.books[book]++;
@@ -286,9 +286,9 @@ function sweep(code){
   for(let i=0;i<count;i++){
     s.gold+=stageGold(n,s.stage);addXP(s,battleXP(s,n));
     if(loot(s,n))items++;
-    for(const id of s.company.team)study(s,id,10);
+    for(const id of s.company.team)study(s,id,combatStudy(s,10));
   }
-  update(()=>modal("Рейд завершён",`<h3>${count} побед · ${coin} ${num(stageGold(n,s.stage)*count)}</h3><p>Опыт героя +${num(battleXP(s,n)*count)} · уровни +${s.level-level}. Спутники +${count*10} XP. В рюкзаке новых вещей · ${items}. Металл +${s.bag.metal-before}.</p>${button("bag","Рюкзак","primary")}${sweepOffer(n)}`,"story"));
+  update(()=>modal("Рейд завершён",`<h3>${count} побед · ${coin} ${num(stageGold(n,s.stage)*count)}</h3><p>Опыт героя +${num(battleXP(s,n)*count)} · уровни +${s.level-level}. Спутники +${count*combatStudy(s,10)} XP. В рюкзаке новых вещей · ${items}. Металл +${s.bag.metal-before}.</p>${button("bag","Рюкзак","primary")}${sweepOffer(n)}`,"story"));
 }
 const today=()=>Math.floor(Date.now()/86400000);
 function logFight(f,win){

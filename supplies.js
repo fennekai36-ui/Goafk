@@ -17,7 +17,7 @@ function readVault(v,check,int){
   const active=int(v?.active,19,-1),levels=vec(v.levels,20);
   check(active<0||levels[active]>0);
   return {den:readDen(v.den,levels,active,check,int),active,levels,guard:vec(v.guard,20,1),stock:vec(v.stock,7),path:int(v.path,3),seed:int(v.seed,99999999),
-    epoch:int(v.epoch),counts:vec(v.counts,9),taken:vec(v.taken,3,1)};
+    epoch:int(v.epoch),counts:vec(v.counts,9),taken:vec(v.taken,[3,4,5].includes(v.taken.length)?v.taken.length:3,1)};
 }
 function rotateJobs(v){
   const now=periodId();
@@ -33,10 +33,17 @@ function jobList(v){
     return x>>>0;
   }
   const t=v.epoch;
-  return jobsBoard.map((row,i)=>{
+  const list=jobsBoard.map((row,i)=>{
     const pool=t%2?row.filter((_,k)=>k!==roll(t-1,i)%3&&k!==roll(t+1,i)%3):row;
     return pool[roll(t,i)%pool.length];
   });
+  const count=v===s.vault?(vip()>=12?5:vip()>=4?4:3):3;
+  while(v.taken.length<count)v.taken.push(0);
+  for(let n=3;n<count;n++){
+    const pool=jobsBoard.flat().filter(job=>!list.includes(job));
+    list.push(pool[roll(t,n)%pool.length]);
+  }
+  return list;
 }
 function countJob(state,index,n=1){
   rotateJobs(state.vault);
@@ -57,23 +64,24 @@ function tasks(){
       const val=Math.min(v.counts[key],n);
       return `<div class="job"><div>${sigil(id)}<div><b>${name}</b><small>${label} · ${val}/${n}</small>
         <div class="exp"><i style="width:${val*100/n}%"></i></div></div></div>
-        <div>${relic(9)} 1 ${relic(11)} 2 ${gem} 3 ${v.taken[i]?icon("circle-check"):button("claim:"+(3*v.epoch+i),"Забрать","",val<n?"disabled":"")}</div></div>`;
+        <div>${relic(9)} 1 ${relic(11)} 2 ${gem} 3 ${v.taken[i]?icon("circle-check"):button("claim:"+(i<3?3*v.epoch+i:-(5*v.epoch+i)),"Забрать","",val<n?"disabled":"")}</div></div>`;
     }).join("")}
-    <p>За все три задания — ${relic(10)} Кодекс мастера и катализатор жизни. Невостребованные награды сгорают при смене.</p>
+    <p>За три основных задания — ${relic(10)} Кодекс мастера и катализатор жизни. Невостребованные награды сгорают при смене.</p>
     ${button("hunts",s.trailRun?"Продолжить охоту":"Охота дня","line")}
     <div class="row">${icon("users-round")}<div>Гильдия · ур. ${s.guild}<p>+${6*(20+s.chest.level)} золота в час</p></div>${button("guild",gem+guildCost())}</div>`);
 }
 function claim(code){
   const v=s.vault;
-  if(rotateJobs(v)||Math.floor(code/3)!==v.epoch)return tasks();
-  const i=code%3,[,,key,n]=jobList(v)[i];
+  const base=code<0?5:3,i=Math.abs(code)%base;
+  if(rotateJobs(v)||Math.floor(Math.abs(code)/base)!==v.epoch||!jobList(v)[i])return tasks();
+  const [,,key,n]=jobList(v)[i];
   if(v.taken[i]||v.counts[key]<n)return;
   v.taken[i]=1;v.stock[0]++;v.stock[2]+=2;s.profile.diamonds+=3;
-  if(v.taken.every(Boolean)){v.stock[1]++;v.den.stock[5]++}
+  if(i<3&&v.taken.slice(0,3).every(Boolean)){v.stock[1]++;v.den.stock[5]++}
   update(tasks);
 }
 function goodsTabs(isLoot){
-  return `<div class="paths">${button("bag","Вещи · "+s.bag.items.length+"/"+inventoryCapacity,isLoot?"":"on")}${button("supplies","Добыча",isLoot?"on":"")}</div>`;
+  return `<div class="paths">${button("bag","Вещи · "+s.bag.items.length+"/"+capacity(s),isLoot?"":"on")}${button("supplies","Добыча",isLoot?"on":"")}</div>`;
 }
 function supplies(){
   const c=s.company,g=s.growth;
@@ -85,7 +93,7 @@ function supplies(){
     ["Билеты",g.tickets,painted(4),"story"],["Золото",s.gold,coin,"training"],["Алмазы",s.profile.diamonds,gem,"treasury"],["Красные",s.gifts.red,redGem,"treasury"]);
   const shards=c.shards.map((n,i)=>n?[allies[i][0],n,face(i),"inspectAlly:"+i]:null).filter(Boolean);
   const grid=items=>`<div class="lootGrid">${items.map(([name,n,pic,action])=>button(action,pic+`<b>${num(n)}</b><small>${name}</small>`)).join("")}</div>`;
-  modal("Рюкзак",goodsTabs(true)+giftInventory(grid)+grid(stock)+jewelSummary()+(shards.length?"<h3>Личные осколки</h3>"+grid(shards):"")+
+  modal("Рюкзак",goodsTabs(true)+vipInventory(grid)+giftInventory(grid)+grid(stock)+jewelSummary()+(shards.length?"<h3>Личные осколки</h3>"+grid(shards):"")+
     "<p>Книги приёмов дают за задания, каждые два часа AFK и каждый пятый новый этап. Кодексы — за новых стражей, полную смену заданий и завершённый поход.</p>","hero");
 }
 function bookCost(kind,i){

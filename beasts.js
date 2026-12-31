@@ -71,6 +71,10 @@ function petTrain(i,batch=1){
   for(let n=0;n<batch&&canFeed(i);n++){
     const [food,gems,hearts]=petCost(i);
     v.stock[2]-=food;v.stock[3+petPath(i)]-=gems;d.stock[1]-=hearts;v.levels[i]++;
+    if(vip()>=6){
+      s.star.feed[i]+=15;
+      if(s.star.feed[i]>=100){s.star.feed[i]-=100;v.levels[i]++}
+    }
     if(hearts)break;
   }
   if(v.active<0&&!busyPet(i)&&!d.support.includes(i))v.active=i;
@@ -107,6 +111,7 @@ function pets(i){
       <div class="denLeft">${slot(0)}${slot(1)}</div><div class="denRight">${slot(2)}${slot(3)}</div>
       ${wildButton("profile:"+i,formNames[k]+" · БР "+num(beastStats(s,i).power)+icon("chevron-right"),true,"denPower")}
     </div>
+    ${vip()>=6?"<small>Опыт VIP · "+s.star.feed[i]+"/100 · +15 за кормление</small>":""}
     ${k<4?`<div class="formMeter"><i style="width:${a.level*100/forms[k+1]}%"></i><small>До эволюции · ${forms[k+1]-a.level} ур.</small></div>`:""}
     <div class="denStrip">${zeroes(5).map((_,n)=>{
       const id=j*5+n,role=party.indexOf(id);

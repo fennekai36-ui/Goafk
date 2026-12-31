@@ -148,7 +148,7 @@ function huntBoard(){
   };
   trailPage("Охота",`<div class="huntBoard">
     ${card(target)}
-    ${button("chaseBrief",huntingIcon(5)+`<span><b>Большая погоня</b><small>${s.chase.stamp>=today()?"Награда получена · Тренировка":"Три зверя · Древнее яйцо и сердце"}</small></span>`+icon("chevron-right"),"chaseLink")}
+    ${button("chaseBrief",huntingIcon(5)+`<span><b>Большая погоня</b><small>${!chaseReady()?"Награда получена · Тренировка":"Три зверя · Древнее яйцо и сердце"}</small></span>`+icon("chevron-right"),"chaseLink")}
     ${[0,1,2].filter(i=>i!==target).map(card).join("")}
     <small>Нажмите на зверя, чтобы начать охоту</small>
     ${s.hunts.some(n=>n>=3)?button("badges",icon("trophy")+" Портреты охотника","line"):""}
@@ -160,7 +160,7 @@ function huntBoard(){
 }
 function chaseBrief(){
   if(s.trailRun)return showHunt();
-  const c=s.chase,done=c.stamp>=today();
+  const c=s.chase,done=!chaseReady();
   trailPage("Большая погоня",`<div class="chaseBrief">
     <div class="trailRow">Смена маршрута ${huntTime()}</div>
     ${[0,1,2].map(n=>{
@@ -169,7 +169,7 @@ function chaseBrief(){
     }).join("")}
     <p>Три сердца и один капкан на всю погоню. На каждого зверя есть 10 ходов. После победы выберите припасы на привале.</p>
     <div class="chaseGifts">${trailArt(2)} Древнее яйцо ${trailArt(9)} Сердце первозверя</div>
-    <small>${done?"Сегодня награда уже получена":"Награда за первую полную погоню в сутки"}</small>
+    <small>${done?"Сегодня награда уже получена":vip()>=7?"Наградных прохождений осталось · "+(c.stamp<today()?2:1):"Награда за первую полную погоню в сутки"}</small>
     ${button("chaseStart",done?"Пройти без награды":"Выйти на след","primary")}
     <small>Побед · ${c.wins}　 Рекорд · ${c.best?c.best+" ход.":"—"}</small>
     </div>`,"hunts");
@@ -261,7 +261,8 @@ function bolt(action){
     const turns=run.history.length-2;
     c.wins++;c.best=c.best?Math.min(turns,c.best):turns;
     result="Три зверя · Ходов "+turns+" · Рекорд "+c.best;
-    if(c.stamp<today()){
+    if(chaseReady()){
+      if(c.stamp===today())s.star.chase=today();
       c.stamp=today();s.vault.den.eggs[2]++;s.vault.den.stock[1]++;
       loot=[[trailArt(2),"Древнее яйцо"],[trailArt(9),"Сердце первозверя"]];
     }else result+=" · Без награды";

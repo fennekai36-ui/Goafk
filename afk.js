@@ -1,7 +1,7 @@
 function newChest(){
   return {level:0,seed:Math.floor(Math.random()*4294967296)};
 }
-const chestLimit=state=>480+state.chest.level*30;
+const chestLimit=state=>480+state.chest.level*30+afkBoost(state)[4]+(activePass(state,1)?240:0);
 const chestPrice=level=>({
   gold:Math.ceil(5000*1.28**level),
   metal:Math.ceil(250*1.28**level)

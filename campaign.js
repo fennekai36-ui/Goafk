@@ -142,7 +142,7 @@ function finishEcho(win){
   const n=s.growth.elite;
   if(win){
     s.growth.elite++;s.growth.books[2]++;s.bag.metal+=100+25*n;s.profile.diamonds+=5;s.wins++;
-    for(const id of s.company.team)study(s,id,100);
+    for(const id of s.company.team)study(s,id,combatStudy(s,100));
   }
   save();leave();
   modal(win?"Страж повержен":"Отступление",`<p>${win?"Трактат мастера · +5 алмазов · +"+(100+25*n)+" металла":"Усилите слоты или измените сочетание приёмов."}</p>${button("echoes","К испытаниям","primary")}`,"map");
@@ -220,7 +220,7 @@ function chapterGifts(){
     <p>Победите стража главы. Каждый свиток даёт одну печать на алтаре. Награда выдаётся один раз.</p>
     <div class="scrollList">${rows}</div>
     <footer>${button("altar","Алтарь · "+num(s.company.seals))}
-      ${open.length?button("claimChapter:25","Забрать все ×"+open.length*10,"primary"):button("map","Карта мира","primary")}
+      ${open.length?button("claimChapter:25","Забрать все ×"+open.length*10,"primary"):button("premiumPage:4","Фонд завоеваний","primary")}
     </footer>
   </div>`,"events");
   const list=$(".scrollList"),next=list.children[open[0]??Math.min(24,cleared)];
