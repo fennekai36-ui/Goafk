@@ -148,8 +148,10 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
             leave();
             act('best',0);dialog.close()
             if(i%2===0){act('learn',0);dialog.close()}
+            if(i===9||i===19){claimChapter(25);altar();invoke(10);dialog.close()}
+            if(i%3===0){act('trainHero',0);dialog.close()}
         }
-        if(s.level!==25||s.xp!==1006)throw Error('Campaign XP');
+        if(s.level!==20||s.xp!==1052)throw Error('Campaign XP');
         for(let i=1;i<=8;i++){
             start(0,i);
             while(!fight.done)tick();
@@ -158,7 +160,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
         }
     }""")
     check('s.stage===30&&s.arena===8&&s.bag.items.length>25&&s.bag.items.length<=inventoryCapacity')
-    check('s.kills.every(n=>n>0)&&s.level>23')
+    check('s.kills.every(n=>n>0)&&s.level===21')
     check('parseSave(JSON.stringify(s)).kills.every(n=>n>0)')
     check('battleXP(s,0)===34&&needed(2)===124')
     p.evaluate("""() => {

@@ -88,7 +88,7 @@ function newGame() {
     level: 1,
     kills: Array(18).fill(0),
     xp: 0,
-    progression: 3,
+    progression: 4, chapterClaims:0,
     collection: [],
     filter: 0,
     mastery: Array(24).fill(0),
@@ -143,11 +143,15 @@ function migrate(state) {
   state.kills ??= Array(18).fill(0);
   if (!state.progression) {
     state.xp = Math.floor((state.xp * needed(state.level)) / 100);
-    state.progression = 3;
     state.mastery = [0, 0, 0];
     state.filter = 0;
     state.collection = [];
   }
+  if(state.progression===3){
+    state.xp=Math.floor(state.xp*needed(state.level)/legacyNeeded(state.level));
+  }
+  state.progression=4;
+  state.chapterClaims??=0;
   migrateGear(state);
   delete state.look; // Retire the former cosmetic override on local saves.
   state.mastery=expandMastery(state.mastery);
@@ -173,9 +177,13 @@ function trophies(state) {
 function unspent(state) {
   return Math.floor(state.level / 3) - state.mastery.reduce((a,n,i)=>a+talentSpent(i,n)[0],0);
 }
-function needed(level) {
+function legacyNeeded(level) {
   const n = level - 1;
   return 100 + 22 * n + 2 * n * n;
+}
+function needed(level) {
+  // Match the widening chapters. Keep the first two levels unchanged.
+  return legacyNeeded(level)+2*Math.floor((level-1)**4/120);
 }
 function battleXP(s, stage, arena = 0) {
   if (arena) return 90 + arena * 55;
@@ -214,18 +222,23 @@ function stats(s) {
   const power = Math.round(((attack * 8 + health) * (1 + crit * (critical - 1))) / (1 - block));
   return { attack, health, crit, critical, block, power, attributes };
 }
-function opponent(stage, arena) {
+function opponent(stage, arena, campaign=true) {
   const index = arena ? arena * 4 + 1 : stage;
   const encounter=arena ? {
     id:(arena*4)%9, boss:true,
     name:["Бродяга","Костолом","Белый коготь","Зверолов","Варлок","Ловчий","Чёрный рыцарь","Магистр"][(arena-1)%8],
   } : campaignStage(stage);
   const {boss}=encounter;
+  const place=locate(stage);
+  const c=arena||!campaign?0:place.chapter+25*place.cycle;
+  const tier=Math.min(c,25);
+  const lifeScale=1+.12*c+.007*tier*tier;
+  const attackScale=1+.08*c+.003*tier*tier;
   const health = Math.round(
-    (153 + index * 49 + index ** 2 * 1.35) * (boss ? 1.32 : 1),
+    (153 + index * 49 + index ** 2 * 1.35) * lifeScale * (boss ? 1.32 : 1),
   );
   const attack = Math.round(
-    (13 + index * 2.85 + index ** 2 * 0.064) * (boss ? 1.24 : 1),
+    (13 + index * 2.85 + index ** 2 * 0.064) * attackScale * (boss ? 1.24 : 1),
   );
   return { ...encounter,health,attack };
 }
@@ -307,6 +320,7 @@ function loot(s,stage=s.stage) {
   return null;
 }
 function victory(s, stage, arena) {
+  if(!arena&&!canPlayStage(s,stage))return null;
   let gold = 30 + stage * 5,
     xp = battleXP(s, stage, arena),
     diamonds = 0;
@@ -415,7 +429,8 @@ function parseSave(raw) {
       equipped,
     },
     level: integer(data.level, Number.MAX_SAFE_INTEGER, 1),
-    xp: integer(data.xp, data.progression === 3 ? needed(data.level) - 1 : 99),
+    xp: integer(data.xp, data.progression===4 ? needed(data.level)-1 : data.progression===3 ? legacyNeeded(data.level)-1 : 99),
+    chapterClaims:integer(data.chapterClaims??0,2**regions.length-1),
     stage: integer(data.stage),
     arena: integer(data.arena),
     guild: integer(data.guild),
@@ -494,8 +509,8 @@ function parseSave(raw) {
     };
   }
   }
-  if (data.progression === 3) {
-    state.progression = 3;
+  if (data.progression===3||data.progression===4) {
+    state.progression=data.progression;
     state.filter = integer(data.filter, data.gearVersion?6:7);
     check(
       Array.isArray(data.collection) &&

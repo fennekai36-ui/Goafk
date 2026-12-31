@@ -271,14 +271,14 @@ function settleExtras(state,r){
   countJob(state,1,r.minutes);
 }
 function sweepOffer(n){
-  if(n>=s.stage)return "";
+  if(n>=s.stage||!canPlayStage(s,n))return "";
   return `<h3>Быстрый рейд · ${s.growth.tickets} бил.</h3>
     <p>За билет · ${coin} ${num(stageGold(n,s.stage))}, ${num(battleXP(s,n))} XP и предмет. Один билет в час в сундуке AFK.</p>
     <div class="actions">${[1,5,10].map((k,j)=>button("sweep:"+(3*n+j),"Рейд ×"+k,"",s.growth.tickets>=k?"":"disabled")).join("")}</div>`;
 }
 function sweep(code){
   const n=Math.floor(code/3),count=[1,5,10][code%3],g=s.growth;
-  if(n<0||n>=s.stage||!count||g.tickets<count)return;
+  if(!canPlayStage(s,n)||n>=s.stage||!count||g.tickets<count)return;
   countJob(s,6,count);
   g.tickets-=count;g.patrols+=count;
   let items=0;

@@ -142,7 +142,7 @@ Object.assign(wildActions,{lands,sendBeasts,arrive,nest,incubate,hatch,expand:ex
 
 const primalNames=["Белый клык","Угольный змей","Морской владыка","Корень гибели","Пожиратель лун","Огненная корона"];
 function primalEnemy(map){
-  const depth=den().wins[map],base=opponent(8+map*18+depth*15,0);
+  const depth=den().wins[map],base=opponent(8+map*18+depth*15,0,false);
   return {...base,id:[1,5,8,2,7,15][map],lord:[0,1,4,6,16,24][map],name:primalNames[map],
     primal:true,boss:true,depth,map,health:base.health*3,attack:Math.ceil(base.attack*1.35)};
 }

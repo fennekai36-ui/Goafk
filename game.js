@@ -152,7 +152,7 @@ function showHero(index){
   const statsView=`
     ${toolsRow([["training","Тренировка",sigil(13)],["mastery","Таланты",sigil(15),unspent(s)],["album","Коллекция",painted(1)],["reports","Журнал",painted(4)]])}
     <div class="stats">${labels.map((k,i)=>`<span>${k}<b>${values[i]}</b></span>`).join("")}</div>`;
-  const title=`<span class="heroTitle"><b>${esc(s.profile.nickname)}</b><small>Ур. ${s.level} · БР ${num(a.power)}</small><span class="exp" title="${s.xp} / ${needed(s.level)} XP"><i style="width:${100*s.xp/needed(s.level)}%"></i></span></span>`;
+  const title=`<span class="heroTitle"><b>${esc(s.profile.nickname)}</b><small>Ур. ${s.level} · БР ${num(a.power)}</small><span class="exp" title="${s.xp} / ${needed(s.level)} XP"><i style="width:${100*s.xp/needed(s.level)}%"></i></span><span class="heroExperience">${num(s.xp)} / ${num(needed(s.level))} XP</span></span>`;
   modal(title,`<div class="character">
     <div class="doll ${s.profile.gender}"><div>${cells.slice(0,5).join("")}</div><div>${cells.slice(5).join("")}${petSlot()}</div></div>
     <div class="sheet">${index<0?statsView:slotView(index)}</div></div>`,index<0?"":"hero",true);
@@ -266,6 +266,7 @@ function help() {
 }
 function node(i) {
   const n = currentStage() + i;
+  if(s.level<chapterLevel(selected))return chapterLock(selected);
   if (n > s.stage) return notify("Сначала пройдите предыдущие этапы");
   modal(
     "Этап " + (selected + 1) + "–" + (i + 1),
@@ -274,6 +275,11 @@ function node(i) {
   );
 }
 function start(n, arena = 0, trip = null, echo=false, towerEnemyData=null) {
+  if(!arena&&!trip&&!echo&&!towerEnemyData&&!canPlayStage(s,n)){
+    if(fight?.done)leave();
+    if(Number.isSafeInteger(n)&&n>=0&&s.level<chapterLevel(locate(n).chapter))return chapterLock(locate(n).chapter);
+    return notify("Сначала пройдите предыдущие этапы");
+  }
   dialog.close();
   clearTimeout(repeatTimer);
   const e = towerEnemyData || (trip ? encounter(trip, trip.path) : echo?echoEnemy():opponent(n, arena)),
@@ -552,6 +558,7 @@ function finish(win) {
   header();
   sound(win ? 680 : 120, 0.65);
   const again = win ? (f.arena ? "arena" : fresh ? "next" : "home") : "retry";
+  const nextLevel=chapterLevel(locate(s.stage).chapter);
   const chain = s.auto && win && fresh && !end;
   stage.innerHTML = `<section class="result center">
  <div class="eyebrow">${f.e.name}</div>
@@ -565,9 +572,11 @@ function finish(win) {
  ${reward.study ? "<small>"+reward.study+"</small>":""}
  ${reward.discovered ? "<p>Новая запись в оружейной</p>" : ""}
  ${reward.levels ? "<h3>Новый уровень · " + s.level + "</h3>" : ""}${xpBar()}
- <p>${end ? (s.stage % cycleSize ? "Путь в следующую главу открыт!" : "Корона восстановлена. Впереди новый круг испытаний!") : ""}</p>`
+ <p>${end ? (s.stage % cycleSize ? "Страж главы побеждён!" : "Корона восстановлена. Впереди новый круг испытаний!") : ""}</p>`
      : "<p>Наденьте добычу в рюкзаке или улучшите умения. За поражение вы ничего не теряете.</p>"
  }
+ ${end&&win&&s.level<nextLevel?"<p>Следующая глава откроется на уровне "+nextLevel+"</p>":""}
+ ${end&&win&&pendingChapters().length?button("chapterGifts",campaignIcon(0)+"Свитки за главы","claimBanner"):""}
  ${button(again, win ? (chain ? "Далее через 3 с" : f.arena ? "На арену" : fresh ? "Продолжить" : "К главам") : "Ещё раз", "primary")}
  <div class="actions">${button("home", "В лагерь")}${button("resultBag", "Рюкзак")}${button("report","Отчёт")}</div></section>`;
   if (chain) repeatTimer = setTimeout(() => start(s.stage), 3000);
@@ -587,6 +596,7 @@ function act(k, i) {
       if (k === "next") return start(s.stage);
       if (k === "retry") return start(fight.n, fight.arena);
       leave();
+      if(k==="chapterGifts")return chapterGifts();
       if (k === "resultBag") bag();
       if(k==="report") reports();
       if (k === "arena") arena();
@@ -617,7 +627,7 @@ function act(k, i) {
     company, altar, odds, invoke, skipRite, school, inspectAlly, swap, lead, squads, storeTeam, recall,
     tourney, enterMatch, chooseUnit, challenge, retireMatch,
     north, rebuild, assign,
-    map: worldMap,
+    map: worldMap,chapterLock,chapterGifts,claimChapter,
     journal,
     mastery,
     invest,
@@ -781,6 +791,10 @@ document.addEventListener("click", (e) => {
   sound();
 });
 dialog.addEventListener("close",stopWar);
+dialog.addEventListener("close",()=>{
+  const intro=$(".intro[data-level]");
+  if(!fight&&intro&&(Number(intro.dataset.level)!==s.level||Number(intro.dataset.xp)!==s.xp))home();
+});
 dialog.addEventListener("click", (e) => {
   if (
     e.target === dialog &&

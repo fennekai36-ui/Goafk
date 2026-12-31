@@ -61,25 +61,46 @@ function campaignStage(n) {
   return {id,boss,law:lawsByRegion[chapter-3],lord:boss?chapter:null,name:boss?chapters[chapter].lord:beasts[id]};
 }
 function currentStage() {return Math.floor(s.stage/cycleSize)*cycleSize+regions[selected].start}
+function chapterLevel(i){return i<5?1:5*(i+1)}
+function canPlayStage(state,n){
+  return Number.isSafeInteger(n)&&n>=0&&n<=state.stage&&state.level>=chapterLevel(locate(n).chapter);
+}
+function chapterLock(i){
+  if(!chapters[i])return;
+  const need=chapterLevel(i);
+  if(s.level>=need)return leave();
+  const previous=Math.min(locate(s.stage).chapter,Math.max(4,Math.floor(s.level/5)-1));
+  let remaining=-s.xp;
+  for(let l=s.level;l<need;l++)remaining+=needed(l);
+  modal("Глава "+roman[i],`<div class="chapterLock">
+    <i class="regionPic" style="--region:${atlasPos(i)}"></i>
+    <h3>${chapters[i].name} · Ур. ${need}</h3>
+    ${xpBar()}<p>До уровня ${need} осталось ${num(remaining)} опыта.</p>
+    ${button("select:"+previous,"К главе "+roman[previous],"primary")}
+    ${button("idle","Сундук AFK","line")}
+    <small>Повторные бои, рейды и сбор AFK дают опыт. Пройденные этапы сохраняются.</small>
+    </div>`,"map:"+Math.floor(i/5));
+}
 function home() {
   header();
   const start=currentStage(), {length}=regions[selected], last=length-1;
   const done=Math.max(0,Math.min(length,s.stage-start)), locked=start>s.stage;
   const n=start+Math.min(done,last), enemy=opponent(n,0), cycle=locate(s.stage).cycle;
-  const progress=locked?"Закрыто":done===length?"Пройдена":"Этап "+(done+1)+" / "+length;
-  const foe=locked?"Пройдите главу "+roman[selected-1]:enemy.name;
+  const need=chapterLevel(selected),gated=s.level<need;
+  const progress=locked||gated?"Закрыто":done===length?"Пройдена":"Этап "+(done+1)+" / "+length;
+  const foe=gated?"Нужен уровень "+need:locked?"Пройдите главу "+roman[selected-1]:enemy.name;
   skyFor(selected);atmosphere();
   stage.innerHTML=`
     <div class="shortcuts">${shortcuts()}</div>
-    <section class="intro">
+    <section class="intro" data-level="${s.level}" data-xp="${s.xp}">
     <button data-a="map" class="eyebrow"><span></span>Глава ${roman[selected]}${cycle?" · Круг "+(cycle+1):""}${icon("chevron-right")}</button>
     <h1>${chapters[selected].name.replace(" ","<br>")}</h1>
     <button class="chapterPath" data-a="story" aria-label="${progress} · ${foe} · Этапы и история">
       <b>${progress}</b><span>${foe}</span>${icon("chevron-right")}
       <i style="--cleared:${100*done/length}%"></i>
     </button>
-    ${button(locked?"return":"battle",locked?"К текущей главе":campaignIcon(5)+(done===length?"Повторить":"В бой"),"battleBanner")}
-    ${locked?"":`<div class="previewLoot"><b>+${num(battleXP(s,n))} XP</b> ${coin} ${num(stageGold(n,s.stage))} ${icon("sparkles")} Предмет</div>`}
+    ${gated?button("chapterLock:"+selected,icon("lock-keyhole")+"Ур. "+need,"battleBanner"):button(locked?"return":"battle",locked?"К текущей главе":campaignIcon(5)+(done===length?"Повторить":"В бой"),"battleBanner")}
+    ${gated?`<div class="previewLoot">Уровень ${s.level} · ${num(s.xp)} / ${num(needed(s.level))} XP</div>`:locked?"":`<div class="previewLoot"><b>+${num(battleXP(s,n))} XP</b> ${coin} ${num(stageGold(n,s.stage))} ${icon("sparkles")} Предмет</div>`}
     </section>
     ${button("idle",'<i class="afkArt"></i>Сундук AFK<small id="idleTime"></small>',"chest")}`;
   clock();
@@ -90,11 +111,12 @@ function worldMap(page) {
   modal("Карта мира",`<div class="worldPages">${Array.from({length:5},(_,i)=>button("map:"+i,(5*i+1)+"–"+(5*i+5),page===i?"on":"")).join("")}</div>
   ${chapters.slice(page*5,page*5+5).map((c,k)=>{
     const i=page*5+k,r=regions[i],done=Math.max(0,Math.min(r.length,s.stage-base-r.start));
-    return button("select:"+i,`<i class="regionPic" style="--region:${atlasPos(i)}"></i><span><b>${roman[i]} · ${c.name}</b><small>${c.lord} · ${done}/${r.length}</small></span>`+icon(base+r.start>s.stage?"lock-keyhole":done===r.length?"circle-check":"chevron-right"),"province"+(i===selected?" chosen":""));
+    return button("select:"+i,`<i class="regionPic" style="--region:${atlasPos(i)}"></i><span><b>${roman[i]} · ${c.name}</b><small>${i>=5?"Ур. "+chapterLevel(i)+" · ":""}${c.lord} · ${done}/${r.length}</small></span>`+icon(!canPlayStage(s,base+r.start)?"lock-keyhole":done===r.length?"circle-check":"chevron-right"),"province"+(i===selected?" chosen":""));
   }).join("")}
   <div class="actions">${button("journal:"+selected,"Бестиарий")}${button("echoes","Эхо стражей")}</div>`,"realm");
 }
 function story() {
+  if(s.level<chapterLevel(selected))return chapterLock(selected);
   const start=currentStage(), c=chapters[selected];
   modal(c.name,`<div class="row"><i class="lordPic" style="--region:${atlasPos(selected)}"></i><div><b>${c.lord}</b><p>${c.lore}</p></div></div>
     ${condition(campaignStage(start))}<div class="stageGrid">${Array.from({length:regions[selected].length},(_,i)=>button("node:"+i,i+1,start+i===s.stage?"on":"",start+i>s.stage?"disabled":"")).join("")}</div>
@@ -106,7 +128,7 @@ function echoEnemy(){
   const depth=s.growth.elite;
   const region=depth%25;
   const stage=regions[region].end-1+Math.floor(depth/25)*cycleSize;
-  const enemy=opponent(stage,0);
+  const enemy=opponent(stage,0,false);
   const factor=1.5+depth*.04;
   return {...enemy,health:Math.round(enemy.health*factor),attack:Math.round(enemy.attack*Math.sqrt(factor)),stage};
 }
@@ -168,4 +190,47 @@ function landAttack(f,cancelled,venom,fire){
     case 10:return turn===1||turn===7?2:1;
   }
   return 1;
+}
+
+// One account-wide reward per chapter, including stages cleared before the event.
+function pendingChapters(){
+  return regions.flatMap((r,i)=>s.stage>=r.end&&!(s.chapterClaims&(1<<i))?[i]:[]);
+}
+function chapterInvite(){
+  const n=pendingChapters().length;
+  return button("chapterGifts",`<span>Путь призыва<small>${n?"Можно забрать · "+n*10+" свитков":"10 свитков за каждую главу"}</small></span>`,"summonCover");
+}
+function chapterGifts(){
+  const open=pendingChapters(),cleared=regions.filter(r=>s.stage>=r.end).length;
+  const count=cleared-open.length;
+  const rows=regions.map(({start,end,length},i)=>{
+    const claimed=!!(s.chapterClaims&(1<<i)),available=cleared>i;
+    const progress=Math.min(length,Math.max(0,s.stage-start));
+    const label=claimed?icon("circle-check")+" Получено":available?"Забрать":
+      s.level<chapterLevel(i)?"Ур. "+chapterLevel(i):progress+" / "+length;
+    return `<div class="scrollRow ${claimed?"taken":available?"ready":""}">
+      <i class="regionPic" style="--region:${atlasPos(i)}"></i>
+      <span><small>Глава ${roman[i]}</small><b>${chapters[i].name}</b></span>
+      <div>${campaignIcon(0)}<b>×10</b></div>
+      ${button("claimChapter:"+i,label,available&&!claimed?"primary":"",available&&!claimed?'aria-label="Забрать за главу '+roman[i]+'"':"disabled")}
+    </div>`;
+  }).join("");
+  modal("Путь призыва",`<div class="chapterGifts">
+    <div class="summonCover"><span>Свитки призыва<small>За каждую главу · ×10</small><strong>Получено ${count*10} из 250</strong></span></div>
+    <p>Победите стража главы. Каждый свиток даёт одну печать на алтаре. Награда выдаётся один раз.</p>
+    <div class="scrollList">${rows}</div>
+    <footer>${button("altar","Алтарь · "+num(s.company.seals))}
+      ${open.length?button("claimChapter:25","Забрать все ×"+open.length*10,"primary"):button("map","Карта мира","primary")}
+    </footer>
+  </div>`,"events");
+  const list=$(".scrollList"),next=list.children[open[0]??Math.min(24,cleared)];
+  list.scrollTop=next.offsetTop;
+}
+function claimChapter(index){
+  const ids=pendingChapters().filter(i=>index===25||index===i);
+  if(!ids.length)return;
+  for(const i of ids)s.chapterClaims|=1<<i;
+  grantSeals(s.company,ids.length*10);
+  update(chapterGifts);
+  notify("Печати призыва +"+ids.length*10);
 }

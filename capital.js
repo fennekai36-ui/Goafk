@@ -314,7 +314,7 @@ function takeLetter(){
   c.mail++;update(mailbox);celebrate(c.mail===1?"Печати призыва ×2":"Печать и кодекс мастера");
 }
 function events(){
-  modal("События",panorama(7,"Сегодня в королевстве")+
+  modal("События",chapterInvite()+panorama(7,"Сегодня в королевстве")+
     button("hunts",s.trailRun?"Продолжить охоту":"Охота · "+hunts[today()%3][0],"line")+
     button("tower","Башня · этаж "+(s.capital.floor+1),"line")+
     button("venue:0",s.capital.patron?"Заказ · "+patrons[s.capital.patron-1][0]:"Заказы таверны","line")+
@@ -327,7 +327,7 @@ function shortcuts(){
   const c=s.capital;
   return [
     ["quests","Задания",hasPrize(s.vault)],
-    ["events","События",canCollectTower()],
+    ["events","События",canCollectTower()||pendingChapters().length>0],
     ["mailbox","Почта",c.floor>=10*c.mail],
     ["calendar","Календарь",c.stamp<today()],
     ["hunts","Охота",s.trailRun||s.growth.huntDay<today()]
