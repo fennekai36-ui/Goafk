@@ -1,0 +1,103 @@
+
+/* Святилище зверей */
+dialog:has(.den) .body{padding:0}
+.den,.denInfo{text-align:center;font-size:14px}
+.den{padding:0 12px 14px}
+.den h3,.denInfo h3{margin:8px 0}
+.den small,.denInfo small{display:block;color:#cadbe5;font-size:11px}
+.trailArt,.evolved{display:inline-block;vertical-align:middle;aspect-ratio:1;flex:none}
+.trailArt{width:34px;background:url(art/kennel.webp) no-repeat center/402%}
+.evolved{background-size:500%;background-repeat:no-repeat;width:100%}
+.evo0{background-image:url(art/evo0.webp)}
+.evo1{background-image:url(art/evo1.webp)}
+.evo2{background-image:url(art/evo2.webp)}
+.evo3{background-image:url(art/evo3.webp)}
+.denPaths,.denTrain,.denRoles,.denTools,.denStrip,.denForms,.nestRow,.denRow,.denOptions,.denCost{display:flex;align-items:center;justify-content:center;gap:6px;margin:9px auto}
+.denPaths button,.denTools button,.denStrip button,.denRoles button,.denForms button,.denPick button,.kitSlot,.denTree button,.denPower,.beastView{padding:0;border:0;background:none;min-width:0;gap:2px;color:#ffe1ad;flex:1}
+.denPaths button{font-size:12px;padding:3px 0;border-bottom:2px solid transparent}
+.denPaths .relic,.denCost .relic,.den .line .relic{width:24px;height:24px}
+.den .chosen,.denInfo .chosen{border-color:#ffcf74;color:#ffde9e;background:linear-gradient(transparent,#f5b44424);box-shadow:inset 0 -2px #fbc671}
+.grove{position:relative;isolation:isolate;aspect-ratio:1.55;display:grid;place-items:center;background:url(art/groves.webp) var(--place)/201% 201%;border-block:1px solid #af8d5a;margin:0 -12px}
+.land0{--place:0 0}.land1{--place:100% 0}.land2{--place:0 100%}.land3{--place:100% 100%}
+.grove:before{content:"";position:absolute;inset:0;background:linear-gradient(#05101bee,transparent 30%,transparent 68%,#05101bf5);z-index:-1}
+.groveName,.denPower{position:absolute;text-shadow:0 1px 5px #000}
+.groveName{top:4%;font:21px Book;color:#ffe7b0}
+.groveName small{display:inline;font:13px Manrope}
+.beastView,.grove>.evolved{position:absolute;width:43%;bottom:21%;filter:drop-shadow(0 6px 5px #0009)}
+.denPower{bottom:0;padding:7px 12px;font-size:13px}
+.denPower .icon{width:16px}
+.denLeft,.denRight{position:absolute;display:grid;top:21%;gap:10px}
+.denLeft{left:4%}.denRight{right:4%}
+.beastGear{display:grid;place-items:center;width:clamp(39px,12vw,58px);aspect-ratio:1;background:radial-gradient(#172d40,#050b13);border:1px solid var(--metal);border-radius:8px;position:relative;box-shadow:0 3px 10px #0009}
+.beastGear .trailArt{width:84%}
+.beastGear small{position:absolute;bottom:0;right:2px;color:var(--metal);font-weight:bold;text-shadow:1px 1px 2px black}
+.denStrip button,.denTools button,.denForms button,.denRoles button,.denPick button,.nestRow>div,.denRoles>div{flex-direction:column;position:relative;display:flex;align-items:center;font-size:12px;flex:1;min-width:0}
+.denStrip button{padding-bottom:4px}
+.denStrip strong{position:absolute;top:0;left:0;padding:2px 3px;background:#05111eda;font-size:10px}
+.denStrip .beast,.denPick .beast,.denRoles .beast{border-radius:5px}
+.denStrip .beast{max-width:76px}
+.denTrain button{padding:10px 12px;color:#ffcf77}
+.denTrain .primary{flex:1;color:#291c0c}
+.denTools{border-block:1px solid #cba56557;padding:8px 0}
+.denTools i{width:clamp(32px,10vw,50px)}
+.den .line{margin:2px auto 8px;padding:5px 12px}
+.denCost{font-size:13px}
+.denInfo .beast{display:inline-block;width:55px;vertical-align:middle}
+.denInfo p{font-size:14px}
+.denInfo button{font-size:13px}
+.denInfo .primary{margin:8px auto;padding:10px 16px}
+.denOptions{flex-wrap:wrap}
+.denOptions button{font-size:12px;padding:8px;flex:auto}
+.denForms button{padding-bottom:5px}
+.denForms .trailArt,.nestRow .trailArt{width:85%;max-width:92px}
+.denPick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.denPick button{padding-bottom:4px}
+.denRoles{align-items:stretch}
+.denRoles button{padding:6px 0;justify-content:end}
+.denRow{font-size:13px;text-align:left;border-bottom:1px solid #bca87855;padding-bottom:8px}
+.denRow>div{flex:1}
+.denRow button{padding:6px}
+.denRow .sigil{width:40px}
+.denRow .trailArt{width:25px}
+.beastStats{display:grid;grid-template-columns:1fr 1fr;gap:9px;font-size:12px}
+.beastStats span{display:flex;justify-content:space-between}
+.beastStats b,.denTree{color:#ffdc94}
+.denTree{display:flex;justify-content:center;gap:6%;background:radial-gradient(ellipse,#16384c,transparent 70%)}
+.denTree>div{display:flex;flex-direction:column;align-items:center;gap:12px;font:16px Book;position:relative}
+.denTree>div:before{content:"";position:absolute;top:28px;bottom:6%;width:2px;background:#947546}
+.denTree button{border:1px solid #978766;border-radius:50%;background:#0b1521}
+.denTree button:not(.lit){filter:grayscale(.7)}
+.denTree button.chosen{box-shadow:0 0 15px #ffd176;filter:none}
+.denTree b{position:absolute;bottom:-3px;right:-5px;background:#07101a;padding:1px 4px;border-radius:50%}
+.denTree .talentArt{width:clamp(38px,6svh,56px)}
+.lootGrid .trailArt,.lootGrid .beast{width:42px}
+.petBadge:after{content:"";position:absolute;bottom:-6px;left:0;width:100%;height:4px;background:linear-gradient(90deg,#ffcf67 var(--energy),#061220 var(--energy));border-radius:3px}
+.hatch>.trailArt{position:absolute;width:36%;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .awakenBeast .evolved,.hatch .evolved{animation:denRise .8s both}
+ .hatch .evolved{animation-delay:1s}
+ .hatch>.trailArt{animation:denCrack 1.1s both}
+ @keyframes denCrack{0%,40%{opacity:1}55%,75%{transform:rotate(8deg)}65%,85%{opacity:1;transform:rotate(-8deg);filter:brightness(1.7)}100%{opacity:0;transform:scale(1.4);filter:brightness(5)}}
+ @keyframes denRise{from{opacity:0;transform:scale(.6);filter:brightness(5)}}
+}
+@media(max-width:390px){
+ .denPaths button,.denForms button{font-size:11px}.denPaths .relic{width:19px;height:19px}
+ .denInfo .primary{padding:9px 5px}
+ .denTools small,.denStrip small{font-size:10px}
+ .denInfo .denPick,.denInfo .denRoles{gap:4px}
+ .denCost{font-size:11px;gap:4px}
+}
+
+
+.den .chosen:before,.denInfo .chosen:before{display:none}
+.formMeter{position:relative;background:#07101b;border:1px solid #8a724a;border-radius:10px;margin:6px auto;overflow:hidden}
+.formMeter i{display:block;height:16px;background:linear-gradient(#317571,#184743)}
+.formMeter small{position:absolute;inset:0;color:#ffefcf;line-height:16px;text-shadow:0 1px 2px #000}
+@media(max-height:740px){
+ dialog:has(.den) .modalHead{padding-block:6px}
+ .den .grove{aspect-ratio:1.75}
+ .den .beastView{width:39%}
+ .denPaths,.denStrip,.denTrain,.denCost,.denTools{margin:5px auto}
+ .denTools{padding:5px 0}
+ .den .line{margin:0 auto 4px}
+}

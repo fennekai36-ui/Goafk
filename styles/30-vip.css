@@ -1,0 +1,80 @@
+
+/* Court of the stars */
+.regalia{display:inline-grid;flex:none;place-items:center;position:relative;width:52px;aspect-ratio:1;background:url(art/regalia.webp) no-repeat 0 0/500% 400%;font:700 15px Book;color:#fff4bb;text-shadow:0 1px 3px #000;vertical-align:middle}
+.regalia b{transform:translateY(8%);font:inherit}
+.player strong:has(.rankNick){display:flex;align-items:center;overflow:visible;gap:3px}
+.player strong:has(.rankNick)>em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal}
+.rankNick{display:inline-flex;position:relative;padding-inline:1px}
+.rankNick .regalia{width:30px;font:700 11px Manrope}
+.rankNick.dot:after{top:0;right:0;width:6px;height:6px}
+dialog:has(.premium) .body{padding:0}
+dialog:has(.premium) .modalHead h2{font-size:clamp(17px,5vw,25px)}
+.premium{text-align:center;background:#081523;color:#fff0d4;font-size:13px}
+.premium h3{margin:8px 0;font:clamp(17px,5vw,22px) Book}
+.premium p,.premium small,.vipLine small{font-size:12px;line-height:1.45;color:#c1d2e2}
+.premiumBody{padding:8px 10px 16px}
+.payTabs,.rankRail{display:flex;position:relative;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#786144 #0c1928;gap:4px;padding:5px 3px;scroll-snap-type:x proximity}
+.payTabs{position:sticky;top:0;z-index:3;background:linear-gradient(#142e42,#081523);border-bottom:1px solid #977546}
+.payTabs button,.rankRail button{background:none;box-shadow:none;border:0;border-radius:0;flex-direction:column;flex:none;gap:2px;scroll-snap-align:center;padding:4px 7px;min-width:60px}
+.payTabs .picked,.rankRail .picked{background:radial-gradient(ellipse at bottom,#7051389c,transparent 90%);box-shadow:inset 0 -2px #efc270}
+.payTabs button i{width:32px;height:32px;display:inline-block}
+.payTabs .picked small{color:#ffe394}
+.payTabs small{white-space:nowrap;font-size:11px}
+.vipCourt{padding:9px 5% 10px;background:linear-gradient(90deg,#051323ab,#07121c33,#0513239e),url(art/court.webp) center/cover;text-shadow:0 1px 4px #000,0 1px 5px #000}
+.vipCourt>div:first-child,.rankDaily,.passButtons{display:flex;align-items:center;justify-content:center;gap:8px}
+.vipCourt .regalia,.vipCourt .relic{width:clamp(64px,21vw,98px);height:auto;aspect-ratio:1;font-size:22px}
+.vipCourt span{text-align:left;background:radial-gradient(ellipse,#061221ba,transparent)}
+.vipCourt span b{font:clamp(16px,4.7vw,22px) Book;color:#ffe7a9}
+.vipCourt small,.fundLine small,.trialPacks small{display:block;color:white}
+.courtBar{position:relative;overflow:hidden;border:1px solid #b78a4c;border-radius:15px;background:#020918cc;line-height:19px;margin-top:5px;font-size:12px}
+.courtBar i{position:absolute;inset:0;background:linear-gradient(#ffdf87,#ad5f19 60%,#e9973d)}
+.courtBar b{position:relative}
+.rankDaily{justify-content:space-between}
+.rankDaily button,.passButtons button,.premium .testPay{font-size:12px;flex:1;padding:7px 3px;margin:0}
+.rankDaily .campaignIcon{width:27px}
+.rankRail button{position:relative;padding:3px;min-width:0}
+.rankRail .regalia{width:clamp(46px,14vw,68px)}
+.vipBuff,.bundle,.chooseVIP{display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:6px}
+.vipBuff{padding:10px 0}
+.vipBuff span,.bundle span{display:grid;align-content:start;justify-items:center;gap:2px;font-size:11px;color:#c8d6ea}
+.vipBuff i,.bundle span>i{width:34px;height:34px;display:block}
+.vipBuff b,.bundle b{font-size:13px;color:#ffdf8d}
+.premium details{margin:9px 0;text-align:left;background:#112235;padding:8px;border:1px solid #9372436e}
+.premium summary{text-align:center;cursor:pointer;color:#f5d399}
+.rankChests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.rankChest,.vipLine,.fundIntro{background:radial-gradient(ellipse at top,#234366,#0d1e2e 75%);border:1px solid #84744e;border-radius:8px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.rankChest:nth-child(2){background:radial-gradient(ellipse at top,#66383e,#241629 75%)}
+.rankChest h4{font:clamp(14px,4vw,19px) Book;margin:0;color:#ffe6aa}
+.rankChest>i{width:54px;height:54px}
+.rankChest>button,.premium .primary{font-size:13px;width:95%;padding:10px 3px;margin:5px auto 0}
+.rankChest>button{margin-top:auto}
+.bundle{padding:6px 0}
+.bundle span{flex:1;min-width:46px;max-width:90px}
+.bundle small{font-size:10px;overflow-wrap:anywhere;line-height:1.25}
+.bundle .lootScroll .relic,.bundle .mysteryShard .relic{width:100%;height:100%}
+.vipCard{display:inline-block;background:url(art/card-back.webp) center/contain no-repeat;width:40px;height:48px}
+.chooseVIP button{flex-direction:column;width:29%;font-size:13px;padding:8px 1px}
+.chooseVIP i{width:58px;height:58px}
+.vipLine,.fundIntro{margin-bottom:10px}
+.vipLine .bundle,.passButtons{width:100%}
+.premium .testPay{background:linear-gradient(#255048,#0a2b31);color:#afffe5;border:1px solid #488b80;min-height:40px;flex:auto;width:90%}
+.testPay s{color:#ffdcac}
+.passButtons .testPay{flex:1.3}
+.fundLine{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;padding:9px 4px;border-bottom:1px solid #89653780;background:linear-gradient(90deg,#17324b55,transparent)}
+.fundLine>div{text-align:center;flex:1}
+.fundLine button,.fundLine .primary{width:26%;padding:9px 1px;font-size:11px;margin:0}
+.premium .trialPacks small{font-size:10px;color:#c5eaff}
+.trialPacks small .gem{display:inline-block;vertical-align:middle;width:17px;height:17px}
+.trialPacks button:last-child{grid-column:span 3;flex-direction:row;gap:6px;flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){
+ .celestial{animation:astralGlow 2.4s ease-in-out infinite alternate}
+ .rankUp .regalia{animation:riseCrown 1s ease-out}
+ .rankUp{overflow:hidden;position:relative}
+ .rankUp:before,.rankUp:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,#fff9bd 0 1px,transparent 2px) 0 0/39px 31px;animation:starDust 1.4s ease-out both}
+ .rankUp:after{background-size:57px 49px;animation-delay:.15s}
+ @keyframes starDust{from{transform:translateY(60%);opacity:0}40%{opacity:1}to{transform:translateY(-65%);opacity:0}}
+ @keyframes astralGlow{to{filter:drop-shadow(0 0 5px #7fcdff) brightness(1.3)}}
+ @keyframes riseCrown{from{clip-path:inset(0 46%);transform:scale(.5);filter:brightness(3)}60%{clip-path:inset(0);transform:scale(1.15)}}
+}
+.player strong>em{font-style:normal}
+.payTabs button{position:relative}.payTabs .dot:after{right:7px;top:3px}.rankDaily .dot:after{right:5px}

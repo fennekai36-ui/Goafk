@@ -1,0 +1,400 @@
+@media (max-height: 740px) and (min-width: 761px) {
+  :root {
+    --bar: 72px;
+    --bottom: 144px;
+  }
+  h1 {
+    font-size: min(5vw, 7.8vh);
+    margin: 10px 0;
+  }
+  .chapters {
+    padding-bottom: 20px;
+  }
+}
+@media (max-width: 1050px) {
+  .wallet {
+    gap: 10px;
+  }
+  .logo {
+    font-size: 23px;
+    letter-spacing: 3px;
+  }
+  .logo img {
+    width: 32px;
+  }
+  .card {
+    padding: 0 12px;
+  }
+  .caption b {
+    font-size: 15px;
+  }
+  .player {
+    width: 105px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --bar: 72px;
+    --bottom: 156px;
+    --left: 5vw;
+    --right: 5vw;
+    --dock: calc(68px + env(safe-area-inset-bottom));
+  }
+  .logo {
+    display: none;
+  }
+  header {
+    padding: 0 4vw;
+  }
+  .avatar img, .avatar .wildArt {
+    width: 44px;
+  }
+  .player {
+    width: 88px;
+    gap: 4px;
+  }
+  .profile {
+    gap: 9px;
+  }
+  .player strong {
+    font-size: 13px;
+  }
+  .player small {
+    font-size: 11px;
+  }
+  .wallet {
+    gap: 12px;
+  }
+  .wallet .currency {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .wallet .tiny {
+    width: 27px;
+  }
+  .wallet .tiny:nth-child(3) {
+    display: none;
+  }
+  .coin {
+    width: 16px;
+    height: 16px;
+  }
+  .coin:after {
+    line-height: 12px;
+  }
+  .gem {
+    width: 18px;
+    height: 17px;
+  }
+  main {
+    height: calc(100svh - var(--bar) - var(--dock));
+    justify-content: flex-end;
+  }
+  .intro {
+    padding-bottom: 3vh;
+  }
+  h1 {
+    font-size: min(10vw, 6.1svh);
+    margin: 10px 0 14px;
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+  .body {
+    padding: 14px;
+  }
+  .stats {
+    font-size: 12px;
+    gap: 10px;
+  }
+  .row {
+    font-size: 14px;
+    gap: 9px;
+  }
+  .row button,
+  .actions button {
+    padding: 10px;
+  }
+  h2 {
+    font-size: 20px;
+  }
+  h3 {
+    font-size: 16px;
+  }
+  .controls {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .controls button {
+    padding: 12px 4px;
+    font-size: 13px;
+  }
+  .controls button:first-child {
+    order: 2;
+  }
+  .controls button:last-child {
+    order: 3;
+  }
+  .vs {
+    font-size: 15px;
+  }
+  .duel {
+    gap: 8px;
+  }
+  .battle .row {
+    font-size: 12px;
+  }
+}
+@media (max-height: 730px) and (max-width: 760px) {
+  :root {
+    --bottom: 130px;
+    --bar: 60px;
+    --dock: 60px;
+  }
+  .intro {
+    padding-bottom: 12px;
+  }
+  .chest {
+    bottom: calc(var(--bottom) + 12px);
+  }
+  .caption small {
+    display: none;
+  }
+  .wallet {
+    gap: 7px;
+  }
+  .player {
+    width: 72px;
+  }
+}
+@media (max-height: 600px) {
+  body {
+    position: relative;
+    min-height: 620px;
+  }
+  main {
+    height: calc(620px - var(--bar) - var(--dock, 0px));
+  }
+  #sky {
+    background-size: cover;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:after,
+  *:before {
+    animation: none !important;
+    transition: none !important;
+  }
+  #sparks {
+    display: none;
+  }
+}
+.trait,
+details {
+  font-size: 13px;
+  color: #dfc89f;
+  line-height: 1.55;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px;
+  margin: 12px 0;
+}
+.trait {
+  text-align: center;
+}
+summary {
+  cursor: pointer;
+}
+.count {
+  background: #080b119e;
+  border-radius: 4px;
+  padding: 3px 6px;
+}
+@keyframes glow {
+  to {
+    filter: brightness(1.35);
+  }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  .logo {
+    display: none;
+  }
+  .card .icon,
+  .count {
+    position: absolute;
+    right: 9px;
+    top: 8px;
+    font-size: 12px;
+  }
+  .caption b {
+    font-size: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .wallet {
+    gap: 5px;
+  }
+  .player {
+    width: 63px;
+  }
+  .wallet .currency {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .body {
+    font-size: 13px;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+.photo {
+  position: relative;
+  overflow: hidden;
+}
+.slash,
+.ward {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.slash {
+  background: #fff8ce;
+  box-shadow: 0 0 12px 3px #ffd276;
+  top: 50%;
+  height: 3px;
+  width: 120%;
+  left: -10%;
+  animation: cut 0.35s ease-out forwards;
+}
+.ward {
+  inset: 5%;
+  border-radius: 100%;
+  border: 3px solid #9deafa;
+  box-shadow:
+    0 0 18px #42caff,
+    inset 0 0 25px #45bafa;
+  animation: ward 0.4s forwards;
+}
+@keyframes cut {
+  from {
+    transform: rotate(-45deg) scaleX(0.05);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(-45deg);
+  }
+}
+@keyframes ward {
+  to {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+.trail {
+  position: relative;
+  isolation: isolate;
+  padding: 42px 18px 15px;
+  border-radius: 8px;
+  overflow: hidden;
+  background-position: 50% 42%;
+  background-size: cover;
+}
+.trail:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, #060c13ef);
+  z-index: -1;
+}
+.trail h3 {
+  font-size: 23px;
+  color: var(--pale);
+  margin: 5px 0 12px;
+}
+.trail small {
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-shadow: 0 1px 5px #000;
+}
+.trail div,
+.travelStats,
+.bounty {
+  display: flex;
+  align-items: center;
+  color: var(--gold);
+  gap: 8px;
+  justify-content: center;
+}
+.trail div {
+  max-width: 230px;
+}
+.trail i {
+  height: 1px;
+  background: var(--gold);
+  flex: 1;
+}
+.stop0 {
+  background-image: url(art/green-gate.webp);
+}
+.stop1 {
+  background-image: url(art/sunlit-city.webp);
+}
+.stop2 {
+  background-image: url(art/fortress-dusk.webp);
+}
+.travelStats {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.route {
+  width: 100%;
+  margin-bottom: 10px;
+  justify-content: start;
+  text-align: left;
+  gap: 14px;
+  padding: 12px;
+}
+.route .foe {
+  height: 58px;
+  width: 58px;
+  border-radius: 6px;
+  flex: none;
+}
+.route small {
+  display: block;
+  color: #ceced4;
+  margin-top: 3px;
+}
+.route .icon,
+nav .ongoing .icon {
+  color: var(--gold);
+}
+.route > .icon:last-child {
+  margin-left: auto;
+}
+.route + .route[data-a="route:1"] {
+  border-color: #b86f54;
+  background-color: #ae3a191a;
+}
+nav .ongoing {
+  color: var(--gold);
+}
+@media (max-width: 420px) {
+  nav button {
+    min-width: 0;
+    font-size: clamp(8px, 2.4vw, 10px);
+  }
+  .route {
+    font-size: 13px;
+    gap: 9px;
+  }
+  .travelStats,
+  .bounty {
+    font-size: 12px;
+    gap: 4px;
+  }
+}

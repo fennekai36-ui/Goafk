@@ -1,0 +1,4 @@
+{
+  "compilerOptions": {"target":"ES2022","module":"none","allowJs":true,"noEmit":true,"types":[]},
+  "include":["*.js"]
+}

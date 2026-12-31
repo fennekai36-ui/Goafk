@@ -14,8 +14,9 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     errors=[]
     p.on('pageerror',lambda error: errors.append(str(error)))
     url='http://127.0.0.1:3000/'
+    standalone = len(sys.argv)>1 and not sys.argv[1].startswith(('https://','http://127.0.0.1:'))
     if len(sys.argv)>1:
-        if sys.argv[1].startswith('https://'):
+        if not standalone:
             url=sys.argv[1]
         else:
             p.set_default_navigation_timeout(90000)
@@ -27,7 +28,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
             url=f"http://127.0.0.1:{server.server_port}/Goafk.html"
             p.route("**/*",lambda route:route.continue_() if route.request.url==url else route.abort())
     p.goto(url)
-    if len(sys.argv)==1 or url.startswith("https://"):
+    if not standalone:
         p.evaluate("""async () => {
           for(const name of ["evo0","evo1","evo2","evo3","groves","kennel","campaign-icons","chapter-gifts","battle-banner","afk-open","afk-shut","afk-loot","atlas","lords","disciplines","tide","frost","lelia","dune","relics","familiars","altar","gilt","card-back","blade","bastion","huntress","capital","spire","venues","halls","gem-cuts","titans","heirlooms","battlecourt","heroes",...Array.from({length:5},(_,i)=>"battlers"+i),...Array.from({length:9},(_,i)=>"gear-"+i)]){
             const img=new Image()
@@ -928,7 +929,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
       try{parseSave(JSON.stringify(s))}catch(e){return}
       throw Error('invalid kit')
     }""")
-    if len(sys.argv)>1 and not url.startswith("https://"):
+    if standalone:
         server.shutdown()
         server.server_close()
     assert not errors,errors

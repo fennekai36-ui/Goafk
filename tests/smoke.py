@@ -17,8 +17,9 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     p.set_default_timeout(8000)
     p.set_default_navigation_timeout(30000)
     url='http://127.0.0.1:3000/'
+    standalone = len(sys.argv)>1 and not sys.argv[1].startswith(('https://','http://127.0.0.1:'))
     if len(sys.argv)>1:
-        if sys.argv[1].startswith('https://'):
+        if not standalone:
             url=sys.argv[1]
         else:
             p.set_default_navigation_timeout(90000)
@@ -418,7 +419,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
       badge(1)
       if(parseSave(JSON.stringify(s)).badge!==1)throw Error('Badge')
     }""")
-    if len(sys.argv)>1 and not url.startswith("https://"):
+    if standalone:
         server.shutdown()
         server.server_close()
     assert not errors,errors

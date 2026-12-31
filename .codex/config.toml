@@ -1,0 +1,6 @@
+tool_output_token_limit = 1800
+
+[mcp_servers.serena]
+command = "./tools/serena"
+startup_timeout_sec = 60
+enabled_tools = ["find_symbol", "find_referencing_symbols", "get_symbols_overview"]

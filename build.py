@@ -3,6 +3,7 @@ from pathlib import Path
 from base64 import b64encode
 import re
 import sys
+from release import stylesheet
 
 def embed(path):
     path = Path(path)
@@ -11,7 +12,7 @@ def embed(path):
 
 def bundle():
     page = Path('index.html').read_text()
-    css = re.sub(r'url\((art/[^)]+)\)',lambda m:'url('+embed(m[1])+')',Path('game.css').read_text())
+    css = re.sub(r'url\((art/[^)]+)\)',lambda m:'url('+embed(m[1])+')',stylesheet())
     page = re.sub(r'<link[^>]+game.css[^>]*>',lambda m:'<style>'+css+'</style>',page)
     def script(match):
         name = match[1].split('?', 1)[0]

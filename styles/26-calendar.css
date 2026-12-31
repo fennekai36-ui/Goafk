@@ -1,0 +1,69 @@
+/* Семь рассветов */
+dialog:has(.dawns) .body{padding:0}
+dialog:has(.dawns) .modalHead{
+  position:relative;min-height:clamp(104px,31vw,166px);padding:10px 6%;
+  background:linear-gradient(0deg,#07132466,transparent 35%),url(art/seven-dawns.webp) center/100% 100%;
+  border-color:#af8b53
+}
+dialog:has(.dawns) .modalHead .tiny{
+  position:absolute;right:4px;top:4px;width:34px;height:34px;
+  background:#061220bb;border:1px solid #e8cd9366;border-radius:50%
+}
+dialog:has(.dawns) .modalHead h2{padding-left:3%}
+.dawnTitle{display:grid;gap:6px;color:#ffe4a9;text-shadow:0 2px 6px #000;font:clamp(20px,6.1vw,32px) Book;text-align:left}
+.dawnTitle small{color:#f4d396;font:600 10px Manrope;text-transform:uppercase;letter-spacing:2.5px}
+.dawnTitle span{color:#c1e3eb;font:500 13px Manrope}
+.dawns{padding:14px 4%;text-align:center;background:radial-gradient(ellipse at top,#193347,transparent 75%),#08111d}
+.dawns ol{margin:0 0 12px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dawns li{
+  position:relative;display:grid;justify-items:center;align-content:start;gap:3px;
+  background:radial-gradient(ellipse at center,#203e53,#0c1929 80%);
+  border:1px solid #57708088;border-radius:8px;padding:7px 3px;color:#dae6ed;
+  box-shadow:inset 0 0 0 2px #07111c80
+}
+.dawns li:not(:last-child) .dawnDay{padding-right:12px}
+.dawnDay{font:15px Book;color:#d9c49e}
+.dawnState{display:grid;place-items:center;position:absolute;right:6px;top:8px;color:#97acbc}
+.dawnState .icon{width:13px;height:13px}
+.dawnPrize{display:flex;align-items:center;justify-content:center;position:relative;width:100%;height:clamp(40px,7.6svh,68px)}
+.dawnPrize i{width:auto;height:100%;aspect-ratio:1;filter:drop-shadow(0 3px 4px #0008)}
+.dawnPrize b{position:absolute;right:8%;bottom:0;font:600 15px Manrope;color:#fff4d8;text-shadow:0 1px 3px #000,1px 1px 3px #000}
+.dawnName{font:500 clamp(11px,3vw,14px)/1.2 Manrope;min-height:2.4em;display:grid;place-items:center;max-width:98%}
+.dawnPrize .talentArt{position:absolute;width:37%;height:auto;border-radius:15%;filter:brightness(1.7) drop-shadow(1px 2px 2px #0009)}
+.dawnPrize i:first-child:not(:only-of-type){transform:translate(-58%,3%) rotate(-18deg)}
+.dawnPrize i:last-of-type:not(:only-of-type){transform:translate(58%,3%) rotate(18deg)}
+.dawnPrize i:nth-child(2){z-index:1;margin-bottom:8%}
+.dawns li:last-child{
+  grid-column:1/-1;grid-template-columns:1fr 46%;grid-template-rows:auto auto;
+  background:linear-gradient(90deg,#181329 5%,#311d3dcc 50%,#17182baa),url(art/seven-dawns.webp) left 37%/180% auto;
+  padding:10px 6%;justify-items:start;align-items:center;gap:2px;border-color:#967144
+}
+.dawns li:last-child .dawnPrize{grid-area:1/2/3/3;height:clamp(43px,8svh,75px)}
+.dawns li:last-child .dawnPrize i{position:absolute;height:auto;width:36%;max-width:62px}
+.dawns li:last-child .dawnPrize b{z-index:1;font-size:19px;right:0}
+.dawns li:last-child .dawnDay{color:#ffdc95;align-self:end}
+.dawns li:last-child .dawnName{text-align:left;min-height:0;align-self:start;font:clamp(15px,4.2vw,21px) Book;color:#fff1cf}
+.dawns li.received{border-color:#477668}
+.received .dawnPrize,.received .dawnName{opacity:.62}
+.received .dawnState{color:#081c1b;background:#89ebc8;border-radius:50%;width:17px;height:17px;top:6px;right:4px}
+.dawns li.available{border-color:#facf79;box-shadow:inset 0 0 18px #ffa72b40,0 0 10px #ffbd4422;background-color:#382512}
+.available .dawnDay,.available .dawnState{color:#ffda8f}
+.available .dawnPrize{filter:drop-shadow(0 0 8px #f4af47aa)}
+.dawns .primary,.dawnTaken{width:100%;min-height:46px;font-size:16px;margin:0}
+.dawnTaken,.dawnNext{display:flex;justify-content:center;align-items:center;gap:6px}
+.dawnTaken{color:#90e8ce;border-block:1px solid #559f932e;font-size:14px}
+.dawnNext{margin:10px 0 3px;font-size:13px;color:#d4dfe8}
+.dawnNext .icon{width:16px;height:16px}
+.dawnNext b{font-variant-numeric:tabular-nums;color:#ffdc99}
+.dawns>small{font-size:12px;color:#aabfce}
+@media(max-width:365px),(max-height:680px){
+ .dawns{padding:9px 3%}.dawns ol{gap:5px;margin-bottom:8px}
+ .received .dawnState{width:14px;height:14px;top:5px}.dawnDay{font-size:13px}.dawnState{right:4px;top:6px}
+ .dawns li{padding:5px 2px}.dawns li:last-child{padding:7px 5%}
+ .dawnPrize{height:42px}.dawns li:last-child .dawnPrize{height:47px}
+ .dawns .primary,.dawnTaken{font-size:14px;min-height:42px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .justTaken .dawnPrize{animation:sealGift .75s ease-out}
+ @keyframes sealGift{0%{opacity:1}40%{opacity:1;transform:scale(1.16);filter:drop-shadow(0 0 11px #ffdd88) brightness(1.6)}}
+}

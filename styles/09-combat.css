@@ -1,0 +1,137 @@
+:root {
+  --old: url(art/foes.webp);
+  --wild: url(art/wild.webp);
+}
+.foe {
+  background-image: var(--foe);
+}
+.chest {
+  mix-blend-mode: screen;
+  background: none;
+}
+.p9 {
+  filter: brightness(1.45);
+  mask-image: radial-gradient(ellipse, #000 58%, transparent 73%);
+}
+.fighting main {
+  justify-content: center;
+  min-height: 100svh;
+}
+.battle {
+  width: min(740px, 94vw);
+  padding: clamp(16px, 2.4vh, 30px) clamp(14px, 3vw, 42px);
+  background: linear-gradient(180deg, #0b1922c9, #0c161ff2 70%, #060f16);
+}
+.battle .row {
+  font: 18px Book;
+  color: var(--gold);
+  text-align: center;
+}
+.battle .photo {
+  border-radius: 50% 50% 7px 7px;
+  box-shadow:
+    0 6px 26px #0008,
+    inset 0 0 0 4px #05090da8,
+    inset 0 0 0 5px #ffe4a655;
+}
+.battle .heavy .photo {
+  box-shadow: 0 0 22px #ff604698;
+}
+.battle .guarded .photo {
+  box-shadow: 0 0 20px #51c7ef;
+  border-color: #99edff;
+}
+.duel {
+  grid-template-columns: minmax(0, min(30svh, 260px)) auto minmax(
+      0,
+      min(30svh, 260px)
+    );
+  justify-content: center;
+  gap: 3%;
+  margin: 16px 0;
+}
+.vs {
+  color: var(--gold);
+  font-size: 30px;
+}
+.intent {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  font-size: 13px;
+  color: var(--gold);
+}
+.intent > span:last-child {
+  text-align: right;
+}
+.intent.danger {
+  color: #ff8870;
+}
+.tell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tell b {
+  background: #0b1318;
+  width: 33px;
+  height: 33px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #536775;
+  color: #93acb6;
+  border-radius: 50%;
+}
+.tell b:last-child {
+  color: #ff8051;
+}
+.tell b.current {
+  color: #fff4d5;
+  border-color: #ffdc91;
+  background: #79501e;
+}
+.tell b.current:last-child {
+  background: #ad3625;
+}
+#combatLog {
+  min-height: 45px;
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  #sky:not(.world) {
+    background-position: 74% top;
+  }
+  .battle .row {
+    font-size: 14px;
+  }
+  .battle .vs {
+    font-size: 16px;
+  }
+  .battle .fighter h3 {
+    font-size: 13px;
+  }
+  .intent {
+    font-size: 11px;
+  }
+  .tell {
+    gap: 4px;
+  }
+  .tell b {
+    width: 26px;
+    height: 26px;
+  }
+  .player {
+    width: 76px;
+  }
+}
+@media (max-width: 350px) {
+  .player {
+    width: 58px;
+  }
+  .wallet .currency {
+    font-size: 10px;
+  }
+  .chest {
+    right: -4%;
+  }
+}

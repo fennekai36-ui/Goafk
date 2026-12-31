@@ -1,0 +1,72 @@
+
+/* Talent paths */
+.path0 {--tree:url(art/blade.webp);--spark:#ffac56;--glow:#cc451d;--veil:#341114}
+.path1 {--tree:url(art/bastion.webp);--spark:#9de4ff;--glow:#2685ef;--veil:#10233f}
+.path2 {--tree:url(art/huntress.webp);--spark:#caf88a;--glow:#68b434;--veil:#102c24}
+.talentArt {display:block;flex:none;width:40px;aspect-ratio:1;border-radius:50%;background:var(--tree) no-repeat center/305%}
+.lootGrid .talentArt,.bookGuide .talentArt {width:clamp(34px,11vw,56px);border:1px solid var(--spark)}
+.bookGuide {text-align:center}
+.bookGuide .talentArt {width:118px;margin:6px auto;box-shadow:0 0 25px color-mix(in srgb,var(--glow) 50%,transparent)}
+dialog:has(.talents) {width:min(97vw,480px);max-height:97svh}
+dialog:has(.talents) .body {padding:0}
+dialog:has(.talents) .modalHead {padding:6px 12px}
+.talents {background:linear-gradient(180deg,#07141c 10%,var(--veil) 55%,#05111c);padding:0 12px 12px}
+.pathTabs,.talentWallet,.studyActions,.requires,.talentInfo>div:first-child {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pathTabs {padding:6px 0}
+.pathTabs button {flex:1;min-width:0;padding:5px 0;gap:4px;font-size:clamp(11px,3.2vw,14px);border:none;border-bottom:2px solid #87999945;border-radius:0;color:#ccdae0}
+.pathTabs .talentArt {width:clamp(23px,7vw,34px);border:1px solid var(--spark)}
+.pathTabs [aria-pressed=true] {border-color:var(--spark);color:var(--spark);background:linear-gradient(transparent,var(--veil))}
+.talentWallet {font-size:14px;color:#ffe1a0}
+.talentWallet b,.resetTalents {display:flex;align-items:center;gap:5px}
+.talentWallet small {color:#b4cbd8}
+.talentWallet .icon {width:16px;height:16px}
+.resetTalents {font-size:12px;padding:7px 8px;background:#04101b99;color:#e3d8b8}
+.constellation {position:relative;isolation:isolate;width:min(100%,max(280px,49svh));margin:6px auto 10px;aspect-ratio:360/374;container-type:inline-size}
+.constellation:before {content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,transparent,#040913c9 80%),var(--tree) right bottom/304%;opacity:.25;mask-image:radial-gradient(ellipse,#000 20%,transparent 73%)}
+.constellation:after {content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background:radial-gradient(circle at 23% 10%,var(--spark) .6px,transparent 1.3px) 0 0/69px 80px,radial-gradient(circle at 88% 40%,var(--spark) .5px,transparent 1px) 0 0/53px 57px;mask-image:radial-gradient(ellipse,#000 30%,transparent 80%)}
+.talentLines {position:absolute;width:100%;height:100%;inset:0;fill:none;stroke:var(--spark)}
+.astrolabe {opacity:.33;stroke-width:.85}
+.channel {stroke:#010609;stroke-width:7;opacity:.65}
+.currentPath,.dormant {stroke-width:2.4}
+.currentPath {filter:drop-shadow(0 0 4px var(--glow))}
+.dormant {stroke-dasharray:3 5;opacity:.38}
+.constellation button {display:block;position:absolute;padding:0;border:0;border-radius:50%;background:none;transform:translate(-50%,-50%);min-height:0;min-width:0}
+.constellation button:hover:enabled {background:none}
+.constellation button:active:enabled {transform:translate(-50%,-50%) scale(.96)}
+.centreTome {left:50%;top:48.13%;width:24%;aspect-ratio:1}
+.centreTome .talentArt {width:100%;box-shadow:0 0 14px var(--glow),inset 0 0 12px #020510;border:1px solid var(--spark)}
+.centreTome span {position:absolute;bottom:-7%;left:50%;transform:translateX(-50%);color:#fff3c6;border:1px solid #b7975a;border-radius:12px;padding:1px 9px;background:#09121d;white-space:nowrap;font-size:13px;font-weight:bold}
+.talentNode {width:15%;aspect-ratio:1;color:#e9dfc9}
+.talentMedal {position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#fff1bc,#a57839 48%,#462611 55%,#fff5b0);box-shadow:0 3px 6px #000}
+.talentMedal .talentArt {width:92%;box-shadow:inset 0 0 0 2px #090f17}
+.keystone .talentMedal:before {content:"";position:absolute;inset:5%;z-index:-1;transform:rotate(45deg);border:2px solid var(--spark);background:var(--veil);box-shadow:0 0 6px var(--glow)}
+.talentMedal em {display:grid;place-items:center;position:absolute;bottom:-2%;right:-10%;min-width:19px;height:19px;background:#07101e;color:#ffe6a1;border:1px solid #bf9660;border-radius:12px;font:700 clamp(11px,3.4cqw,15px) Manrope;line-height:1;padding:0 3px}
+.talentMedal .icon {width:11px;height:11px}
+.runeName {position:absolute;top:104%;left:50%;transform:translateX(-50%);border-radius:8px;white-space:nowrap;background:#06101ac9;padding:1px 5px;font:700 clamp(10px,3.25cqw,14px)/1.28 Manrope;text-shadow:0 1px 3px #000}
+.dormantNode .talentMedal {filter:saturate(.38) brightness(.73)}
+.dormantNode .runeName {color:#acb6bd}
+.etched .talentMedal {box-shadow:0 0 12px var(--glow),0 0 0 1px var(--spark)}
+.attainable .talentMedal em {background:#123a2d;border-color:#94ebbd;color:#cdffe2}
+.talentNode[aria-pressed=true] .talentMedal {outline:1px solid #ffecad;outline-offset:3px;box-shadow:0 0 16px 3px var(--glow);filter:none}
+.talentNode[aria-pressed=true] .runeName {color:var(--spark);background:#060d16}
+.talentInfo {border-top:1px solid #d5b27e77;padding-top:7px}
+.talentInfo h3 {margin:0;font:700 17px Book}
+.talentInfo h3 small,.talentInfo>small {font:12px Manrope;color:#bdcdd6}
+.talentInfo>div:first-child b {color:var(--spark);font-size:14px;text-align:right}
+.talentInfo p {font-size:13px;line-height:1.35;margin:5px auto 8px}
+.studyActions .studyTalent {flex:1;min-height:42px;font:700 15px Book;color:#311f0d;background:linear-gradient(#ffebae,#d9a24e);border:2px solid #EAC782;box-shadow:inset 0 0 0 1px #885326;border-radius:12px 4px}
+.requires {justify-content:center;flex-wrap:wrap;font-size:13px}
+.requires button {padding:9px;color:var(--spark);font-size:13px}
+@media(min-width:850px) and (min-height:650px){
+ dialog:has(.talents){width:min(94vw,835px)}
+ .talents{display:grid;grid-template-columns:55% 1fr;grid-template-rows:auto auto 1fr;gap:10px 24px;padding:16px 24px}
+ .talents .constellation {grid-area:1/1/4/2;width:100%}
+ .talentInfo {padding-top:18px}
+ .talentInfo p {margin:16px 0;font-size:15px}
+ .pathTabs button {flex-direction:column;font-size:14px}
+ .pathTabs .talentArt {width:46px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .currentPath {animation:lightPath .65s ease-out}
+ @keyframes lightPath {from{stroke:#fff;stroke-width:4}}
+}

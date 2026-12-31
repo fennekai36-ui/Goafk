@@ -1,0 +1,33 @@
+
+/* Six columns and seven rows in each transparent equipment sheet. */
+.gear0{background-image:url(art/gear-0.webp)}
+.gear1{background-image:url(art/gear-1.webp)}
+.gear2{background-image:url(art/gear-2.webp)}
+.gear3{background-image:url(art/gear-3.webp)}
+.gear4{background-image:url(art/gear-4.webp)}
+.gear5{background-image:url(art/gear-5.webp)}
+.gear6{background-image:url(art/gear-6.webp)}
+.gear7{background-image:url(art/gear-7.webp)}
+.gear8{background-image:url(art/gear-8.webp)}
+body .item-art{background-size:600% 700%;background-repeat:no-repeat;filter:none;height:auto;aspect-ratio:1;flex:none;mix-blend-mode:normal}
+.doll .slot .item-art{position:absolute;width:90%}
+.doll .empty .item-art{filter:grayscale(1);opacity:.42}
+.collection .item-art{width:min(11vh,96px,100%)}
+.drop .item-art,.trooper .item-art{width:42px}
+.gearStar{position:absolute;bottom:1px;left:2px;color:#ffe599;font:bold 12px/1.2 sans-serif;text-shadow:0 1px 3px #000,0 0 3px #000}
+.gearJumps,.mergeTray,.forgePool{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px auto}
+.gearJumps button{padding:2px;min-width:0}
+.mergeTray{grid-template-columns:repeat(3,1fr);max-width:290px}
+.mergeTray>span{display:grid;place-items:center;border:1px dashed #bb985985;color:#bb9859;font-size:28px;min-height:84px}
+.forgePool{grid-template-columns:repeat(4,1fr)}
+.forgePool .pickedGear,.gearJumps .on{background:radial-gradient(#67502f,#161210);border-color:#ffd783}
+.forgePool .pickedGear:before{content:"✓";position:absolute;top:2px;right:4px;color:#fff4ab;font-size:18px;text-shadow:0 1px 4px #000}
+.forgeGroups{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+.forgeGroups button,.paths.smithTabs button{padding:5px;font-size:12px;min-width:0}
+.forgeGroups .ready{color:#8ef1ca}
+.forgeGroups .on{color:#271904}
+.metalLink{padding:4px 8px;font-size:12px;color:#ffdc84}
+@media(prefers-reduced-motion:no-preference){
+ .forged .item-art{animation:forgeReveal .55s ease-out}
+ @keyframes forgeReveal{from{transform:scale(.6);filter:brightness(3)}}
+}

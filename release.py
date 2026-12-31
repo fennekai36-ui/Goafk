@@ -11,6 +11,13 @@ INDEX = Path('index.html')
 ASSET = re.compile(r'((?:src|href)=")([\w.-]+\.(?:js|css))(?:\?v=[\da-f]+)?(")')
 
 
+def stylesheet():
+    parts = sorted(Path('styles').glob('*.css'))
+    if not parts:
+        raise FileNotFoundError("Missing styles/*.css")
+    return ''.join(part.read_text() for part in parts)
+
+
 def stamp(match):
     name = match[2]
     version = hashlib.sha256(Path(name).read_bytes()).hexdigest()[:12]
@@ -38,6 +45,12 @@ def verify(page):
 
 
 if __name__ == '__main__':
+    css = Path('game.css')
+    merged = stylesheet()
+    if not css.exists() or css.read_text() != merged:
+        if sys.argv[1:] == ['--verify']:
+            sys.exit('Run python3 release.py before publishing')
+        css.write_text(merged)
     source = INDEX.read_text()
     stamped = ASSET.sub(stamp, source)
     if sys.argv[1:] == ['--verify']:

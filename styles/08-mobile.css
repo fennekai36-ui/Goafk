@@ -1,0 +1,157 @@
+@media (max-width: 1050px) {
+  .headXP,
+  .logo:before,
+  .logo:after {
+    display: none;
+  }
+  .player {
+    width: 100px;
+  }
+  .wallet .currency {
+    padding: 3px 8px;
+  }
+  .chapters .card {
+    min-height: 235px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --dock: calc(79px + env(safe-area-inset-bottom));
+    --left: 6vw;
+  }
+  #sky:not(.world) {
+    background-position: 69% top;
+    background-size: auto 78%;
+    background-repeat: no-repeat;
+    bottom: 0;
+  }
+  #sky:not(.world):after {
+    background:
+      linear-gradient(
+        #040f179c,
+        transparent 15%,
+        transparent 32%,
+        #03101a69 45%,
+        #050d12eb 72%,
+        #050d12 78%
+      ),
+      linear-gradient(90deg, #070e164f, transparent 80%);
+  }
+  .wallet .currency {
+    padding: 2px 6px;
+    gap: 3px;
+  }
+  .wallet .gem,
+  .wallet .coin {
+    width: 18px;
+    height: 18px;
+  }
+  .player {
+    width: 78px;
+  }
+  nav button {
+    font: clamp(9px, 2.4vw, 14px) Man;
+    gap: 6px;
+  }
+  nav .paint {
+    width: min(10.5vw, 47px);
+  }
+  main {
+    justify-content: flex-end;
+  }
+  .intro {
+    padding-bottom: 4svh;
+  }
+  .intro .eyebrow {
+    font-size: 11px;
+    gap: 8px;
+  }
+  h1 {
+    font-size: min(10vw, 6.1svh);
+  }
+  .chest {
+    width: 23vw;
+    bottom: calc(4svh + 30px);
+    right: 0;
+    font-size: 11px;
+  }
+  .chest .paint {
+    width: min(20vw, 86px);
+  }
+  .previewLoot {
+    font-size: 11px;
+    margin-top: 12px;
+    gap: 5px;
+  }
+  .chapters .cards {
+    grid-template-columns: 1fr;
+  }
+  .chapters .card {
+    min-height: 125px;
+    flex-direction: row;
+    align-items: center;
+  }
+  .chapters .scene {
+    height: auto;
+    aspect-ratio: 1;
+    min-width: 100%;
+  }
+  .chapters .card:after {
+    background: linear-gradient(90deg, #061321e0, transparent);
+  }
+  .character {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sheet {
+    width: 100%;
+  }
+  .sheet h3 {
+    font-size: 19px;
+  }
+  .doll {
+    width: min(100%, 36svh);
+    aspect-ratio: 0.89;
+  }
+  .doll > div {
+    gap: 4px;
+  }
+  .sheet .stats {
+    margin: 8px 0;
+    gap: 6px 12px;
+    font-size: 12px;
+  }
+  .sheet .xpRow,
+  .power {
+    margin: 8px 0;
+  }
+  .body .actions button {
+    font-size: 12px;
+  }
+  .modalHead {
+    padding: 9px 13px;
+  }
+}
+@media (max-width: 380px) {
+  .player {
+    width: 62px;
+  }
+  .wallet {
+    gap: 5px;
+  }
+  .wallet .currency {
+    padding: 1px 3px;
+  }
+  .chest {
+    right: -2%;
+  }
+  .previewLoot {
+    font-size: 10px;
+  }
+}
+@media (max-height: 610px) {
+  main {
+    height: calc(620px - var(--bar) - var(--dock));
+  }
+}

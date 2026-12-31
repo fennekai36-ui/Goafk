@@ -1,0 +1,83 @@
+
+/* Мир и охота */
+.wildArt {
+  display:inline-block;
+  flex:none;
+  aspect-ratio:1;
+  width:clamp(48px,7vh,76px);
+  background:url(art/wilds.webp) 0 0/304% auto no-repeat;
+}
+.wArt1 { background-position:50% 0 }
+.wArt2 { background-position:100% 0 }
+.wArt3,.wArt4,.wArt5 {background-size:304% 340%}
+.wArt6,.wArt7,.wArt8 {background-size:304% 276%}
+.wArt3 { background-position:0 48% }
+.wArt4 { background-position:50% 48% }
+.wArt5 { background-position:100% 48% }
+.wArt6 { background-position:0 100% }
+.wArt7 { background-position:50% 100% }
+.wArt8 { background-position:100% 100% }
+nav .wildArt,.destination .wildArt {
+  mix-blend-mode:screen;
+  transition:transform .24s;
+}
+nav button:hover .wildArt { transform:translateY(-4px) }
+.realm {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  background:radial-gradient(ellipse,#20323866,transparent);
+}
+.destination {
+  display:flex;
+  flex-direction:column;
+  background:transparent;
+  padding:12px 0;
+  gap:4px;
+  border:none;
+  border-radius:0;
+  color:#ffe2ae;
+  font:16px Book;
+}
+.destination:nth-child(odd) {border-right:1px solid #d5b57045}
+.destination:nth-child(n+3) {border-top:1px solid #d5b57045}
+.destination .wildArt,.destination .paint {width:min(21vw,11svh,100px)}
+.destination small,.quarry small {
+  display:block;
+  color:#bcd1d9;
+  font:12px Man,sans-serif;
+}
+.destination small {font-size:clamp(10px,2.7vw,12px)}
+.quarry {
+  width:100%;
+  justify-content:flex-start;
+  text-align:left;
+  padding:0 14px 0 0;
+  overflow:hidden;
+  margin:10px 0;
+  gap:14px;
+  background:linear-gradient(95deg,#22363b,#0d1c26);
+}
+.quarry .wildArt {width:clamp(66px,22vw,98px)}
+.quarry b {color:#ffe1a0;font:17px Book}
+.quarry strong {color:#ffc86d;letter-spacing:4px;font-size:13px}
+.quarry small {margin:5px 0}
+.quarry svg {margin-left:auto;flex:none}
+@media(max-width:760px){
+  nav button {font-size:clamp(9px,2.8vw,14px)}
+  nav .wildArt,nav .paint {width:min(11.6vw,48px)}
+}
+@media(max-width:380px){
+  .destination {font-size:13px}
+  .quarry {gap:8px;padding-right:6px}
+  .quarry b {font-size:14px}
+}
+
+@media (max-width:760px) {
+  body:not(.fighting) #sky.world:before {top:59%}
+  body:not(.fighting) #sky.world:after {
+    background:linear-gradient(180deg,#040911 7%,transparent 23% 36%,#050e1888 53%,#05111bb3 79%,#050d12 94%),
+      linear-gradient(90deg,#030d1770,transparent 85%);
+  }
+  .intro .eyebrow {color:#ffd991;text-shadow:0 1px 5px #000;letter-spacing:2px}
+  .previewLoot {text-shadow:0 1px 5px #000}
+}

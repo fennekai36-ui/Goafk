@@ -1,0 +1,72 @@
+
+
+/* All 90 cuts are transparent and carry their own silhouette. */
+.jewel{display:inline-block;position:relative;flex:none;width:52px;aspect-ratio:1;vertical-align:middle;
+ background:url(art/gem-cuts.webp) var(--stone)/1000% 900% no-repeat;filter:drop-shadow(0 2px 2px #0009)}
+.jewel>b{position:absolute;right:0;bottom:-1px;font:700 12px Man,sans-serif;color:#fff4d7;
+ text-shadow:0 1px 2px #000,0 0 3px #000,1px 0 2px #000}
+.jewelDots{display:flex;position:absolute;top:3px;left:3px;gap:2px;pointer-events:none}
+.jewelDots i{width:6px;aspect-ratio:1;border-radius:50%;background:var(--hue);box-shadow:0 1px 2px #030816,0 0 0 1px #0e162a}
+.jewelPanel{padding:9px 5px;text-align:center;border-block:1px solid #92754970;background:radial-gradient(ellipse at center,#20384c80,transparent 71%)}
+.jewelPanel>div:first-child{display:flex;justify-content:space-between;font-size:13px;gap:6px}
+.jewelPanel strong,.stonePicker h3,.lapidary summary{color:#ffd58b}
+.nests{display:flex;gap:4px;justify-content:space-around;margin:6px 0}
+.nests button{flex:1;min-width:0;padding:2px 0;flex-direction:column;gap:3px;background:none;border:none}
+.nests button:not(:disabled):hover{background:#ccb37b16}
+.nests button:disabled{opacity:.74}
+.nests small{white-space:nowrap}
+.emptyNest{display:grid;place-items:center;width:49px;aspect-ratio:1;color:#fce5b5;border-radius:50%;box-shadow:inset 0 0 0 2px #705636,inset 0 0 0 4px #0f1721,0 0 8px #000b;border:1px solid #cda66e;background:radial-gradient(#253441,#061019)}
+.nests button:disabled .emptyNest{filter:grayscale(1)}
+.stonePicker,.lapidary,.jewelIncome{text-align:center}
+.stonePicker>.jewel{width:90px}
+.stonePicker p,.lapidary p{font-size:13px}
+.jewelChoice{width:100%;margin:5px 0;gap:12px;padding:6px 10px;text-align:left}
+.jewelChoice span{flex:1}
+.jewelChoice small,.stoneTypes small,.lapidary>small,.jewelIncome small{display:block;color:#abc5d5;font-size:12px}
+.jewelStock,.jewelPile{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.jewelStock button{padding:6px;flex-direction:column;font-size:12px;color:#ffdca5}
+.jewelPile span{font-size:12px;display:inline-flex;align-items:center}
+.jewelPile .jewel{width:38px}
+.jewelPile .jewel b{font-size:10px}
+.jewelIncome{margin:8px auto 16px;display:grid;gap:6px;color:#f1ce95;font-size:14px}
+dialog:has(.lapidary) .body{padding:8px 14px 14px}
+.lapidary .nameplate{font-size:13px}
+.lapidary h3{font-size:16px}
+.stoneTypes,.stoneLevels{display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.stoneTypes button,.stoneLevels button{padding:6px 1px;gap:4px;font-size:12px;min-width:0}
+.stoneTypes button{text-align:left}
+.stoneTypes button>i{width:clamp(20px,6.6vw,32px)}
+.stoneTypes small{font-size:10px;margin-top:3px}
+.stoneTypes .dot:after{left:auto;top:-2px;right:-2px;width:6px;height:6px}
+.stoneTypes .selected{background:radial-gradient(ellipse at bottom,#805726aa,#342a1d66);border-color:#e0b172;color:#ffe8b1;box-shadow:inset 0 0 9px #bf8a3624}
+.stoneLevels{grid-template-columns:repeat(5,minmax(0,1fr))}
+.stoneLevels button,.jewelStock button{border:none;background:none;box-shadow:none}
+.stoneLevels button{flex-direction:column;padding:3px 1px;gap:2px}
+.stoneLevels .selected{background:radial-gradient(ellipse at bottom,#cc8e3144,transparent 74%);color:#ffdc91}
+.stoneLevels .selected:after{content:"";position:absolute;bottom:0;left:8%;width:84%;height:2px;background:linear-gradient(90deg,transparent,#ffda85,transparent)}
+.stoneLevels .jewel{width:min(96%,54px)}
+.stoneLevels small{font-size:11px}
+.fusion{position:relative;isolation:isolate;overflow:hidden;display:flex;gap:8%;align-items:center;justify-content:center;border-block:1px solid #b9955a75;margin:10px 0;padding:9px 0;color:#ffdf9a;background:#090e18}
+.fusion:before{content:"";position:absolute;inset:auto 0;aspect-ratio:1;z-index:-1;background:var(--venues) 50% 0/306%;opacity:.39;mask-image:linear-gradient(90deg,transparent,#000,transparent)}
+.fusion>div{display:grid;position:relative;justify-items:center;gap:5px;min-width:26%}
+.fusion>div>b{position:absolute;top:20%;left:-6px;color:#fff;font-size:15px;text-shadow:0 2px 4px black}
+.fusion>div:last-child .jewel{width:clamp(62px,10svh,85px)}
+.fusion>.icon{transform:rotate(90deg);width:29px;height:29px}
+.fusion small{font-weight:bold;text-shadow:0 1px 3px #000}
+.fused>div:last-child{animation:prizeIn .6s ease-out}
+.lapidary .primary{padding:10px 8px;width:100%;margin:0 auto 6px}
+.lapidary .line{margin:8px auto}
+.lapidary summary{cursor:pointer;font-size:13px}
+@media(max-width:365px){
+ dialog:has(.lapidary) .body{padding:6px}
+ .lapidary .stoneTypes button{font-size:11px;gap:2px}
+ .stoneTypes small{font-size:9px}
+ .lapidary .nameplate h3{font-size:13px}
+ .nests small{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.fused>div:last-child{animation:none}}
+.stoneTypes button{justify-content:flex-start;padding:6px;gap:6px}
+.stoneTypes button>span{display:grid;min-width:0}
+.stoneTypes button em{font:11px Man,sans-serif;color:#f6cb83}
+.jewelPanel{margin-top:8px}
+@media(max-width:365px){.stoneTypes button{padding:4px 2px}.stoneTypes button>i{width:18px}}

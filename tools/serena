@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export SERENA_USAGE_REPORTING=false SERENA_HOME="$PWD/.tools/serena-home" HOME="$PWD/.tools/home"
+mkdir -p "$HOME" "$SERENA_HOME"
+exec .tools/serena/bin/serena start-mcp-server --project "$PWD" --context codex --agent-interface tools --mode no-onboarding --mode no-memories --enable-web-dashboard false "$@"

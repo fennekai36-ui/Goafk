@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+base=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+export RTK_TELEMETRY_DISABLED=1 XDG_DATA_HOME="$base/.tools/data" XDG_CONFIG_HOME="$base/.tools/config" XDG_CACHE_HOME="$base/.tools/cache"
+exec "$base/.tools/bin/rtk" "$@"

@@ -1,0 +1,17 @@
+{
+  "name": "goafk",
+  "private": true,
+  "scripts": {
+    "lint": "eslint *.js",
+    "find": "node tools/find.cjs",
+    "check": "python3 tools/check.py"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "acorn": "8.19.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.1"
+  }
+}

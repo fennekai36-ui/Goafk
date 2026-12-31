@@ -1,0 +1,111 @@
+.intro {
+  padding: 0;
+}
+.intro .eyebrow {
+  padding: 5px 0;
+  border: none;
+  background: none;
+  gap: 10px;
+  font-size: 14px;
+  color: #f6cb83;
+}
+.intro .eyebrow span:first-child {
+  width: 43px;
+}
+h1 {
+  font-size: clamp(48px, min(5.3vw, 9vh), 108px);
+  color: #fff3dc;
+  text-shadow: 0 4px 18px #0009;
+}
+.previewLoot,
+.xpRow,
+.albumTop,
+.power {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.previewLoot {
+  font-size: 13px;
+  color: #cfcac0;
+  gap: 7px;
+  margin-top: 16px;
+}
+.previewLoot b {
+  color: var(--aqua);
+  margin-inline: 6px;
+}
+.previewLoot svg {
+  color: var(--gold);
+  margin-left: 7px;
+}
+.chest {
+  bottom: 7%;
+  right: 0;
+  gap: 3px;
+  background: radial-gradient(ellipse, #09121bea, transparent 72%);
+  width: 140px;
+}
+.chest .paint,
+.center > .paint {
+  width: 110px;
+  filter: drop-shadow(0 0 16px #f797204a);
+}
+dialog,
+.battle,
+.result {
+  background: radial-gradient(ellipse at top, #19323b, #0b171f 55%, #080f16);
+  border-color: #b4905a;
+  border-radius: 9px;
+  box-shadow:
+    0 24px 70px #000b,
+    inset 0 0 0 4px #070d1280,
+    inset 0 0 0 5px #b491532b;
+}
+dialog.wide {
+  width: min(820px, 94vw);
+}
+.modalHead {
+  background: linear-gradient(110deg, #142933, #0a161c);
+  border-bottom-color: #9c814d70;
+}
+.modalHead h2 {
+  flex: 1;
+  text-align: center;
+  padding-left: 34px;
+}
+.modalHead button + h2 {
+  padding-left: 0;
+}
+.chapters .cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.chapters .card {
+  min-height: 290px;
+  align-items: end;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  padding: 18px;
+}
+.chapters .caption {
+  width: 100%;
+}
+.caption b {
+  font-size: 20px;
+}
+.chapters .scene {
+  height: 100%;
+  aspect-ratio: 1;
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
+  padding: 0;
+}
+.chapters .card:hover .scene {
+  transform: translate(-50%, -50%) scale(1.05);
+}
+.chapters .card:after {
+  background: linear-gradient(#050d1366, transparent 44%, #040b12f5);
+}

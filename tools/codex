@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+# Explicit project settings for CLI sessions that skip local config.
+exec codex -c tool_output_token_limit=1800 \
+  -c "mcp_servers.serena.command=\"$PWD/tools/serena\"" \
+  -c mcp_servers.serena.startup_timeout_sec=60 \
+  -c 'mcp_servers.serena.enabled_tools=["find_symbol","find_referencing_symbols","get_symbols_overview"]' "$@"

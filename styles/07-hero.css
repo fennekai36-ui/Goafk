@@ -1,0 +1,110 @@
+.character {
+  display: grid;
+  grid-template-columns: 0.95fr 1fr;
+  gap: 20px;
+  align-items: center;
+}
+.doll {
+  display: flex;
+  justify-content: space-between;
+  aspect-ratio: 0.86;
+  background:
+    linear-gradient(
+      90deg,
+      #020a12b8,
+      transparent 25%,
+      transparent 75%,
+      #020a12b8
+    ),
+    url(art/heroes.webp) left center/200% 100% no-repeat;
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 7px;
+}
+.doll.female {
+  background-position: right center;
+}
+.doll > div {
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  gap: 7px;
+  width: 18%;
+}
+.doll .tiny,
+.doll .slot {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  background: #061019ce;
+}
+.doll .empty img {
+  opacity: 0.42;
+  filter: grayscale(1);
+}
+.doll .slot img {
+  position: absolute;
+  width: 90%;
+  height: 90%;
+}
+.sheet h3 {
+  font-size: 24px;
+}
+.xpRow,
+.albumTop {
+  justify-content: space-between;
+}
+.xpRow {
+  font-size: 13px;
+  gap: 4px;
+  margin: 12px 0 9px;
+  color: #c5e1dc;
+}
+.power {
+  color: var(--gold);
+  margin: 18px 0 8px;
+}
+.sheet .stats {
+  grid-template-columns: 1fr 1fr;
+  font-size: 13px;
+}
+.sheet .actions button,
+.body .actions button {
+  padding-inline: 7px;
+  font-size: 14px;
+}
+.albumTop {
+  text-align: center;
+}
+.albumTop small {
+  color: #c3d7d4;
+}
+.collection {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px 0;
+}
+.collection img {
+  height: min(11vh, 106px);
+}
+.collection .icon {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  color: var(--aqua);
+  background: #091620;
+  border-radius: 50%;
+}
+.slot {
+  background: radial-gradient(#253441, #081118);
+  border-color: var(--rarity, #6f879450);
+}
+.slot img,
+.drop img,
+.center > .item-art {
+  mix-blend-mode: screen;
+}
+.center > .item-art {
+  width: min(180px, 36vw);
+}

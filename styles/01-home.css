@@ -1,0 +1,157 @@
+.intro {
+  align-self: flex-start;
+  text-shadow: 0 2px 14px #000;
+  animation: appear 0.5s ease;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.eyebrow,
+.label,
+.caption small {
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--gold);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.eyebrow span {
+  height: 1px;
+  width: 58px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  position: relative;
+}
+.eyebrow span:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg);
+  position: absolute;
+  top: -3px;
+}
+.eyebrow span:first-child {
+  width: 22px;
+  transform: rotate(180deg);
+}
+h1,
+h2,
+h3 {
+  font-family: Book, Georgia, serif;
+  font-weight: 400;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: clamp(48px, min(5.2vw, 8.2vh), 102px);
+  line-height: 1.13;
+  letter-spacing: -0.03em;
+  margin: 16px 0 20px;
+}
+.primary,
+.on {
+  background: linear-gradient(#ffe4a0, #e5af55);
+  box-shadow:
+    inset 0 0 0 2px #fff2cc7d,
+    inset 0 0 0 3px #8f5b225c,
+    0 5px 25px #0004;
+  border-color: #ffe4a6;
+  color: #291c0c;
+  font-weight: bold;
+}
+.chest {
+  position: absolute;
+  right: 1%;
+  bottom: calc(var(--bottom) + 6vh);
+  flex-direction: column;
+  gap: 2px;
+  text-shadow: 0 2px 4px black;
+  color: #ffdf99;
+  font-size: 15px;
+}
+.chest img {
+  width: 92px;
+  filter: drop-shadow(0 0 15px #fd921e88);
+}
+.chest small {
+  color: #fff3dc;
+  letter-spacing: 1px;
+}
+.card {
+  overflow: hidden;
+  isolation: isolate;
+  text-align: left;
+  justify-content: space-between;
+  padding: 0 1.65vw;
+  border-radius: 9px;
+  border-color: #b6976369;
+  color: #fff4da;
+  text-shadow: 0 2px 5px #000;
+}
+.scene,
+.banner {
+  background-image: url(art/worlds.webp);
+  background-size: 200% auto;
+}
+.scene,
+.card:after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transition: transform 0.45s;
+}
+.scene {
+  height: 0;
+  padding-bottom: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.card:hover .scene {
+  transform: translateY(-50%) scale(1.06);
+}
+.card:after {
+  content: "";
+  background:
+    linear-gradient(90deg, #0b0d13e8, #10111440 85%),
+    linear-gradient(0deg, #06090d80, transparent 70%);
+}
+.closed .scene {
+  filter: saturate(0.68) brightness(0.77);
+}
+.caption small {
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 7px;
+}
+.caption b {
+  font: clamp(15px, 1.43vw, 29px) Book;
+}
+.card .icon {
+  color: #eee2cd;
+}
+.card.chosen {
+  border-color: #f6ce80;
+  box-shadow:
+    0 0 20px #f4b34721,
+    inset 0 0 0 3px #eec37244;
+}
+.chosen:before {
+  content: "";
+  position: absolute;
+  background: var(--gold);
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  top: -6px;
+  left: calc(50% - 6px);
+}
+.count {
+  font-size: 13px;
+  color: #ffdb95;
+  white-space: nowrap;
+}
