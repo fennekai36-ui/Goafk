@@ -141,3 +141,11 @@ main {
   height: calc(100svh - var(--bar) - var(--dock));
   padding: 0;
 }
+#brandLoad,.brandSeal{display:flex;align-items:center;justify-content:center;gap:8px;font:700 29px Book,serif;letter-spacing:1px;color:#ffdc91}
+#brandLoad{position:fixed;inset:0;z-index:1000;flex-direction:column;background:radial-gradient(ellipse at center,#1d3043,#070f19 60%,#03060a);font-size:clamp(36px,9vw,54px);pointer-events:none}
+#brandLoad img{width:min(44vw,28vh,220px);filter:drop-shadow(0 6px 24px #000b)}
+.brandSeal{margin:0 auto 14px;background:radial-gradient(ellipse at center,#bc90421a,transparent 70%)}
+.brandSeal img{width:62px}
+.logo span,.brandSeal span,#brandLoad span{background:linear-gradient(#fff5cf 20%,#efbb68 65%,#ffedb9);background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 3px #000);font-family:Book,serif;letter-spacing:1px}
+.logo img{width:52px}
+@media(max-width:1100px){.logo img{width:40px}.logo:before,.logo:after{width:2vw}}

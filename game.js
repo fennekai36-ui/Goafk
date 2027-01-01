@@ -99,7 +99,7 @@ function header() {
   const currentStats=stats(s);powerChange(currentStats);
   $("#bar").innerHTML = `
  ${button("hero", `<span class="avatar">${s.badge<3 ? atlas(s.badge) : `<img src="${portrait()}" alt="">`}<b>${s.level}</b></span><span class="player"><strong><em>${esc(s.profile.nickname)}</em>${rankInHeader()}</strong><span class="exp"><i style="width:${(s.xp * 100) / needed(s.level)}%"></i></span><small>${icon("zap")}${num(currentStats.power)} <span class="headXP">${s.xp} / ${needed(s.level)} XP</span></small></span>`, "profile")}
- <div class="logo"><img src="art/crest.svg" alt="">GOAFK</div>
+ <div class="logo"><img src="art/blackfox.png" alt=""><span>BlackFox</span></div>
  <div class="wallet">${button("bag", coin + num(s.gold), "currency", 'aria-label="Золото и рюкзак"')}${button("treasury",walletGems(),"currency diamondPair",'aria-label="Алмазная лавка"')}
  ${tiny("sound", s.sound ? "volume-2" : "volume-x", "Звук")}${tiny("settings", "settings", "Настройки")}</div>`;
   rotateJobs(s.vault);
@@ -297,7 +297,7 @@ function forge() {
 function settings() {
   modal(
     "Настройки",
-    `<form id="profileForm"><label>Имя героя<input required name="nickname" maxlength="24" value="${esc(s.profile.nickname)}"></label><label>Портрет<select name="gender"><option value="male">Странник</option><option value="female" ${s.profile.gender === "female" ? "selected" : ""}>Странница</option></select></label>
+    `<div class="brandSeal"><img src="art/blackfox.png" alt=""><span>BlackFox</span></div><form id="profileForm"><label>Имя героя<input required name="nickname" maxlength="24" value="${esc(s.profile.nickname)}"></label><label>Портрет<select name="gender"><option value="male">Странник</option><option value="female" ${s.profile.gender === "female" ? "selected" : ""}>Странница</option></select></label>
  <p>${s.renamed ? "Смена имени стоит 25 алмазов, портрета — 10." : "Первая настройка героя бесплатна."} В наличии ${s.profile.diamonds} ${gem}</p><button class="primary">Сохранить</button></form>
  <div class="row">Звуковые эффекты ${button("sound", s.sound ? "Вкл" : "Выкл")}</div>
  <p>${unsaved ? "Хранилище недоступно!" : "Игра сохраняется в этом браузере."}</p>${toolsRow([["download","Скачать прогресс",painted(4)],["upload","Загрузить файл",painted(0)],["help","Как играть",painted(2)]])}<input hidden type="file" id="loadFile" accept=".json,application/json">
@@ -999,6 +999,7 @@ $("#sparks").innerHTML = Array.from(
 ).join("");
 save();
 home();
+$("#brandLoad")?.remove();
 setInterval(clock, 1000);
 watchOnline();
 let incoming;
@@ -1008,7 +1009,7 @@ function downloadSave() {
   );
   const link = document.createElement("a");
   link.href = url;
-  link.download = "Goafk-" + s.level + ".json";
+  link.download = "BlackFox-" + s.level + ".json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
@@ -1028,6 +1029,6 @@ dialog.addEventListener("change", async (e) => {
     );
   } catch {
     e.target.value = "";
-    warn("Не удалось прочитать сохранение Goafk.");
+    warn("Не удалось прочитать сохранение BlackFox.");
   }
 });
