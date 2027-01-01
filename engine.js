@@ -227,12 +227,12 @@ function stats(s) {
   attributes[3]+=stones[4];
   const [str, hp, armor, dex] = attributes;
   const party=partyBoost(s), bond=packBond(s);
-  const attack = Math.round(
-    (bond.atk + 17 + str * 0.52 + s.forge * 5 + stones[0]) * (1+party.damage/100) *
+  const attackWith = damage => Math.round(
+    (bond.atk + 17 + str * 0.52 + s.forge * 5 + stones[0]) * (1+damage/100) *
       (1 + s.skills[0] * 0.08 + s.north.ranks[1] * 0.03 + talentRatio(s,0) + trophies(s) * 0.04),
   );
-  const health = Math.round(
-    (bond.hp + 145 + hp * 3 + s.forge * 12 + stones[5]) * (1+party.life/100) *
+  const healthWith = life => Math.round(
+    (bond.hp + 145 + hp * 3 + s.forge * 12 + stones[5]) * (1+life/100) *
       (1 + s.skills[1] * 0.1 + s.north.ranks[0] * 0.04 + talentRatio(s,8) + trophies(s) * 0.04),
   );
   const rawCrit = (
@@ -240,8 +240,13 @@ function stats(s) {
   );
   const crit=Math.min(.85,rawCrit), critical=2+Math.max(0,rawCrit-.85)+talentRatio(s,18)+stones[2]/10000;
   const block = (armor / (armor + 400)) * 0.64 + stones[6]/10000;
-  const power = Math.round(((attack * 8 + health) * (1 + crit * (critical - 1))) / (1 - block));
-  return { attack, health, crit, critical, block, power, attributes };
+  const attack=attackWith(party.damage),health=healthWith(party.life);
+  // Only the deployed team changes combat. Rate the complete roster once.
+  const rate=(atk,hp)=>Math.round((atk*8+hp)*(1+crit*(critical-1))/(1-block));
+  const roster=partyBoost(s,true);
+  const basePower=rate(attackWith(0),healthWith(0));
+  const power=rate(attackWith(roster.damage),healthWith(roster.life))+roster.extra;
+  return { attack, health, crit, critical, block, power, rosterPower:power-basePower, attributes };
 }
 // Region, health multiplier, attack multiplier. Interpolate through each chapter.
 // Keep the opening intact and cap the extra multiplier after the first cycle.

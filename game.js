@@ -146,7 +146,7 @@ function toolsRow(entries){
     button(key,art+"<small>"+label+"</small>"+(badge?`<em>${badge}</em>`:""),"tool",disabled?"disabled":"")).join("")}</div>`;
 }
 let openSlot=-1;
-function armoryEffects(){
+function armoryEffects(rosterPower){
   const effects=[], party=partyBoost(s), bond=packBond(s);
   const add=(art,name,bonus)=>effects.push({art,name,bonus});
   const pair=(atk,hp,unit="")=>[atk&&"Урон +"+num(atk)+unit,hp&&"Здоровье +"+num(hp)+unit].filter(Boolean).join(" · ");
@@ -156,6 +156,7 @@ function armoryEffects(){
   }
   const resonance=Math.floor(Math.min(...s.growth.slots)/5)*30;
   if(resonance)add(icon("anvil"),"Резонанс слотов","+"+num(resonance)+" к четырём базовым характеристикам");
+  if(rosterPower)add(atlas(3),"Все спутники","+"+num(rosterPower)+" БР · включая резерв");
   if(s.company.team.length)add(face(s.company.team[0]),"Отряд",pair(party.damage,party.life,"%"));
   if(s.vault.active>=0)add(petFace(s.vault.active),"Связь со стаей",pair(bond.atk,bond.hp));
   const sets=trophies(s)*4;
@@ -182,7 +183,7 @@ function showHero(index){
   const labels=["Урон","Здоровье","Шанс крита","Поглощение","Урон крита",...itemStatNames];
   const values=[num(a.attack),num(a.health),...[a.crit,a.block,a.critical].map(x=>num(Math.round(x*10000)/100)+"%"),...a.attributes.map(x=>num(x))];
   const statsView=index>=0?"":`
-    ${armoryEffects()}
+    ${armoryEffects(a.rosterPower)}
     ${toolsRow([["training","Тренировка",sigil(13)],["mastery","Таланты",sigil(15),unspent(s)],["album","Коллекция",painted(1)],["reports","Журнал",painted(4)]])}
     <div class="stats">${labels.map((k,i)=>`<span>${k}<b>${values[i]}</b></span>`).join("")}</div>`;
   const title=`<span class="heroTitle"><strong>Ур. ${s.level}</strong><b>${esc(s.profile.nickname)}</b><small>${icon("zap")} БР ${num(a.power)}</small><span class="exp" title="${s.xp} / ${needed(s.level)} XP"><i style="width:${100*s.xp/needed(s.level)}%"></i></span><span class="heroExperience">${num(s.xp)} / ${num(needed(s.level))} XP</span></span>`;

@@ -170,14 +170,18 @@ function growAlly(i){
   update(()=>schoolDesk(i));
   celebrate(allies[i][0]+" · Ур. "+follower(s,i).level);
 }
-function partyBoost(state){
-  let damage=0,life=0;
-  for(const i of state.company.team){
+function partyBoost(state,all=false){
+  let damage=0,life=0,extra=0;
+  const c=state.company;
+  for(const i of all?c.copies.keys():c.team){
+    if(!c.copies[i])continue;
     const f=follower(state,i);
     damage+=f.force*.35;
     life+=f.life*.2;
+    // A card, its technique (including the artifact) and tournament loyalty ranks.
+    if(all)extra+=8*(1+f.skill+6*state.war.levels[i]+Math.floor((c.bond[i]+5)/10));
   }
-  return {damage,life};
+  return {damage,life,extra};
 }
 function rewardStudy(state,stage,arena,fresh){
   const boss=!arena&&locate(stage).boss, amount=combatPotions(state,arena?45:boss?60:12+Math.floor(stage/10));

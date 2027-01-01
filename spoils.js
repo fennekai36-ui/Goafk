@@ -198,7 +198,7 @@ function powerChange(next){
   $(".powerRise")?.remove();
   const el=document.createElement("div"),host=dialog.open?dialog:document.body;
   el.className="powerRise";el.role="status";
-  const values=[["Урон",next.attack-old.attack],["Здоровье",next.health-old.health],...next.attributes.map((n,i)=>[itemStatNames[i],n-old.attributes[i]]),
+  const values=[["Спутники",next.rosterPower-old.rosterPower," БР"],["Урон",next.attack-old.attack],["Здоровье",next.health-old.health],...next.attributes.map((n,i)=>[itemStatNames[i],n-old.attributes[i]]),
    ...["crit","critical","block"].map((key,i)=>[["Крит","Урон крита","Поглощение"][i],Math.round((next[key]-old[key])*10000)/100," п. п."])];
   el.innerHTML=`<strong>БР <b></b> <em>+\u2009${num(next.power-old.power)}</em></strong><small>${values.filter(([,n])=>n).map(([label,n,unit])=>label+" "+(n>0?"+":"")+num(n)+(unit||"")).join("  ·  ")}</small>`;
   host.append(el);
