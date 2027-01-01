@@ -54,7 +54,7 @@
    if([0,1,2].every(i=>c.copies[i]))c.team=[0,1,2];
    if(omit!=="drills")for(const i of c.team)while(c.shards[i]>=starPrice(c.copies[i]))ascend(i);
    for(let i=0;omit!=="drills"&&c.team.length&&i<3;i++)while(g.books[i]){
-     const pupils=c.team.filter(i=>!g.pending[i]);
+     const pupils=c.team.filter(i=>canTrainLevel(s,i));
      if(!pupils.length)break;
      const id=pupils.reduce((a,b)=>g.xp[a]<g.xp[b]?a:b);
      readBook(3*id+i);

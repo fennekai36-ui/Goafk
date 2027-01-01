@@ -146,8 +146,13 @@ function combatPotions(state,xp,count=state.company.team.length){
   return bottleXP(state,combatStudy(state,xp)*count);
 }
 function nextBreak(f){return 20*(Math.floor(f.level/20)+1)}
+const growthStars=level=>level<100?0:Math.max(1,Math.floor(level/20)-5);
+function canTrainLevel(state,i){
+  const stars=state.company.copies[i];
+  return stars>0&&!state.growth.pending[i]&&stars>=growthStars(follower(state,i).level);
+}
 function study(state,i,amount){
-  if(!state.company.copies[i]||state.growth.pending[i])return;
+  if(!canTrainLevel(state,i))return;
   const old=follower(state,i),g=state.growth,limit=xpFloor(nextBreak(old)-1);
   // Keep the last point and any surplus in reserve until the fruit is spent.
   const total=g.xp[i]+amount;
@@ -160,7 +165,7 @@ function growAlly(i){
   const g=s.growth,stored=g.pending[i];
   if(!s.company.copies[i]||!stored)return;
   const level=nextBreak(follower(s,i)),cost=fruitCost(level);
-  if(g.fruit<cost)return;
+  if(g.fruit<cost||s.company.copies[i]<growthStars(level))return;
   g.fruit-=cost;
   g.pending[i]=0;
   // A large tome may carry the companion into the next rank.
@@ -194,12 +199,14 @@ function rewardStudy(state,stage,arena,fresh){
 function schoolDesk(i){
   if(!s.company.copies[i])return;
   const g=s.growth,f=follower(s,i),level=nextBreak(f),cost=fruitCost(level),ready=g.pending[i]>0;
+  const stars=s.company.copies[i],required=growthStars(level),behind=stars<growthStars(f.level);
   const missing=xpFloor(level-1)-g.xp[i],count=Math.min(g.potions,Math.ceil(missing/potionXP));
   modal(allies[i][0]+" · Обучение",`<section class="studyRoom">
     <div class="pupil">${face(i)}<div><b>Ур. ${f.level} · Ранг ${f.tier+1}</b><p>${num(ready?f.need:f.xp)} / ${num(f.need)} XP</p><div class="exp"><i style="width:${ready?100:100*f.xp/f.need}%"></i></div></div></div>
-    <div class="breakPoint">${growthArt(0)}<div><b>Рост до ур. ${level}</b><small>${num(g.fruit)} / ${num(cost)} фруктов</small></div>
-    ${ready&&g.fruit>=cost?button("growAlly:"+i,"Открыть","primary"):button("tower","В башню "+icon("chevron-right"))}</div>
-    ${ready?`<p>Для перехода на ур. ${level} потратьте ${num(cost)} фруктов роста. ${g.pending[i]>1?"Остаток "+num(g.pending[i]-1)+" XP перенесётся.":""}</p>`:
+    <div class="breakPoint">${growthArt(0)}<div><b>Рост до ур. ${level}</b><small>${num(g.fruit)} / ${num(cost)} фруктов</small>
+    ${required?`<small class="growthStars ${stars>=required?"met":""}">★ ${stars} / ${required}</small>`:""}</div>
+    ${stars<required?button("inspectAlly:"+i,"Звёзды "+icon("chevron-right")):ready&&g.fruit>=cost?button("growAlly:"+i,"Открыть","primary"):button("tower","В башню "+icon("chevron-right"))}</div>
+    ${behind||ready&&stars<required?`<p>Для ${behind?"продолжения обучения":"перехода на ур. "+level} нужно ★ ${behind?growthStars(f.level):required}. Повысьте звёзды в карточке спутника. Опыт сохранён.</p>`:ready?`<p>Для перехода на ур. ${level} потратьте ${num(cost)} фруктов роста. ${g.pending[i]>1?"Остаток "+num(g.pending[i]-1)+" XP перенесётся.":""}</p>`:
     `<div class="xpDose">${growthArt(1)}<div><b>Зелья ×${num(g.potions)}</b><small>+${potionXP} XP за шт.</small></div>
       ${button("drink:"+i,"×1","",count?"":"disabled")}${count>1?button("drinkMax:"+i,"×"+num(count),"primary",'aria-label="Применить до порога роста"'):""}</div>
     <div class="library">${manuals.map((title,j)=>button("readBook:"+(i*3+j),sigil(8+j)+`<b>+${bookXP[j]} XP</b><small>${title} · ${g.books[j]}</small>`,"",g.books[j]?"":"disabled")).join("")}</div>`}
@@ -219,12 +226,12 @@ function growthSteps(){
   if(!s.company.copies[i])return;
   const level=follower(s,i).level;
   modal("Пороги роста",`<div class="breakPoint">${growthArt(0)}<b>Фрукты роста · ${num(s.growth.fruit)}</b></div>
-    <div class="stepsGrid">${Array.from({length:15},(_,k)=>20*(k+1+Math.max(0,Math.floor(level/20)-14))).map(n=>`<span class="${n<=level?"passed":n===nextBreak({level})?"current":""}">Ур. ${n}<b>${n<=level?"✓ ":""}${num(fruitCost(n))}</b></span>`).join("")}</div>
-    <p>После 300-го уровня каждые 20 уровней цена растёт на 5 000 фруктов.</p>`,"schoolDesk:"+i);
+    <div class="stepsGrid">${Array.from({length:15},(_,k)=>20*(k+1+Math.max(0,Math.floor(level/20)-14))).map(n=>`<span class="${n<=level?"passed":n===nextBreak({level})?"current":""}">Ур. ${n}<b>${n<=level?"✓ ":""}${num(fruitCost(n))}</b>${growthStars(n)?`<small class="growthStars ${s.company.copies[i]>=growthStars(n)?"met":""}">★ ${growthStars(n)}</small>`:""}</span>`).join("")}</div>
+    <p>На ур. 100 и 120 нужна 1 ★. С ур. 140 каждые 20 уровней нужна ещё одна звезда. После ур. 300 цена также растёт на 5 000 фруктов за порог.</p>`,"schoolDesk:"+i);
 }
 function drink(i,many=false){
   const g=s.growth;
-  if(!s.company.copies[i]||g.pending[i]||!g.potions)return;
+  if(!canTrainLevel(s,i)||!g.potions)return;
   const missing=xpFloor(nextBreak(follower(s,i))-1)-g.xp[i];
   const n=many?Math.min(g.potions,Math.ceil(missing/potionXP)):1;
   g.potions-=n;study(s,i,n*potionXP);
@@ -240,7 +247,7 @@ function drill(code){
 }
 function readBook(code){
   const i=Math.floor(code/3),j=code%3;
-  if(!s.company.copies[i]||s.growth.pending[i]||!s.growth.books[j])return;
+  if(!canTrainLevel(s,i)||!s.growth.books[j])return;
   s.growth.books[j]--;
   study(s,i,bookXP[j]);
   stay(()=>schoolDesk(i));
@@ -256,6 +263,7 @@ function starPanel(i){
       <div><b>★ ${n} → ★ ${n+1}</b><div class="starGains">${gains}${n===2?" · Пробуждение":""}</div></div>
       ${button("ascend:"+i,icon("chevrons-up")+"Повысить","rise",`aria-label="Повысить до ${n+1} звёзд" ${owned<price?"disabled":""}`)}
     </div>
+    <div class="shardTrack">Предел уровня <b>${(n+6)*20-1} → ${(n+7)*20-1}</b></div>
     <div class="shardTrack">Осколки <b>${num(owned)} / ${num(price)}</b></div>
     <div class="exp"><i style="width:${Math.min(100,100*owned/price)}%"></i></div>
     <div class="sealTrade"><span>Печати · ${num(c.seals)}</span>${button("shardTrade:"+i,"1 печать → 5 осколков","",c.seals?"":"disabled")}</div>

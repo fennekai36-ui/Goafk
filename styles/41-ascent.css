@@ -66,3 +66,5 @@ dialog .body .studyRoom :is(.breakPoint,.xpDose,.studyLinks) button{min-width:0;
   .spireBlitz button{font-size:12px}
   .studyRoom .library .sigil{width:35px}
 }
+.breakPoint .growthStars,.stepsGrid .growthStars{display:block;color:#ffb586;font:600 13px Manrope}
+.breakPoint .growthStars.met,.stepsGrid .growthStars.met{color:#86e1c4}

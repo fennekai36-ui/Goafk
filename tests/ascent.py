@@ -75,10 +75,20 @@ with sync_playwright() as pw:
         check(g.books[2]===1&&g.fruit===cost-1&&follower(s,0).level===goal-1,'locked '+goal)
         const copy=parseSave(JSON.stringify(s))
         check(copy.growth.pending[0]===1781,'saved surplus')
-        g.fruit++;growAlly(0);growAlly(0)
+        g.fruit++
+        if(goal>=140){
+          growAlly(0)
+          check(g.fruit===cost&&g.pending[0]===1781&&follower(s,0).level===goal-1,'stars '+goal)
+          s.company.copies[0]++
+        }
+        growAlly(0);growAlly(0)
         check(!g.fruit&&g.xp[0]===need+1780&&!g.pending[0],'overflow '+goal)
       }
       const xp=g.xp[0],potions=g.potions
+      s.company.copies[0]=1
+      readBook(2);drink(0,true)
+      check(g.books[2]===1&&g.potions===potions&&g.xp[0]===xp,'legacy level')
+      s.company.copies[0]=11
       victory(s,0,0);collectIdle(s,s.idle+3600000);grantScroll(2)
       check(g.xp[0]===xp&&g.potions>potions,'passive')
       const gold=s.gold
