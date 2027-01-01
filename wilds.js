@@ -28,30 +28,59 @@ function wildClock(){
 function countdown(key,end,label){
   return button("wild:"+key,label,"primary",`data-wild-end="${end}" data-ready="${label}" disabled`);
 }
-function nest(i,type=den().eggs.findIndex(Boolean),path=petPath(i),boost=0){
-  const d=den(),slot=d.nests.length,cost=slot*10;
-  if(type<0)type=0;
+function nest(i,type=den().eggs.findIndex(Boolean),path=petPath(i),boost=0,slot=den().nests.indexOf(null)){
+  const d=den(),size=d.nests.length,cost=size*10;
+  if(!eggTypes[type])type=0;
+  if(slot<0||slot>=size||d.nests[slot])slot=d.nests.indexOf(null);
   const chance=boost?[40,40,20]:[65,28,7];
-  petModal(i,"Гнёзда",`<div class="nestRow">${d.nests.map((x,j)=>x?
-    `<div>${eggArt(x.type)}${eggTypes[x.type]}<small>${paths[x.path]}</small>${countdown("hatch:"+j,x.end,"Открыть")}</div>`:
-    '<div>'+eggArt(type)+'Свободно</div>').join("")}</div>
-    ${slot<3?wildButton("expand:"+i,"Гнездо "+(slot+1)+" · "+slot+" походов зверей · "+trailArt(8)+cost,d.runs>=slot&&d.stock[0]>=cost):""}
-    <p>Возвращений · ${d.runs} · Эссенция ${d.stock[0]}</p>
-    <div class="denOptions eggChoices">${eggTypes.map((name,k)=>wildButton("nest:"+[i,k,path,boost].join(":"),eggArt(k)+name+" ×"+d.eggs[k],true,type===k?"on":"")).join("")}</div>
-    <div class="denForms">${paths.map((name,j)=>wildButton("nest:"+[i,type,j,boost].join(":"),trailArt(j)+name,true,j===path?"chosen":"")).join("")}</div>
-    <p>${chance.map((n,j)=>denRanks[type+j]+" · "+n+"%").join("　")}</p>
-    ${wildButton("nest:"+[i,type,path,1-boost].join(":"),trailArt(13)+"Катализатор ×"+d.stock[5],boost||d.stock[5],boost?"on":"")}
-    ${wildButton("incubate:"+[i,type,path,boost].join(":"),"Начать · "+eggHours[type]+" ч",d.eggs[type]&&d.nests.includes(null)&&d.stock[5]>=boost,"primary")}
-    <p>Яйца встречаются у стражей глав, в охоте и землях. Ранг определяет вид внутри стези. От SS вылупляется пятый зверь. Дубликат приносит осколки и сохраняет лучший ранг.</p>`);
+  const choose=(k,j,b,n=slot)=>"nest:"+[i,k,j,b,n].join(":");
+  const places=Array.from({length:3},(_,j)=>{
+    const x=d.nests[j];
+    if(x)return `<div class="brood">${eggArt(x.type)}<small>${eggTypes[x.type]} · ${paths[x.path]}</small>${countdown("hatch:"+j,x.end,"Открыть")}</div>`;
+    if(j>=size)return wildButton("nestInfo:"+i,icon("lock-keyhole")+"<small>Гнездо "+(j+1)+"</small>",true,"closedNest");
+    return wildButton(choose(type,path,boost,j),(j===slot?eggArt(type):icon("plus"))+"<small>"+(j===slot?"Выбрано":"Свободно")+"</small>",true,j===slot?"nestPick":"");
+  }).join("");
+  const offers=chance.map((n,j)=>{
+    const rank=type+j,id=path*5+Math.min(4,rank);
+    return wildButton("forecast:"+[i,type,path,boost,slot,rank].join(":"),petFace(id)+
+      `<strong>${denRanks[rank]} · ${n}%</strong><small>${petNames[id]}</small>`);
+  }).join("");
+  const ok=slot>=0&&d.eggs[type]&&d.stock[5]>=boost;
+  modal("Инкубатор",`<section class="incubator">
+    <div class="nursery">${places}</div>
+    <div class="broodHead"><b>${eggTypes[type]} яйцо</b>${button("wild:nestInfo:"+i,"Гнёзда · "+size+"/3 "+icon("circle-help"),"innPlain")}</div>
+    <div class="eggTray">${eggTypes.map((name,k)=>wildButton(choose(k,path,boost),eggArt(k)+"<b>×"+d.eggs[k]+"</b>",true,type===k?"on":"")).join("")}</div>
+    <div class="broodPaths">${paths.map((name,j)=>wildButton(choose(type,j,boost),relic(12+j)+name,true,j===path?"on":"")).join("")}</div>
+    <h3>Кто вылупится</h3><div class="broodOdds">${offers}</div>
+    ${wildButton(choose(type,path,1-boost),trailArt(13)+" Катализатор ×"+d.stock[5]+icon(boost?"circle-check":"plus"),boost||d.stock[5],"boostToggle"+(boost?" on":""))}
+    <small>Шанс двух старших рангов · ${boost?"60%":"35%"}${boost?" · Расход ×1":" · с катализатором 60%"}</small>
+    ${wildButton("incubate:"+[i,type,path,boost,slot].join(":"),slot<0?"Все гнёзда заняты":!d.eggs[type]?"Нет яиц этого вида":"Начать · "+eggHours[type]+" ч",ok,"primary")}
+  </section>`,"pets:"+i);
+  dialog.classList.add("activityRoom");
   wildClock();
+}
+function nestInfo(i){
+ const d=den(),size=d.nests.length;
+ modal("Гнёзда",`<p>Выберите свободное гнездо, яйцо и стезю. Яйца дают стражи глав, охота и вылазки. Два старших исхода становятся вероятнее с катализатором. Повторный питомец приносит осколки и сохраняет лучший ранг.</p>
+ <h3>Открыто · ${size} / 3</h3>
+ ${size<3?`<p>Вылазки · ${d.runs} / ${size}　Эссенция · ${d.stock[0]} / ${size*10}</p>${wildButton("expand:"+i,"Открыть гнездо "+(size+1),d.runs>=size&&d.stock[0]>=size*10,"primary")}`:""}
+ ${wildButton("lands:"+i,"Вылазки",true,"line")}`,"wild:nest:"+i);
+}
+function forecast(i,type,path,boost,slot,rank){
+ const id=path*5+Math.min(4,rank),known=s.vault.levels[id];
+ const back="wild:nest:"+[i,type,path,boost,slot].join(":");
+ modal(petNames[id],`<div class="grove land${path}">${beastArt(id,0)}</div>
+ <h3>${paths[path]} · ${denRanks[rank]}</h3><p>Шанс · ${(boost?[40,40,20]:[65,28,7])[rank-type]}% · ${known?"Повтор · осколки ×"+(5+3*rank):"Новый питомец"}</p>
+ ${button(back,"К гнезду","primary")}`,back);
 }
 function expandNest(i){
   const d=den(),n=d.nests.length;
   if(n>=3||d.runs<n||d.stock[0]<10*n)return;
   d.stock[0]-=10*n;d.nests.push(null);update(()=>nest(i));
 }
-function incubate(i,type,path,boost){
-  const d=den(),j=d.nests.indexOf(null);
+function incubate(i,type,path,boost,j=den().nests.indexOf(null)){
+  const d=den();
+  if(d.nests[j]!==null||!paths[path]||![0,1].includes(boost))return;
   if(j<0||!d.eggs[type]||d.stock[5]<boost)return;
   d.eggs[type]--;d.stock[5]-=boost;
   d.nests[j]={type,path,boost,roll:wildRoll(10000),end:Date.now()+eggHours[type]*3600000};
@@ -66,7 +95,7 @@ function hatch(j){
   p.rank=Math.max(p.rank,rank*6);p.shards+=extra;
   v.levels[i]||=1;
   if(v.active<0&&!busyPet(i)&&!d.support.includes(i))v.active=i;
-  update(()=>petModal(i,"Пробуждение",`<div class="grove hatch land${x.path}">${eggArt(x.type)}${beastArt(i,evoStage(v.levels[i]))}</div>
+  update(()=>petModal(i,"Пробуждение",`<div class="grove hatch land${x.path}"><div class="shellBreak">${eggArt(x.type).repeat(2)}</div>${beastArt(i,evoStage(v.levels[i]))}</div>
     <h3>${petNames[i]} · ${rankLabel(rank*6)}</h3><p>${extra?"Осколки +"+extra:"Новый питомец"}</p>${button("pets:"+i,"К питомцу","primary")}${wildButton("nest:"+i,"Гнёзда")}`));
 }
 
@@ -141,7 +170,7 @@ function arrive(i){
   d.log=[territories[map],trailPlans[plan],wildHours[time]+" ч",ids.map(id=>petNames[id]).join(", "),win?"Цель достигнута":"Отступление",...loot].join(" · ");
   update(()=>petModal(i,"Возвращение",`<h3>${win?"Успех":"Отступление"}</h3><p>${esc(d.log)}</p>${wildButton("lands:"+i,"Снова в путь",true,"primary")}`));
 }
-Object.assign(wildActions,{lands,sendBeasts,arrive,nest,incubate,hatch,expand:expandNest});
+Object.assign(wildActions,{lands,sendBeasts,arrive,nest,nestInfo,forecast,incubate,hatch,expand:expandNest});
 
 const primalNames=["Белый клык","Угольный змей","Морской владыка","Корень гибели","Пожиратель лун","Огненная корона"];
 function primalEnemy(map){

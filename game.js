@@ -131,6 +131,8 @@ function clock() {
   tickChest();
 }
 function modal(title, html, back = "", wide = false) {
+  const pack=dialog.querySelector(".packScroll");
+  if(pack)packPositions.set(pack.dataset.key,pack.scrollTop);
   const hall=String(title).includes("heroTitle")?0:["Герой","Рюкзак","Умения","Мир","Спутники","Поход","Охота","Арена","Задания"].indexOf(title);
   dialog.dataset.hall=hall;
   if(hall>=0)dialog.style.setProperty("--hall",1+hall%3*49+"% "+(1+Math.floor(hall/3)*49)+"%");
@@ -178,7 +180,7 @@ function slotView(i){
     <small>Резонанс +${step*30} ко всем · До +${(step+1)*30} нужно +${(step+1)*5} во всех слотах</small>
     ${jewelSockets(i)}
     ${it?`<div class="wornName"><b>${itemName(it)}</b>${button("remove:"+i,icon("minus")+"Снять")}</div>
-      <div class="stats">${it.rolls.map((v,k)=>`<span>${itemStatNames[k]}<b>${itemStatValue(it,v)}</b></span>`).join("")}</div>`:"<p>Пусто · Усиление действует и без вещи</p>"}
+      <div class="stats">${it.rolls.map((v,k)=>`<span>${itemStatNames[k]}<b>${itemStatValue(it,v,k)}</b></span>`).join("")}</div>${runeGate(i)}`:"<p>Пусто · Усиление действует и без вещи</p>"}
     ${items.map(({obj,key})=>button("fit:"+key,art(obj)+`<span>${itemName(obj)}<small>Сумма характеристик · ${totalItemStats(obj)}</small></span>`+icon("chevrons-up"),"trooper",color(obj)+' aria-label="Надеть '+itemName(obj)+'"')).join("")}
     </section>`;
 }
@@ -193,7 +195,7 @@ function packWindow(loot,content){
  dialog.classList.add("packRoom");
  const scroll=dialog.querySelector(".packScroll");
  scroll.scrollTop=packPositions.get(key)||0;
- scroll.onscroll=()=>{if(scroll.isConnected)packPositions.set(key,scroll.scrollTop)};
+ scroll.dataset.key=key;
 }
 function gearBetter(it){
  const old=s.bag.equipped[it.type];
@@ -241,13 +243,13 @@ function item(i) {
     `<div class="center" ${color(it)}>${art(it)}<h3 style="color:var(--rarity)">${itemSets[it.set].label}</h3></div>
  <div class="stats">${it.rolls
    .map((v, j) => {
-     const n = itemStatValue(it, v),
-       diff = old ? n - itemStatValue(old, old.rolls[j]) : 0;
+     const n = itemStatValue(it, v,j),
+       diff = old ? n - itemStatValue(old, old.rolls[j],j) : 0;
      return `<span>${itemStatNames[j]}<b>${n} ${diff ? '<small style="color:' + (diff > 0 ? "#99dfa0" : "#ff967c") + '">' + (diff > 0 ? "+" : "") + diff + "</small>" : ""}</b></span>`;
    })
    .join(
      "",
-   )}</div><div class="actions">${button("equip:" + i, "Надеть", "primary") + (it.pinned ? "" : button("destroy:" + i, "Разобрать +" + metalValue(it) + " " + icon("anvil")))}</div>${button("pin:" + i, icon("lock-keyhole") + (it.pinned ? "Снять защиту" : "Защитить от разбора"), "line")}${it.pinned||it.set===lastRank?"":button("fromGear:"+i,"Крафт · "+itemSets[it.set+1].label,"line")}`,
+   )}</div><div class="actions">${button("equip:" + i, "Надеть", "primary") + (it.pinned ? "" : button("destroy:" + i, "Разобрать +" + metalValue(it) + " " + icon("anvil")+dustArt+dustYield(it)))}</div>${runeGate(i+9)}${button("pin:" + i, icon("lock-keyhole") + (it.pinned ? "Снять защиту" : "Защитить от разбора"), "line")}${it.pinned||it.set===lastRank?"":button("fromGear:"+i,"Крафт · "+itemSets[it.set+1].label,"line")}`,
     "bag",
   );
 }
@@ -663,7 +665,7 @@ function act(k, i) {
     invest,
     respec, clearBranch, undoTalent, libraryOf, collectTome,
     album,
-    craft,gearForge,chooseGear,fromGear,gearRates,smithFill,smithHelp,forgeBatch,confirmForge,resumeForge:()=>showForge(),
+    enchant,enchantList,lockRune,rollRune,decideRune,chainForge,chainCommit,craft,gearForge,chooseGear,fromGear,gearRates,smithFill,smithHelp,forgeBatch,confirmForge,resumeForge:()=>showForge(),
     pattern,
     pin,
     filters,
@@ -753,7 +755,7 @@ function act(k, i) {
     },
     destroy: (i) => {
       if (s.bag.items[i].pinned) return;
-      s.bag.metal += metalValue(s.bag.items.splice(i, 1)[0]);
+      salvage(s,s.bag.items.splice(i,1)[0]);
       update(bag);
     },
     scrap: () => {
@@ -762,11 +764,11 @@ function act(k, i) {
       const metal=items.reduce((sum,{it})=>sum+metalValue(it),0);
       modal("Разобрать вещи?",`<h3>${groups[packFilter][0]} · ${items.length} шт.</h3>
         <p>Надетые вещи, предметы под замком и вещи вне выбранной категории останутся.</p>
-        ${button("confirmScrap","Разобрать за "+treasureArt(10)+num(metal),"primary")}`,"bag");
+        ${button("confirmScrap","Разобрать за "+treasureArt(10)+num(metal)+dustArt+items.reduce((sum,{it})=>sum+dustYield(it),0),"primary")}`,"bag");
     },
     confirmScrap: () => {
       const items=new Set(gearView().list.map(row=>row.it).filter(it=>!it.pinned));
-      for(const it of items)s.bag.metal+=metalValue(it);
+      for(const it of items)salvage(s,it);
       s.bag.items=s.bag.items.filter(it=>!items.has(it));
       update(bag);
     },
@@ -822,7 +824,8 @@ document.addEventListener("click", (e) => {
   if(k==="wild" && dialog.open){
     const [_,key,...args]=b.dataset.a.split(":");
     const run=()=>wildActions[key]?.(...args.map(Number));
-    if(["arrive","hatch"].includes(key))trackLoot(run);else run();
+    if(key==="hatch"){const before=beforeLoot();run();receivedLoot(before,false)}
+    else if(key==="arrive")trackLoot(run);else run();
     sound();return;
   }
   if(b.classList.contains("cityPin"))pressBuilding(b,()=>act(k,Number(i)));

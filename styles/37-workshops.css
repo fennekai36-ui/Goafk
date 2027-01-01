@@ -1,0 +1,84 @@
+dialog.activityRoom{width:min(100vw,610px);max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;background:linear-gradient(150deg,#1d2b37,#090e17)}
+.activityRoom .modalHead{padding:calc(7px + env(safe-area-inset-top)) 12px 7px}
+.activityRoom .modalHead h2{font-size:clamp(18px,5.7vw,25px)}
+.activityRoom .body{padding:0 12px calc(10px + env(safe-area-inset-bottom))}
+.chainView label,.chainSafe,.dustBalance,.broodHead,.boostToggle,.runeLine{display:flex;align-items:center;justify-content:center;gap:8px}
+.chainView label{margin:12px auto;color:#ffdb99}
+.chainView select{font:16px Book;background:#311f16;color:#ffdb99;border:1px solid #c29658;border-radius:6px;padding:8px}
+.chainSafe{width:fit-content;margin:0 auto 10px;padding:8px;font-size:13px}
+.chainScene{background:linear-gradient(#15090778,#0d0606ac),url(art/wolf-forge.webp) center/cover;padding:17px 0;color:#ffdfaa;text-shadow:0 1px 5px #000;border-radius:8px}
+.chainScene strong{display:block;font:36px Book}
+.chainPrizes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.chainPrizes div{width:30%;font-size:14px}
+.chainPrizes .item-art{display:block;margin:auto;width:min(78%,92px)}
+.chainView details{margin:10px auto}
+.chainView summary{cursor:pointer;color:#f8cc8d;padding:8px}
+.chainView p{font-size:14px}
+.chainView .smithCard small{font-size:10px}
+.drills{display:grid;gap:8px}
+.drills article{position:relative;display:flex;align-items:center;justify-content:space-between;padding:10px;overflow:hidden;border:1px solid #c096566f;border-radius:9px;min-height:clamp(104px,15.7svh,172px);isolation:isolate;text-shadow:0 2px 3px #000}
+.drills article:before,.drills article:after{content:"";position:absolute;inset:0;z-index:-1}
+.drills article:before{background:url(art/training-hall.webp) var(--hallPic)/202% 202%;left:28%}
+.drills article:after{background:linear-gradient(90deg,#0f141c 28%,#0a1119ab 46%,#10121412 72%,#1512133d),linear-gradient(transparent 62%,#09101bd1)}
+.drills h3{margin:0 0 6px;font:clamp(18px,5.2vw,24px) Book;text-align:left;color:#ffda92}
+.drills small,.drills span{font:12px Manrope}
+.drills progress{display:block;width:85%;height:7px;accent-color:#f6bf66;margin:8px 0 3px}
+.drillBtn{align-self:flex-end;background:linear-gradient(#724724,#2c180e);border:1px solid #eabc74;color:#ffe4a3;display:flex;flex-direction:column;gap:0;min-width:28%;padding:5px}
+.drillBtn strong{font:20px Book}
+.drillBtn:disabled{opacity:1;color:#efac93;background:#211e20dd;border-color:#78564b}
+.trainingHall p,.runeDesk p{font-size:13px;text-align:center;margin:10px 0}
+.trainingHall .bulk{margin:5px 0}
+.nursery{margin:0 -12px;background:linear-gradient(transparent 53%,#051316 85%),url(art/hatchery.webp) top center/100% auto no-repeat;display:grid;grid-template-columns:repeat(3,1fr);padding-top:min(12vw,73px);min-height:min(54vw,330px)}
+.nursery>button,.brood{min-width:0;background:none;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;color:#fff4d6;gap:2px;text-shadow:0 1px 5px black}
+.nursery .trailArt,.nursery .icon{width:56%;height:auto;aspect-ratio:1;filter:drop-shadow(0 3px 4px #0009)}
+.nursery .icon{padding:14%;color:#eace98}
+.nursery small{font-size:11px}
+.nursery .nestPick .trailArt{filter:drop-shadow(0 0 8px #f8d261)}
+.body .brood .primary{padding:3px 2px;margin:0;width:90%;font-size:13px;min-height:30px}
+.body .brood .primary:disabled{color:#ffe7a4;opacity:1;border:0;background:none;box-shadow:none}
+.broodHead{justify-content:space-between;font:18px Book;color:#ffe3a0}
+.eggTray,.broodPaths,.broodOdds{display:flex;gap:6px;margin:5px 0 10px}
+.eggTray button,.broodPaths button,.broodOdds button{min-width:0;flex:1;padding:4px 0;gap:2px;flex-direction:column;font-size:13px}
+.eggTray .trailArt{width:85%;max-width:74px}
+.broodPaths .relic{width:28px}
+.incubator{text-align:center}
+.incubator h3{margin:8px 0;font:20px Book}
+.broodOdds button{background:linear-gradient(#20353b,#0d1920);border-color:#b191545e}
+.broodOdds .beast{width:min(80%,11svh);border-radius:50%;border:1px solid #b19154}
+.broodOdds strong{color:#ffdc95}
+.broodOdds small{font-size:13px}
+.boostToggle{margin:10px auto 4px;font-size:14px;padding:5px 13px}
+.incubator>small,.runeDesk>small{font-size:12px;color:#c1d5dd}
+.shellBreak{position:absolute;width:37%;aspect-ratio:1;display:none}
+.shellBreak .trailArt{position:absolute;width:100%;inset:0;clip-path:polygon(0 0,48% 0,39% 31%,58% 47%,39% 62%,53% 80%,46% 100%,0 100%)}
+.shellBreak .trailArt+ .trailArt{clip-path:polygon(48% 0,100% 0,100% 100%,46% 100%,53% 80%,39% 62%,58% 47%,39% 31%);--split:1}
+@media(prefers-reduced-motion:no-preference){
+ .shellBreak{display:block;--split:-1;animation:shellShake .75s both}
+ .shellBreak .trailArt{animation:splitEgg .76s .74s both}
+}
+@keyframes shellShake{20%,60%{transform:rotate(8deg)}40%,80%{transform:rotate(-8deg)}100%{filter:drop-shadow(0 0 20px gold)}}
+@keyframes splitEgg{to{transform:translate(calc(85% * var(--split)),32%) rotate(calc(62deg * var(--split)));opacity:0}}
+.spellDust{display:inline-block;width:28px;aspect-ratio:1;background:url(art/spell-dust.webp) center/contain no-repeat;flex:none;vertical-align:middle}
+.runeDesk{text-align:center}
+.runeAltar{margin:0 -12px;position:relative;background:linear-gradient(transparent 64%,#0c0c19),url(art/enchanter.webp) center/100% 100%;aspect-ratio:1.9;display:grid;place-items:center}
+.runeAltar .item-art{width:32%;margin-bottom:7%;filter:drop-shadow(0 1px 10px #d593ff9e)}
+.runeAltar strong{position:absolute;bottom:3%;font:clamp(17px,5vw,25px) Book;text-shadow:0 1px 4px black}
+.dustBalance{padding:6px;font:17px Book;color:#e3c3ff}
+.dustBalance button{margin-left:auto}
+.runeDesk h3{margin:8px 0;font-size:20px}
+.runeLine{margin:6px 0;width:100%;padding:10px;min-height:48px;color:#f4e3fc;background:linear-gradient(95deg,#362441,#120e24);border-color:#8551a8;justify-content:space-between;font-size:clamp(12px,3.4vw,16px)}
+.runeLine:disabled{opacity:1}
+.runeLine .icon{flex:none;width:16px}
+.runeLine span{margin-right:auto}
+.runeLine b{color:#a0f7df}
+.runeLine.fixed{color:#ffdc86;border-color:#dbab53}
+.runeDesk .actions button{flex:1}
+.runeDesk>small{display:block;margin-top:8px}
+@media(max-width:370px){
+ .forgeRoom .smithTabs button{font-size:12px}
+ .drills article{padding:6px}
+ .drills span,.drills small{font-size:11px}
+ .smithBar{gap:4px;padding-inline:5px}
+ .smithBar .innPlain{font-size:12px}
+ .runeLine{padding:8px 4px;gap:3px}
+}

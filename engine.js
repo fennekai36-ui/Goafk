@@ -85,7 +85,7 @@ function newGame() {
     company: newCompany(), war:newWar(), capital:newCapital(),inn:newInn(),chest:newChest(),jewels:newJewels(),
     north: newNorth(),
     growth: newGrowth(),vault:newVault(),
-    gold: 120,
+    gold: 120,magicDust:30,
     level: 1,
     kills: Array(18).fill(0),
     xp: 0,
@@ -136,6 +136,7 @@ function migrate(state) {
   state.jewels??=newJewels();
   state.capital??=newCapital();
   state.inn??=newInn();
+  state.magicDust??=30;
   state.vault??=newVault();
   state.vault.den??=newDen();
   expandLessons(state.growth);
@@ -200,7 +201,7 @@ function battleXP(s, stage, arena = 0) {
 function stats(s) {
   const attributes = itemStatNames.map((_, i) =>
     s.bag.equipped.reduce(
-      (sum, it) => sum + (it ? itemStatValue(it, it.rolls[i]) : 0),
+      (sum, it) => sum + (it ? itemStatValue(it, it.rolls[i],i) : 0),
       5 + 10 * (s.level - 1) + trainingStats(s,i),
     ),
   );
@@ -330,7 +331,7 @@ function loot(s,stage=s.stage) {
     s.bag.items.push(item);
     return item;
   }
-  s.bag.metal += metalValue(item);
+  salvage(s,item);
   return null;
 }
 function victory(s, stage, arena) {
@@ -405,6 +406,7 @@ function parseSave(raw) {
       type: integer(it.type, itemTypes.length - 1),
       rarity: integer(it.rarity, itemRarities.length - 1),
       rolls: it.rolls,
+      ...(it.runes?{runes:it.runes,locks:it.locks??0,offer:it.offer}:{}),
       pinned: it.pinned === true,
     };
   }
@@ -459,6 +461,7 @@ function parseSave(raw) {
   for (const key of ["sound", "auto", "renamed"])
     state[key] = Boolean(data[key]);
   if(data.capital!==undefined)state.capital=readCapital(data.capital,check,integer);
+  state.magicDust=integer(data.magicDust??30);
   state.inn=readInn(data.inn,check,integer);
   if(data.vault!==undefined)state.vault=readVault(data.vault,check,integer);
   if(data.growth) state.growth=readGrowth(data.growth,check,integer);

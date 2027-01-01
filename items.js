@@ -49,12 +49,22 @@ function generateItem(stage,random=Math.random){
   return makeGear(rank,type,random);
 }
 function itemName(item){return itemTypes[item.type].name+" "+itemSets[item.set].suffix}
-function itemStatValue(item,roll){return roll}
-function totalItemStats(item){return item.rolls.reduce((sum,n)=>sum+n,0)}
+function runeValue(it,code){return Math.ceil(itemSets[it.set].max*(1+code%10)/100)}
+function itemStatValue(item,roll,index){
+  return roll+(item.runes||[]).reduce((sum,n)=>sum+(Math.floor(n/10)===index?runeValue(item,n):0),0);
+}
+function totalItemStats(item){return item.rolls.reduce((sum,n,i)=>sum+itemStatValue(item,n,i),0)}
+function validRunes(it){
+  const valid=a=>Array.isArray(a)&&a.length===3&&a.every(n=>Number.isInteger(n)&&n>=0&&n<40);
+  if(it.runes===undefined)return it.offer===undefined&&it.locks===undefined;
+  const locks=it.locks??0;
+  return valid(it.runes)&&Number.isInteger(locks)&&locks>=0&&locks<7&&
+    (it.offer===undefined||valid(it.offer)&&it.offer.every((v,i)=>!(locks&1<<i)||v===it.runes[i]));
+}
 function isValidItem(item){
   const entry=itemSets[item?.set];
   return item?.gear===1&&Number.isInteger(item.set)&&!!entry&&item.rarity===entry.rarity&&
-    Number.isInteger(item.type)&&!!itemTypes[item.type]&&Array.isArray(item.rolls)&&item.rolls.length===4&&
+    validRunes(item)&&Number.isInteger(item.type)&&!!itemTypes[item.type]&&Array.isArray(item.rolls)&&item.rolls.length===4&&
     item.rolls.every(n=>Number.isSafeInteger(n)&&n>=entry.min&&n<=entry.max);
 }
 // Old sets used percentages. Promote to the first band covering the strongest stat.

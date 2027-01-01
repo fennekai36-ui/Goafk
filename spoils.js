@@ -16,6 +16,7 @@ function inventoryIndex(){
  put("gold","Золото",coin,s.gold,0,6,"Тренировка героя, кузница и усиление слотов.","Кампания, сундук AFK, онлайн","training");
  put("blue","Алмазы",gem,s.profile.diamonds,2,6,"Покупки за синие алмазы. Красные покрывают недостающую сумму.","Задания, календарь и онлайн","treasury");
  put("red","Красные алмазы",redGem,s.gifts.red,5,6,"Заменяют синие 1 к 1. Красную цену можно оплатить только красными.","Тестовое пополнение","treasury");
+ put("magicDust","Магическая пыль",dustArt,s.magicDust,3,6,"Три дополнительных свойства вещи и повторное зачарование.","Разбор снаряжения вручную или автоматически","enchantList");
  put("metal","Металл",treasureArt(10),s.bag.metal,1,6,"Материал для закалки и улучшения сундука.","Разбор экипировки и сундук AFK","forge");
  put("seal","Свиток призыва",campaignIcon(0),c.seals,3,6,"Один свиток даёт один призыв. Десять позволяют открыть сразу десять карт.","Главы, календарь, онлайн и сундук AFK","altar");
  put("ticket","Билет рейда",lootIcon(4),s.growth.tickets,1,6,"Один билет за повторное прохождение этапа без боя.","Каждый час в сундуке AFK","story");
@@ -52,7 +53,7 @@ function inventoryIndex(){
 function gearRecord(it){
  const set=itemSets[it.set];
  const n=s.bag.items.filter(x=>x.type===it.type&&x.set===it.set).length;
- return {id:"gear"+it.type+"-"+it.set,name:itemName(it),pic:art(it),n,rank:set.rarity,info:set.label+" · "+(it.rolls?it.rolls.map((v,i)=>itemStatNames[i]+" +"+v).join(" · "):"Каждая характеристика от "+set.min+" до "+set.max),source:"Кампания и крафт из трёх вещей предыдущего ранга"};
+ return {id:"gear"+it.type+"-"+it.set,name:itemName(it),pic:art(it),n,rank:set.rarity,info:set.label+" · "+(it.rolls?it.rolls.map((v,i)=>itemStatNames[i]+" +"+itemStatValue(it,v,i)).join(" · "):"Каждая характеристика от "+set.min+" до "+set.max),source:"Кампания и крафт из трёх вещей предыдущего ранга"};
 }
 function allyRecord(i){
  return {id:"ally"+i,name:allies[i][0],pic:face(i),n:Number(!!s.company.copies[i]),rank:quality[i],info:grades[quality[i]]+" · "+roleOf(i)[0]+" · "+allies[i][1]+". "+allies[i][2],source:"Алтарь призыва · повторная карта даёт 10 осколков",unit:true};
@@ -168,7 +169,7 @@ function trackLoot(action){
  action();
  receivedLoot(before);
 }
-const lootActions=new Set("innCash patron bank fuseJewel collect onlineTake firstTake claimChapter takeGift takeLetter rankClaim takeRoyal passClaim trackTake vipPick openGift useSphere claim collectTome retrieve sweep towerClaim bolt buyCity trialPack buyTest redBuy bindBooks transcribe".split(" "));
+const lootActions=new Set("destroy confirmScrap innCash patron bank fuseJewel collect onlineTake firstTake claimChapter takeGift takeLetter rankClaim takeRoyal passClaim trackTake vipPick openGift useSphere claim collectTome retrieve sweep towerClaim bolt buyCity trialPack buyTest redBuy bindBooks transcribe".split(" "));
 function displayLoot(rows){
  $(".lootCurtain")?.remove();
  const layer=document.createElement("section");

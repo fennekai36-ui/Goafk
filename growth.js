@@ -55,7 +55,7 @@ const slotType=[2,1,1,2,3,3,1,0,0];
 const slotBonus=[8,10,12,12];
 function trainingStats(state,i){
   const g=state.growth, resonance=Math.floor(Math.min(...g.slots)/5);
-  return g.hero[i]*[5,7,9,9][i]+resonance*30+g.slots.reduce((a,n,k)=>a+(slotType[k]===i?n*slotBonus[i]:0),0);
+  return trainedBonus(i,g.hero[i])+resonance*30+g.slots.reduce((a,n,k)=>a+(slotType[k]===i?n*slotBonus[i]:0),0);
 }
 function trainingPrice(kind,k,rank){
   // Exponential early progression, then quadratic to keep long saves playable.
@@ -87,12 +87,29 @@ function stay(view){
 function bulk(view,metal=false){
   return `<div class="bulk"><b>${view===2?relic(9)+num(s.vault.stock[0])+relic(10)+num(s.vault.stock[1]):metal?icon("anvil")+num(s.bag.metal):coin+num(s.gold)}</b>${[1,10,50].map(n=>button("bulk:"+(100*view+n),"×"+n,n===batchSize?"on":"")).join("")}</div>`;
 }
-function training(){
-  modal("Тренировка",xpBar()+bulk(0)+itemStatNames.map((name,i)=>
-    `<div class="trainRow">${sigil([13,12,4,14][i])}<div><b>${name} · ${s.growth.hero[i]}</b><small>${["Урон","Здоровье","Поглощение","Критический удар"][i]} · +${[5,7,9,9][i]*batchSize} к характеристике</small></div>${button("trainHero:"+i,coin+num(priceOf("hero",i)))}</div>`).join("")+
-    toolsRow([["reports","Журнал",painted(4)],["mastery","Таланты",sigil(15),unspent(s)]]),"hero");
+function trainedBonus(i,n){
+  return [5,7,9,9][i]*(n+5*Math.floor(n/10));
 }
-
+function training(){
+  const cards=itemStatNames.map((name,i)=>{
+    const lv=s.growth.hero[i],after=lv+batchSize,cost=priceOf("hero",i);
+    const base=trainedBonus(i,lv),gain=trainedBonus(i,after)-base;
+    const steps=Math.floor(after/10)-Math.floor(lv/10);
+    return `<article style="--hallPic:${i%2*100}% ${Math.floor(i/2)*100}%">
+      <div><h3>${name} <small>Ур. ${num(lv)}</small></h3>
+      <span>${["Урон","Здоровье","Поглощение","Шанс крита"][i]} · ${name.toLowerCase()} +${num(base)}</span>
+      <progress max="10" value="${lv%10}"></progress>
+      <small>${steps?"Рубежей в покупке · "+steps:"Ещё "+(10-lv%10)+" ур. до бонуса +"+trainedBonus(i,5)}</small></div>
+      ${button("trainHero:"+i,"<strong>+"+num(gain)+"</strong><span>"+coin+num(cost)+"</span>","drillBtn",cost>s.gold?"disabled":"")}
+    </article>`;
+  }).join("");
+  modal("Тренировочный зал",`<section class="trainingHall">
+    ${bulk(0)}
+    <div class="drills">${cards}</div>
+    <p>Каждый 10-й уровень даёт дополнительно пять шагов развития. Бонус уже включён в прирост.</p>
+    ${toolsRow([["reports","Журнал",painted(4)],["mastery","Таланты",sigil(15),unspent(s)]])}</section>`,"hero");
+  dialog.classList.add("activityRoom");
+}
 // Cumulative XP. Each new level costs 40, 60, 80 ... without a level cap.
 const xpFloor=n=>10*n*(n+3);
 function follower(state,i){

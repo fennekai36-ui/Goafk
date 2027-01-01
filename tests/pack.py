@@ -20,6 +20,8 @@ with sync_playwright() as pw:
     assert run('$(".grid").children.length===8')
     click('scrap')
     click('confirmScrap')
+    assert run("s.magicDust>30")
+    p.locator(".rewardStrip h2").click()
     assert run('s.bag.items.length===65&&s.bag.items.filter(it=>it.type===8).length===1&&s.bag.items[8].pinned')
     click('packType:0')
     click('supplies')

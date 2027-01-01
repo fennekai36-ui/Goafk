@@ -21,5 +21,5 @@ with sync_playwright() as pw:
     p.set_viewport_size({"width":320,"height":700})
     p.locator('[data-stock="denНебесное яйцо"]').click()
     p.locator('dialog .primary').last.click()
-    assert p.evaluate('!!$(".eggChoices .on .celestialEgg") && dialog.scrollWidth<=dialog.clientWidth+1')
+    assert p.evaluate('!!$(".eggTray .on .celestialEgg") && dialog.scrollWidth<=dialog.clientWidth+1')
     browser.close()

@@ -113,7 +113,7 @@ function smithCard(it,mode="pool"){
   const tag=chosen>=0&&mode==="pool"?"<em>"+(chosen+1)+"</em>":"";
   const worth=gearBetter(it)?icon("chevrons-up"):"";
   return button((result?"item:":"chooseGear:")+i,art(it)+tag+worth+
-    (mode==="in"?"":`<small>${itemTypes[it.type].name}</small>`)+`<b>${num(totalItemStats(it))}</b>`,
+    (mode==="in"?"":`<small>${itemTypes[it.type].name}${result?" · "+itemSets[it.set].label:""}</small>`)+`<b>${num(totalItemStats(it))}</b>`,
     "smithCard "+mode+(chosen>=0?" smithChosen":""),
     color(it)+` aria-label="${itemName(it)} · ${totalItemStats(it)}"`+(result?"":` aria-pressed="${chosen>=0}"`));
 }
@@ -132,13 +132,13 @@ function smithHelp(){
    <h3>Три вещи одного ранга</h3><p>Можно сочетать разные типы снаряжения. Число под вещью — сумма её характеристик. Зелёные стрелки отмечают улучшение для героя.</p>
    <p>Автоподбор начинает с самых слабых вещей. Коснитесь выбранной вещи, чтобы убрать её. При заполненной наковальне новая вещь заменит третью.</p>
    <p>При перековке выбранные вещи исчезнут. У каждого из девяти типов результата одинаковый шанс. Надетые, защищённые и божественные ★10 остаются у вас.</p>
-   <p>Для нескольких троек выберите количество и проверьте список перед подтверждением. Новые вещи повторно не расходуются.</p>
+   <p>«Несколько» обрабатывает один ранг. «Все ранги» объединяет тройки до выбранного предела и использует новые вещи на следующих этапах.</p>
    ${button("resumeForge","К наковальне","primary")}${button("gearRates","Шансы выпадения в кампании","line")}</div>`,"resumeForge");
 }
 function smithComparison(it){
   const old=s.bag.equipped[it.type],index=s.bag.items.indexOf(it);
   const stats=itemStatNames.map((name,i)=>{
-    const v=itemStatValue(it,it.rolls[i]),delta=old?v-itemStatValue(old,old.rolls[i]):0;
+    const v=itemStatValue(it,it.rolls[i],i),delta=old?v-itemStatValue(old,old.rolls[i],i):0;
     return `<div><small>${name}</small><b>${num(v)}</b>${delta?`<span style="color:${delta>0?"#95e8a4":"#fa9885"}">${delta>0?"+":""}${num(delta)}</span>`:""}</div>`;
   }).join("");
   return `<section class="smithCompare"><p>${old?"Сравнение с надетой вещью":"Слот свободен"} · ${itemTypes[it.type].name}</p>
@@ -160,8 +160,8 @@ function showForge(results=[]){
    <div class="smithScene"><div class="smithTray">${display}</div>
     <div class="smithCaption"><strong style="color:${next.color}">${heading}</strong><small>${note}</small></div>
    </div>
-   <div class="smithBar"><b>${done?"Получено":"Материалы · "+pool.length}</b>
-    ${done?button("gearForge:"+forgeRank,"К материалам","innPlain"):button("smithFill",ingredients.length?"Снять выбор":"Автоподбор","innPlain",pool.length?"":"disabled")}
+   <div class="smithBar">${!done?button("chainForge","Все ранги","innPlain"):""}<b>${done?"Получено":"Вещей · "+pool.length}</b>
+    ${done?button("gearForge:"+forgeRank,"К материалам","innPlain"):button("smithFill",ingredients.length?"Сброс":"Автоподбор","innPlain",pool.length?"":"disabled")}
     ${tiny("smithHelp","circle-help","Правила перековки")}</div>
    ${done?"":smithRanks()}
    <div class="smithScroll">${results.length===1?smithComparison(top):done||pool.length?`<div class="smithPool">${(done?results:pool).map(it=>smithCard(it,done?"out":"pool")).join("")}</div>`:`<div class="smithEmpty">${icon("anvil")}<p>${empty}</p>${button("story","К кампании","innPlain")}</div>`}</div>
@@ -210,4 +210,70 @@ function mergeGear(selected){
   ingredients=[];batchPieces=[];
   update(()=>showForge(results));
   receivedLoot(before,false);
+}
+
+// Feed newly forged pieces into the next rank first. Only the exact original
+// items shown in the preview are consumed, even when intermediate rolls vary.
+function chainPlan(limit,keep){
+ const bins=itemSets.map(()=>[]),spent=[],steps=[],outputs=[];
+ for(const it of s.bag.items)if(forgeable(it)&&it.set<limit&&(!keep||!gearBetter(it)))bins[it.set].push(it);
+ let carry=0;
+ for(let r=0;r<=limit;r++){
+   const pool=bins[r].sort((a,b)=>totalItemStats(a)-totalItemStats(b));
+   const made=Math.floor((carry+pool.length)/3);
+   const fromBag=Math.max(0,3*made-carry);
+   for(let j=0;j<carry-3*made;j++)outputs.push(r);
+   if(made){
+     spent.push(...pool.slice(0,fromBag));
+     steps.push({r,made,fromBag,used:Math.min(carry,3*made)});
+   }
+   carry=made;
+ }
+ return {spent,steps,outputs,limit,keep};
+}
+let chainPreview;
+function chainForge(code){
+ const limit=Number.isInteger(code)?code%100:lastRank,keep=!Number.isInteger(code)||code>=100;
+ if(limit<1||limit>lastRank)return;
+ const plan=chainPreview=chainPlan(limit,keep);
+ const {spent,steps,outputs}=plan;
+ const gains=outputs.filter(r=>r===limit).length;
+ const options=itemSets.slice(1).map(e=>`<option value="${e.rank}" ${limit===e.rank?"selected":""}>${e.label}</option>`).join("");
+ modal("Массовая перековка",`<section class="smithBatch chainView">
+ <label>До ранга <select id="chainLimit">${options}</select></label>
+ ${button("chainForge:"+(keep?limit:limit+100),icon(keep?"circle-check":"shield")+" Сохранить улучшения",keep?"chainSafe on":"chainSafe",`aria-pressed="${keep}"`)}
+ <div class="smithScroll"><div class="chainScene"><small>Расход → получено</small><strong>${spent.length} → ${outputs.length}</strong><b>Освободится мест · ${spent.length-outputs.length}</b></div>
+ ${outputs.length?`<p>${gains?"Достигнут предел · ×"+gains:"До цели не хватает троек. Высший результат — "+itemSets[outputs.at(-1)].label}</p>
+ <div class="chainPrizes">${[...new Set(outputs)].map(r=>`<div style="color:${itemSets[r].color}">${art({type:1,set:r})}<small>${itemSets[r].label} ×${outputs.filter(v=>v===r).length}</small></div>`).join("")}</div>
+ <small>Тип каждой вещи случаен. Промежуточные вещи идут в следующую тройку.</small>
+ <details><summary>Посмотреть этапы · ${steps.length}</summary>${steps.map(({r,made,used})=>`<p>${itemSets[r].label} ×${made*3} → ${itemSets[r+1].label} ×${made}${used?" · из них новых в расходе "+used:""}</p>`).join("")}</details>
+ <details ${keep?"":"open"}><summary>Будут потрачены · ${spent.length}</summary>
+ ${spent.some(gearBetter)?"<p>Внимание! Есть улучшения для героя.</p>":""}
+ <div class="smithPool">${spent.map(it=>`<div class="smithCard" ${color(it)}>${art(it)}${gearBetter(it)?icon("chevrons-up"):""}<small>${itemSets[it.set].label}</small><b>${num(totalItemStats(it))}</b></div>`).join("")}</div></details>`:"<p>Нет доступных троек ниже выбранного ранга.</p>"}
+ <p>Надетые и защищённые вещи остаются у вас. Улучшениями считаются вещи сильнее надетых и для свободных слотов.</p></div>
+ <div class="smithBottom">${button("resumeForge","Назад","smithMulti")}${button("chainCommit","Перековать · "+spent.length,"smithStrike",spent.length?"":"disabled")}</div></section>`,"resumeForge");
+ dialog.classList.add("forgeRoom");
+ $("#chainLimit").onchange=e=>chainForge(+e.target.value+(keep?100:0));
+}
+function chainCommit(){
+ const p=chainPreview;
+ if(!p?.spent.length||!dialog.open||!$(".chainView"))return;
+ const fresh=chainPlan(p.limit,p.keep);
+ if(fresh.spent.length!==p.spent.length||fresh.spent.some((it,i)=>it!==p.spent[i]))return chainForge(p.limit+(p.keep?100:0));
+ chainPreview=null;
+ const before=beforeLoot(),used=new Set(p.spent);
+ const results=[];
+ let carry=[];
+ for(const {r,made,used:consumed} of fresh.steps){
+   results.push(...carry.slice(consumed));
+   carry=Array.from({length:made},()=>makeGear(r+1,Math.floor(Math.random()*itemTypes.length)));
+   for(const it of carry)discover(s,it);
+ }
+ results.push(...carry);
+ s.bag.items=s.bag.items.filter(it=>!used.has(it));
+ s.bag.items.push(...results);
+ forgeRank=results.at(-1).set-1;
+ ingredients=[];batchPieces=[];
+ update(()=>showForge(results));
+ receivedLoot(before,false);
 }
