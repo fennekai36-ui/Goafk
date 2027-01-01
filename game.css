@@ -1536,6 +1536,7 @@ dialog.wide {
   justify-content: space-between;
 }
 .xpRow {
+  flex-wrap:wrap;
   font-size: 13px;
   gap: 4px;
   margin: 12px 0 9px;

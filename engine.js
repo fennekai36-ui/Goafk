@@ -89,7 +89,7 @@ function newGame(fresh=false) {
     level: 1,
     kills: Array(18).fill(0),
     xp: 0,
-    progression: 4, chapterClaims:0,
+    progression: 5, chapterClaims:0,
     collection: [],
     filter: 0,
     mastery: Array(24).fill(0),
@@ -148,15 +148,17 @@ function migrate(state) {
   state.north ??= newNorth();
   state.kills ??= Array(18).fill(0);
   if (!state.progression) {
-    state.xp = Math.floor((state.xp * needed(state.level)) / 100);
     state.mastery = [0, 0, 0];
     state.filter = 0;
     state.collection = [];
   }
-  if(state.progression===3){
-    state.xp=Math.floor(state.xp*needed(state.level)/legacyNeeded(state.level));
+  if(state.progression!==5){
+    const from=xpThreshold(state.progression,state.level);
+    const to=needed(state.level);
+    // Keep progress within the same level. Large XP products exceed safe integer precision.
+    if(from!==to)state.xp=Number(BigInt(state.xp)*BigInt(to)/BigInt(from));
+    state.progression=5;
   }
-  state.progression=4;
   state.chapterClaims??=0;
   migrateGear(state);
   delete state.look; // Retire the former cosmetic override on local saves.
@@ -187,9 +189,22 @@ function legacyNeeded(level) {
   const n = level - 1;
   return 100 + 22 * n + 2 * n * n;
 }
-function needed(level) {
-  // Match the widening chapters. Keep the first two levels unchanged.
+function fourthCurve(level) {
   return legacyNeeded(level)+2*Math.floor((level-1)**4/120);
+}
+// Preserve the early progression and fit the extra cost through both per-level targets.
+const xpAt100=100_000_000-fourthCurve(100);
+const xpAt150=800_000_000-fourthCurve(150);
+const xpExponent=Math.log(xpAt150/xpAt100)/Math.log(120/70);
+function needed(level) {
+  const extra=level<=30?0:Math.round(xpAt100*((level-30)/70)**xpExponent);
+  return fourthCurve(level)+extra;
+}
+function xpThreshold(version,level){
+  if(version===5)return needed(level);
+  if(version===4)return fourthCurve(level);
+  if(version===3)return legacyNeeded(level);
+  return 100;
 }
 function battleXP(s, stage, arena = 0) {
   if (arena) return 90 + arena * 55;
@@ -462,7 +477,7 @@ function parseSave(raw) {
       equipped,
     },
     level: integer(data.level, Number.MAX_SAFE_INTEGER, 1),
-    xp: integer(data.xp, data.progression===4 ? needed(data.level)-1 : data.progression===3 ? legacyNeeded(data.level)-1 : 99),
+    xp: integer(data.xp, xpThreshold(data.progression,data.level)-1),
     chapterClaims:integer(data.chapterClaims??0,2**regions.length-1),
     stage: integer(data.stage),
     arena: integer(data.arena),
@@ -544,7 +559,7 @@ function parseSave(raw) {
     };
   }
   }
-  if (data.progression===3||data.progression===4) {
+  if ([3,4,5].includes(data.progression)) {
     state.progression=data.progression;
     state.filter = integer(data.filter, data.gearVersion?6:7);
     check(
