@@ -168,12 +168,12 @@ function company() {
     <div class="companyPanel">
     ${toolsRow([["squads","Мой отряд",atlas(3)],["tourney","Турнир",painted(3),c.match?"•":""],["errands","Поручения",painted(4),s.growth.errand?"•":""],["scribe","Книги",sigil(9)]])}
     <div class="schoolTabs">${tabs.join("")}</div>
-    ${button(rosterFilter===null?"altar":"altar:"+rosterFilter,icon("sparkles")+"Алтарь призыва <small>Печати · "+c.seals+"</small>"+icon("chevron-right"),"altarLink")}
+    ${button("altar",icon("sparkles")+"Алтарь призыва <small>Печати · "+c.seals+"</small>"+icon("chevron-right"),"altarLink")}
     <div class="captainNote">Собрано ${count}/${ids.length}${leader===undefined?"":" · Командир "+allies[leader][0]}</div>
     </div>
     <div class="allyGrid">${section("Полученные",ids.slice(0,count))}${section("Не получены",ids.slice(count))}</div>
     <details><summary>Призыв и печати</summary>
-    <p>Призыв идёт из выбранной группы. Каждый призыв даёт 1–2 осколка или целого спутника (5%). Первые три целые карты группы разные. Шансы зависят от редкости и показаны на алтаре. Повтор целой карты даёт 10 личных осколков. Третья звезда пробуждает приём. Массовый призыв стоит по печати за карту.</p>
+    <p>Алтарь призывает спутников всех рас независимо от фильтра. Каждый призыв даёт 1–2 осколка или целого спутника (5%). Первые три целые карты разные. Шансы зависят от редкости и показаны на алтаре. Повтор целой карты даёт 10 личных осколков. Третья звезда пробуждает приём. Массовый призыв стоит по печати за карту.</p>
     <p>Собрано ${count} из ${ids.length}. Первые три разных спутника вступают в отряд. Нажмите на карту, чтобы узнать её приём или заменить бойца.</p>
     <p>Печати дают в событиях «Онлайн», «Путь призыва» и за каждые 2 часа AFK. До следующей · ${120-c.minutes} мин. На карточке можно обменять печать на 5 личных осколков.</p></details>
     </section>`,"",true);
@@ -216,7 +216,7 @@ function inspectAlly(i) {
       ${choices?`<div class="swap">${choices}</div>`:""}
       <div class="cardLore"><p><b>${skill}.</b> ${info}</p>
       <p class="${count>=3?"lit":""}">${icon("sparkles")} <b>${count>=3?"Пробуждён":"На 3 ★"}</b> · ${upgrade}</p></div>
-      ${f?starPanel(i):button("altar:"+group,icon("sparkles")+"К алтарю","line")}
+      ${f?starPanel(i):button("altar",icon("sparkles")+"К алтарю","line")}
       <div class="allyPaths">
         ${f?button("schoolDesk:"+i,sigil(9)+`<span>Обучение<small>Ур. ${f.level} · ${s.growth.pending[i]?"Рост":Math.floor(f.xp*100/f.need)+"%"}</small></span>`):""}
         ${button("heirloom:"+i,heirArt(i)+"<span>Артефакт<small>"+signatures[i][0]+(s.war.levels[i]?" · +"+s.war.levels[i]:"")+"</small></span>")}

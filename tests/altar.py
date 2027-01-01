@@ -9,8 +9,16 @@ with sync_playwright() as pw:
     run=p.evaluate
     run("""()=>{
       const c=s.company;
-      c.school=0;c.seals=100;
+      c.school=4;c.seals=100;
       const check=(v)=>{if(!v)throw Error('wrong prize')};
+      company();school(4);dialog.querySelector('.altarLink').click()
+      check(dialog.querySelector('.sanctuary')&&!dialog.querySelector('.orderSwitch'))
+      odds()
+      check(dialog.querySelectorAll('.oddsRow>div').length===allies.length)
+      for(const row of pools(c)){
+        check(new Set(row.ids.map(schoolOf)).size===schools.length)
+      }
+      check(pools(c).map(row=>row.percent).join()==='50,30,14,5,1')
       function roll(chance,amount){
         const rolls=[0,0,chance,amount];
         return drawCard(()=>rolls.shift());

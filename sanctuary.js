@@ -13,7 +13,7 @@ function grade(k){
   return `<b class="grade q${k}" title="${gradeNames[k]}">${grades[k]}</b>`;
 }
 function pools(c){
-  const ids=schoolIds(c.school);
+  const ids=allies.map((_,i)=>i);
   const starter=ids.filter(i=>c.copies[i]).length<3;
   const sets=rates.map((weight,k)=>({weight,ids:ids.filter(i=>quality[i]===k&&(!starter||!c.copies[i]))}));
   const total=sets.reduce((n,row)=>n+(row.ids.length?row.weight:0),0);
@@ -37,12 +37,10 @@ function drawCard(random=Math.random){
   }
   return {i,whole,shards};
 }
-function altar(group){
+function altar(){
   const c=s.company;
-  if(schools[group]&&c.school!==group){c.school=group;save()}
   const cost=n=>button("invoke:"+n,icon("sparkles")+"Призвать ×"+n,"ritual",c.seals<n?"disabled":"");
   modal("Алтарь призыва",`<section class="sanctuary">
-    <div class="orderSwitch">${tiny("altar:"+((c.school+4)%5),"chevron-left","Предыдущая группа")}<span>${schools[c.school]}</span>${tiny("altar:"+((c.school+1)%5),"chevron-right","Следующая группа")}</div>
     <div class="altarSpace"><i></i><i></i><i></i></div>
     <div class="riteBottom">${button("odds","Шансы выпадения "+icon("circle-help"),"oddsLink")}
     <div class="rarities">${pools(c).map((row,k)=>`<span>${grade(k)} ${+row.percent.toFixed(2)}%</span>`).join("")}</div>
@@ -53,8 +51,8 @@ function altar(group){
 }
 function odds(){
   const show=n=>n.toLocaleString("ru",{maximumFractionDigits:3})+"%";
-  modal(schools[s.company.school]+" · Шансы",`<p>Каждая печать даёт целого спутника с шансом ${wholeChance*100}%, один или два его осколка — по ${(100-wholeChance*100)/2}% на каждый вариант. Осколки сохраняются до открытия спутника.</p>
-    <p>Ниже — шансы выбора спутника для обоих видов награды. Пока их меньше трёх, уже открытые карты исключены. Если редкость исчерпана, её вес делится между оставшимися пропорционально. Шансы указаны для следующего призыва.</p>
+  modal("Шансы призыва",`<p>Каждая печать даёт целого спутника с шансом ${wholeChance*100}%, один или два его осколка — по ${(100-wholeChance*100)/2}% на каждый вариант. Осколки сохраняются до открытия спутника.</p>
+    <p>В призыве участвуют все расы. Пока в коллекции меньше трёх спутников, уже открытые герои не выпадают. Ниже указаны шансы выбора героя для следующего призыва, общие для карт и осколков.</p>
     ${pools(s.company).map(({ids,percent},k)=>`<div class="oddsRow">${grade(k)} ${gradeNames[k]} · ${show(percent)}<small>Сила и стойкость +${bonuses[k]}% · Техника +${bonuses[k]}% к росту</small>
     ${ids.map(i=>`<div>${face(i)} ${allies[i][0]}<b>${show(percent/ids.length)}</b></div>`).join("")}</div>`).join("")}
     <p>×10 проводит десять последовательных призывов. Повтор целой карты приносит 10 личных осколков.</p>`,"altar");

@@ -2514,9 +2514,7 @@ dialog:has(.sanctuary,.unveil) {width:min(97vw,530px);max-height:97svh}
 dialog:has(.sanctuary,.unveil) .body {padding:0}
 .sanctuary,.unveil {isolation:isolate;position:relative;overflow:hidden;display:flex;flex-direction:column;text-align:center;justify-content:space-between;
   min-height:min(80svh,745px);background:linear-gradient(#0006,transparent 25%,transparent 50%,#030f19 89%),var(--altar) center/cover}
-.orderSwitch,.rites,.rarities {display:flex;align-items:center;justify-content:space-between;gap:6px}
-.orderSwitch {margin:16px auto;width:90%;font:700 22px Book;text-shadow:0 2px 6px black;color:#ffefce}
-.orderSwitch button{background:#07141ac9;border-color:#ab9365;border-radius:50%}
+.rites,.rarities {display:flex;align-items:center;justify-content:space-between;gap:6px}
 .altarSpace {flex:1;min-height:185px}
 .altarSpace i{position:absolute;top:32%;left:50%;width:48%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#9affed8c,transparent 70%);animation:aura 3s ease-in-out infinite;pointer-events:none}
 .altarSpace i+i{top:55%;width:65%;border:2px solid #8bffe3;box-shadow:0 0 25px #83ffe2,inset 0 0 25px #57ffef;animation:ripple 3s ease-out infinite}

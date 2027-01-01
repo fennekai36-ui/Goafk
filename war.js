@@ -103,7 +103,7 @@ function heirloom(i){
  <div class="row">Сила приёма <b>+${n*6}% → +${(n+1)*6}%</b></div>
  <small>В строю усиливает особый приём, в кампании добавляет урон от атаки героя. Эффект открывается при ковке. Каждый третий уровень требует ядра.</small>
  <div class="warStock">${heirArt(46)} ${num(w.dust)} / ${num(cost)} ${heirArt(47)} ${w.cores} / ${cores}</div>
- ${owns?button("forgeHeir:"+i,n?"Усилить":"Выковать","primary",w.dust<cost||w.cores<cores?"disabled":""):button("altar:"+schoolOf(i),"Призвать спутника","primary")}
+ ${owns?button("forgeHeir:"+i,n?"Усилить":"Выковать","primary",w.dust<cost||w.cores<cores?"disabled":""):button("altar","К алтарю","primary")}
  ${button("worldBoss","Ядра и звёздная пыль · к боссу","line")}${button("warHall","Звёздная пыль · 5 × 5","line")}</div>`,"inspectAlly:"+i);
 }
 function forgeHeir(i){

@@ -252,11 +252,11 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     click('school:4')
     p.evaluate('window.normalDraw=drawCard;drawCard=()=>window.normalDraw(()=>0)')
     for _ in range(3):
-        click('altar:4')
+        click('altar')
         click('invoke:1')
         click('company')
     p.evaluate('drawCard=window.normalDraw')
-    check('s.company.team.length===3 && s.company.team.every(i=>i>=36)')
+    check('s.company.team.length===3 && s.company.team.join()==="0,1,2"')
     who=str(p.evaluate('s.company.team[0]'))
     click('inspectAlly:'+who)
     click('shardTrade:'+who)
@@ -698,7 +698,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
       Object.assign(s,newGame(),{auto:false,sound:false})
       s.company.school=4
       const pool=pools(s.company)[3]
-      verify(pool.ids.join()==='43,45'&&pool.percent===5,'S pool')
+      verify(pool.ids.join()==='8,12,19,33,43,45'&&pool.percent===5,'S pool')
       const drawLelia=()=>{const rolls=[.96,.96,0];return drawCard(()=>rolls.shift()).i}
       verify(drawLelia()===45&&s.company.team.includes(45),'summon')
       verify(towerBlocked({banned:4}).includes(45),'tower')
