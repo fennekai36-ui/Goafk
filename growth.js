@@ -255,7 +255,7 @@ function starPanel(i){
     <div class="shardTrack">Осколки <b>${num(owned)} / ${num(price)}</b></div>
     <div class="exp"><i style="width:${Math.min(100,100*owned/price)}%"></i></div>
     <div class="sealTrade"><span>Печати · ${num(c.seals)}</span>${button("shardTrade:"+i,"1 печать → 5 осколков","",c.seals?"":"disabled")}</div>
-    <details><summary>Где взять осколки</summary><p>Повторный призыв даёт 10, поручения — 2, 6 или 18. Каждый полный час AFK даёт по одному всем троим в отряде. Начиная с четвёртой звезды растёт и техника.</p></details>
+    <details><summary>Где взять осколки</summary><p>Алтарь даёт 1–2 осколка или целую карту. Повтор целой карты даёт 10, поручения — 2, 6 или 18. Каждый полный час AFK даёт по одному всем троим в отряде. Начиная с четвёртой звезды растёт и техника.</p></details>
   </div>`;
 }
 function shardTrade(i){

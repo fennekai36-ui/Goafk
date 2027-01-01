@@ -250,10 +250,12 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     click('close')
     click('company')
     click('school:4')
+    p.evaluate('window.normalDraw=drawCard;drawCard=()=>window.normalDraw(()=>0)')
     for _ in range(3):
         click('altar')
         click('invoke:1')
         click('company')
+    p.evaluate('drawCard=window.normalDraw')
     check('s.company.team.length===3 && s.company.team.every(i=>i>=36)')
     who=str(p.evaluate('s.company.team[0]'))
     click('inspectAlly:'+who)
@@ -321,12 +323,13 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     click('odds')
     check('document.querySelectorAll(".oddsRow").length===5')
     click('altar')
+    p.evaluate('window.normalDraw=drawCard;drawCard=()=>window.normalDraw(()=>.5)')
     click('invoke:10')
     check('document.querySelectorAll(".drawn .pulled").length===10 && !s.company.seals')
     click('skipRite')
     check('!!document.querySelector(".instant")')
     p.reload()
-    check('s.company.copies.filter(Boolean).length+s.company.shards.reduce((a,b)=>a+b)/10===10')
+    check('!s.company.copies.some(Boolean)&&s.company.shards.reduce((a,b)=>a+b)===20')
     click('hero')
     check('!dialog.querySelector("[data-a=bag],[data-a=settings]") && !!dialog.querySelector(".heroTitle")')
     click('pets')
@@ -348,7 +351,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
         assert(pools(c).map(p=>p.percent).join()==='50,30,14,5,1','odds')
         for(const [k,n] of [0,.5,.8,.94,.99].entries()){
           c.seals=1
-          assert(quality[drawCard(()=>n)]===k,'grade '+k)
+          assert(quality[drawCard(()=>n).i]===k,'grade '+k)
         }
       }
       assert(follower(s,7).force>follower(s,0).force,'rarity scaling')
@@ -696,10 +699,11 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
       s.company.school=4
       const pool=pools(s.company)[3]
       verify(pool.ids.join()==='43,45'&&pool.percent===5,'S pool')
-      verify(drawCard(()=>.96)===45&&s.company.team.includes(45),'summon')
+      const drawLelia=()=>{const rolls=[.96,.96,0];return drawCard(()=>rolls.shift()).i}
+      verify(drawLelia()===45&&s.company.team.includes(45),'summon')
       verify(towerBlocked({banned:4}).includes(45),'tower')
       s.company.copies[36]=s.company.copies[37]=1
-      verify(drawCard(()=>.96)===45&&s.company.shards[45]===10,'duplicate')
+      verify(drawLelia()===45&&s.company.shards[45]===10,'duplicate')
       for(const rank of [1,3]){
         s.company.copies[45]=rank
         start(0);clearInterval(loop)

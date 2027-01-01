@@ -156,7 +156,7 @@ function company() {
     </div>
     <div class="allyGrid">${ids.map(allyCard).join("")}</div>
     <details><summary>Призыв и печати</summary>
-    <p>Призыв идёт из выбранной группы. Первые три карты каждой группы разные. Шансы зависят от редкости и показаны на алтаре. Повтор даёт 10 личных осколков. Третья звезда пробуждает приём. Массовый призыв стоит по печати за карту.</p>
+    <p>Призыв идёт из выбранной группы. Каждый призыв даёт 1–2 осколка или целого спутника (5%). Первые три целые карты группы разные. Шансы зависят от редкости и показаны на алтаре. Повтор целой карты даёт 10 личных осколков. Третья звезда пробуждает приём. Массовый призыв стоит по печати за карту.</p>
     <p>Собрано ${count} из ${ids.length}. Первые три разных спутника вступают в отряд. Нажмите на карту, чтобы узнать её приём или заменить бойца.</p>
     <p>Печати дают в событиях «Онлайн», «Путь призыва» и за каждые 2 часа AFK. До следующей · ${120-c.minutes} мин. На карточке можно обменять печать на 5 личных осколков.</p></details>
     </section>`,"",true);
@@ -175,7 +175,7 @@ function inspectAlly(i) {
     team.length<3?button("swap:"+i,icon("plus")+"В отряд"):`<small>Заменить</small>`+team.map((j,k)=>button("swap:"+(i+allies.length*(k+1)),face(j)+"<small>"+allies[j][0]+"</small>","swapTarget",'aria-label="Вместо '+allies[j][0]+'"')).join("");
   const q=quality[i],group=schoolOf(i),ids=schoolIds(group),pos=ids.indexOf(i);
   const f=count?follower(s,i):null;
-  const state=team[0]===i?"Командир":team.includes(i)?"В отряде":count?"В резерве":"Не призван";
+  const state=team[0]===i?"Командир":team.includes(i)?"В отряде":count?"В резерве":"Не призван · Осколки "+num(s.company.shards[i]);
   modal(schools[group],
     `<div class="allyDetail dossier q${q}">
     <div class="gallery" data-ally="${i}">

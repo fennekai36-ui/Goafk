@@ -43,7 +43,7 @@ function inventoryIndex(){
   put(key,name,pic,s.star.choices[i],i===0?3:4,1,i===4?"10 личных осколков выбранного спутника SS.":i===2||i===3?"Один самоцвет выбранного вида.":"Выберите спутника. Повторная карта даёт 10 личных осколков.","Дары покровителя","vipChoice:"+i);
  });
  c.shards.forEach((n,i)=>{
-  if(n)put("sh"+i,"Осколки · "+allies[i][0],face(i),n,quality[i],4,"Повышают звёзды спутника "+allies[i][0]+".","Дубликаты, поручения и сундук AFK","inspectAlly:"+i);
+  if(n)put("sh"+i,"Осколки · "+allies[i][0],face(i),n,quality[i],4,"Повышают звёзды спутника "+allies[i][0]+".","Алтарь, поручения и сундук AFK","inspectAlly:"+i);
  });
  s.jewels.bag.forEach((n,i)=>{
   if(!n)return;
@@ -134,7 +134,7 @@ function supplies(){
  }).join("");
  packWindow(true,`<div class="pockets">${tabs}</div>
  <div class="stashHead"><strong>${pocketNames[pocket]}</strong>${orderButton(false)}</div>
- <div class="packScroll"><div class="lootGrid">${tiles}</div>${tiles?"":"<p>"+["","Свитки и осколки можно получить за онлайн.","Книги встречаются в сундуке AFK.","Отправьте питомцев в вылазку.","Личные осколки дают за повторный призыв.","Самоцветы выпадают в AFK с главы X.","Пока пусто."][pocket]+"</p>"}</div>`);
+ <div class="packScroll"><div class="lootGrid">${tiles}</div>${tiles?"":"<p>"+["","Свитки и осколки можно получить за онлайн.","Книги встречаются в сундуке AFK.","Отправьте питомцев в вылазку.","Личные осколки выпадают на алтаре.","Самоцветы выпадают в AFK с главы X.","Пока пусто."][pocket]+"</p>"}</div>`);
 }
 function stockView(i){
  const r=pocketItems()[i];

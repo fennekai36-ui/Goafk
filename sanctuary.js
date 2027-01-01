@@ -19,6 +19,7 @@ function pools(c){
   const total=sets.reduce((n,row)=>n+(row.ids.length?row.weight:0),0);
   return sets.map(row=>({...row,percent:row.ids.length?row.weight*100/total:0}));
 }
+const wholeChance=.05;
 function drawCard(random=Math.random){
   const c=s.company;
   if(!c.seals)return null;
@@ -27,12 +28,14 @@ function drawCard(random=Math.random){
   const pool=(rows.find(row=>(roll-=row.percent)<0)||rows.at(-1)).ids;
   const i=pool[Math.floor(random()*pool.length)];
   c.seals--;
-  if(c.copies[i])c.shards[i]+=10;
+  const whole=random()<wholeChance;
+  const shards=whole?(c.copies[i]?10:0):1+Math.floor(random()*2);
+  if(shards)c.shards[i]+=shards;
   else {
     c.copies[i]=1;
     if(c.team.length<3)c.team.push(i);
   }
-  return i;
+  return {i,whole,shards};
 }
 function altar(group){
   const c=s.company;
@@ -43,30 +46,27 @@ function altar(group){
     <div class="altarSpace"><i></i><i></i><i></i></div>
     <div class="riteBottom">${button("odds","Шансы выпадения "+icon("circle-help"),"oddsLink")}
     <div class="rarities">${pools(c).map((row,k)=>`<span>${grade(k)} ${+row.percent.toFixed(2)}%</span>`).join("")}</div>
-    <p>Печати · ${c.seals} &nbsp; / &nbsp; 1 за карту</p>
+    <p>Печати · ${c.seals} · 1 за призыв</p>
     <div class="rites">${cost(1)}${cost(10)}</div>
-    <small>Печати дают в событиях «Онлайн», «Путь призыва» и за каждые 2 часа AFK.</small></div>
+    <small>Спутник · ${wholeChance*100}% &nbsp; ◆ &nbsp; 1–2 осколка · ${100-wholeChance*100}%</small></div>
   </section>`,"company");
 }
 function odds(){
   const show=n=>n.toLocaleString("ru",{maximumFractionDigits:3})+"%";
-  modal(schools[s.company.school]+" · Шансы",`<p>Первые три спутника группы разные. Пока их меньше трёх, уже открытые карты исключены. Если редкость исчерпана, её вес делится между оставшимися пропорционально. Шансы указаны для следующего призыва.</p>
+  modal(schools[s.company.school]+" · Шансы",`<p>Каждая печать даёт целого спутника с шансом ${wholeChance*100}%, один или два его осколка — по ${(100-wholeChance*100)/2}% на каждый вариант. Осколки сохраняются до открытия спутника.</p>
+    <p>Ниже — шансы выбора спутника для обоих видов награды. Пока их меньше трёх, уже открытые карты исключены. Если редкость исчерпана, её вес делится между оставшимися пропорционально. Шансы указаны для следующего призыва.</p>
     ${pools(s.company).map(({ids,percent},k)=>`<div class="oddsRow">${grade(k)} ${gradeNames[k]} · ${show(percent)}<small>Сила и стойкость +${bonuses[k]}% · Техника +${bonuses[k]}% к росту</small>
     ${ids.map(i=>`<div>${face(i)} ${allies[i][0]}<b>${show(percent/ids.length)}</b></div>`).join("")}</div>`).join("")}
-    <p>×10 проводит десять последовательных призывов. Повтор приносит 10 личных осколков.</p>`,"altar");
+    <p>×10 проводит десять последовательных призывов. Повтор целой карты приносит 10 личных осколков.</p>`,"altar");
 }
 function invoke(n){
   const c=s.company;
   if(![1,10].includes(n)||c.seals<n||!dialog.querySelector(".sanctuary"))return;
-  const pulls=[];
-  for(let j=0;j<n;j++){
-    const owned=c.copies.slice(),id=drawCard();
-    pulls.push([id,!!owned[id]]);
-  }
+  const pulls=Array.from({length:n},()=>drawCard());
   save();header();
   modal(n===1?"Призыв":"Призыв ×10",`<section class="unveil">
-    <div class="pulls ${n===1?"single":""}">${pulls.map(([i,duplicate],j)=>button("inspectAlly:"+i,
-      cardArt(i,duplicate?"+10 оск.":"Новая"),
+    <div class="pulls ${n===1?"single":""}">${pulls.map(({i,whole,shards},j)=>button("inspectAlly:"+i,
+      cardArt(i,whole?(shards?"Повтор +10":"Герой"):"+"+shards+" оск."),
       "drawn",`style="--delay:${.45+j*.24}s"`)).join("")}</div>
     <p>Печати · ${c.seals}</p><div class="rites">${button("altar","К алтарю")}${button("company","Коллекция")}</div>
     ${button("skipRite","Открыть сразу","oddsLink")}</section>`,"altar");
