@@ -100,5 +100,8 @@ function loadInventory(){
         })};
     }
   }catch{}
+  return emptyInventory();
+}
+function emptyInventory(){
   return {items:[],equipped:itemTypes.map(()=>null),metal:0};
 }

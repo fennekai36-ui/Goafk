@@ -177,23 +177,35 @@ function inspectAlly(i) {
   const f=count?follower(s,i):null;
   const state=team[0]===i?"Командир":team.includes(i)?"В отряде":count?"В резерве":"Не призван";
   modal(schools[group],
-    `<div class="allyDetail q${q}">
+    `<div class="allyDetail dossier q${q}">
     <div class="gallery" data-ally="${i}">
       ${tiny("inspectAlly:"+ids.at(pos-1),"chevron-left","Предыдущий спутник")}
-      ${cardArt(i)}
+      <div class="allyHero q${q}">
+        ${face(i)}
+        <div class="allyBio">
+          <small><b>${grades[q]}</b> ${gradeNames[q]}</small>
+          <strong>${allies[i][0]}</strong>
+          <span>${icon(roleIcons[rolesById[i]])} ${r[0]}</span>
+          ${f?`<em>${count>5?"★ ×"+num(count):"★".repeat(count)}</em>`:""}
+          <small>${state}</small>
+        </div>
+      </div>
       ${tiny("inspectAlly:"+ids[(pos+1)%ids.length],"chevron-right","Следующий спутник")}
     </div>
-    <div class="provenance">${gradeNames[q]} · Рост +${bonuses[q]}% · ${state}</div>
     ${f?`<div class="cardAttrs">${[f.force,f.life,f.skill].map((n,j)=>`<span>${icon(["sword","shield","zap"][j])}<b>${num(n)}</b><small>${attrNames[j]}</small></span>`).join("")}</div>`:""}
-    <div class="cardLore"><p><b>${skill}.</b> ${info}</p>
-    <p class="${count>=3?"lit":""}">${icon("sparkles")} <b>${count>=3?"Пробуждён":"На 3 ★"}</b> · ${upgrade}</p></div>
-    ${button("heirloom:"+i,heirArt(i)+"<span>"+signatures[i][0]+"<small>Артефакт · "+(s.war.levels[i]?"Ур. "+s.war.levels[i]:"Ковка")+"</small></span>"+icon("chevron-right"),"heirLink")}
-    ${count?starPanel(i):button("altar:"+group,icon("sparkles")+"К алтарю","line")}
-    ${count?button("schoolDesk:"+i,sigil(9)+"Обучение · Ур. "+follower(s,i).level+" "+icon("chevron-right"),"studyLink"):""}
-    <div class="swap">${choices}</div>
-
-    <p><b>Турнир.</b> ${r[1]}</p>
-    <p class="${bond[i]>=5?"lit":""}"><b>Верность ${bond[i]}.</b> Командир с 5 очками даёт эффект в бою. ${r[2]}</p>
+    <section class="allyBody">
+      ${choices?`<div class="swap">${choices}</div>`:""}
+      <div class="cardLore"><p><b>${skill}.</b> ${info}</p>
+      <p class="${count>=3?"lit":""}">${icon("sparkles")} <b>${count>=3?"Пробуждён":"На 3 ★"}</b> · ${upgrade}</p></div>
+      ${f?starPanel(i):button("altar:"+group,icon("sparkles")+"К алтарю","line")}
+      <div class="allyPaths">
+        ${f?button("schoolDesk:"+i,sigil(9)+`<span>Обучение<small>Ур. ${f.level} · ${Math.floor(f.xp*100/f.need)}%</small></span>`):""}
+        ${button("heirloom:"+i,heirArt(i)+"<span>Артефакт<small>"+signatures[i][0]+(s.war.levels[i]?" · +"+s.war.levels[i]:"")+"</small></span>")}
+      </div>
+      <details class="allyNotes"><summary>Верность · ${num(bond[i])} &nbsp; / &nbsp; Турнир</summary>
+      <p class="${bond[i]>=5?"lit":""}"><b>Командир.</b> С 5 очками верности действует эффект. ${r[2]}</p>
+      <p><b>Турнир.</b> ${r[1]}</p><p>Рост характеристик от редкости · +${bonuses[q]}%</p></details>
+    </section>
     </div>`,"company");
   bindGallery(dialog.querySelector(".gallery"));
 }

@@ -299,8 +299,33 @@ function settings() {
     `<form id="profileForm"><label>Имя героя<input required name="nickname" maxlength="24" value="${esc(s.profile.nickname)}"></label><label>Портрет<select name="gender"><option value="male">Странник</option><option value="female" ${s.profile.gender === "female" ? "selected" : ""}>Странница</option></select></label>
  <p>${s.renamed ? "Смена имени стоит 25 алмазов, портрета — 10." : "Первая настройка героя бесплатна."} В наличии ${s.profile.diamonds} ${gem}</p><button class="primary">Сохранить</button></form>
  <div class="row">Звуковые эффекты ${button("sound", s.sound ? "Вкл" : "Выкл")}</div>
- <p>${unsaved ? "Хранилище недоступно!" : "Игра сохраняется в этом браузере."}</p>${toolsRow([["download","Скачать прогресс",painted(4)],["upload","Загрузить файл",painted(0)],["help","Как играть",painted(2)]])}<input hidden type="file" id="loadFile" accept=".json,application/json">`,
+ <p>${unsaved ? "Хранилище недоступно!" : "Игра сохраняется в этом браузере."}</p>${toolsRow([["download","Скачать прогресс",painted(4)],["upload","Загрузить файл",painted(0)],["help","Как играть",painted(2)]])}<input hidden type="file" id="loadFile" accept=".json,application/json">
+ ${button("resetProgress","Сбросить прогресс","resetProgress")}`,
   );
+}
+function resetProgress(){
+  modal("Начать заново?",`<section class="restartWarning">
+    <h3>${esc(s.profile.nickname)} · Ур. ${s.level}</h3>
+    <p>В этом браузере сохранение будет заменено новым. Вы начнёте с первого уровня и первой главы. Исчезнут вещи, спутники, питомцы, валюта и все тестовые покупки.</p>
+    ${button("download",painted(4)+"Скачать копию","line")}
+    <label><input id="resetConsent" type="checkbox"> Я понимаю, что без копии прогресс не восстановить</label>
+    <div class="actions">${button("settings","Отмена")}${button("startFresh","Начать с нуля","resetProgress","disabled")}</div>
+  </section>`,"settings");
+  $("#resetConsent").onchange=e=>{$('[data-a="startFresh"]').disabled=!e.target.checked};
+}
+function startFresh(){
+  if(!dialog.open||!$("#resetConsent")?.checked)return;
+  const fresh=newGame(true);
+  try{
+    if(localStorage.getItem(saveKey)!==lastSave)return warn("Сохранение изменилось. Обновите страницу.");
+    localStorage.setItem(saveKey,JSON.stringify(fresh));
+  }catch{
+    return warn("Сброс не выполнен. Проверьте доступ к хранилищу.");
+  }
+  Object.assign(s,fresh);
+  unseenLoot.clear();saveFlags();
+  document.body.inert=true;
+  location.reload();
 }
 function trait(e) {
   const [name, desc] = traits[e.id];
@@ -789,7 +814,7 @@ function act(k, i) {
     bag,
     arena,
     skills,
-    settings,
+    settings,resetProgress,startFresh,
     quests: tasks,
     idle,chestLog,chestWorkshop,upgradeChest,
     forge,

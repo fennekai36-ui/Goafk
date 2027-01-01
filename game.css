@@ -2835,16 +2835,16 @@ dialog:has(.cityMap,.spire) .modalHead{padding:5px 10px}
 .zone1{--place:100% 0%;--tone:#bdebff}
 .zone2{--place:0% 100%;--tone:#bbff9d}
 .zone3{--place:100% 100%;--tone:#efc1ff}
-#sky.towerSky,.rise{background-image:var(--spire);background-position:var(--place);background-size:202%}
+#sky.towerSky,.towerRise{background-image:var(--spire);background-position:var(--place);background-size:202%}
 #sky.towerSky{background-size:max(203vw,203vh) max(203vw,203vh);filter:brightness(.62)}
-.rise{height:clamp(178px,29svh,300px);position:relative;display:grid;align-content:center;justify-items:center;gap:6px;box-shadow:inset 0 -32px 32px #07111c;text-shadow:0 2px 3px #000;background-size:202% 202%}
-.rise small{color:var(--tone);background:#06111bd9;border:1px solid #ffe8ac80;padding:3px 12px;border-radius:20px}
-.rise>div{display:grid;justify-items:center;position:relative;gap:4px}
-.rise>div:before{content:"";position:absolute;height:100%;width:2px;background:var(--tone)}
-.rise span{position:relative;background:#08121fe8;color:var(--tone);border:1px solid currentColor;border-radius:20px;min-width:48px;text-align:center;padding:1px 5px;font:13px Book}
-.rise .past{color:#8ee4c8}
-.rise .now{font:23px Book;padding:3px 18px;box-shadow:0 0 12px var(--tone)}
-.rise .future{color:#ddd}
+.towerRise{height:clamp(178px,29svh,300px);position:relative;display:grid;align-content:center;justify-items:center;gap:6px;box-shadow:inset 0 -32px 32px #07111c;text-shadow:0 2px 3px #000;background-size:202% 202%}
+.towerRise small{color:var(--tone);background:#06111bd9;border:1px solid #ffe8ac80;padding:3px 12px;border-radius:20px}
+.towerRise>div{display:grid;justify-items:center;position:relative;gap:4px}
+.towerRise>div:before{content:"";position:absolute;height:100%;width:2px;background:var(--tone)}
+.towerRise span{position:relative;background:#08121fe8;color:var(--tone);border:1px solid currentColor;border-radius:20px;min-width:48px;text-align:center;padding:1px 5px;font:13px Book}
+.towerRise .past{color:#8ee4c8}
+.towerRise .now{font:23px Book;padding:3px 18px;box-shadow:0 0 12px var(--tone)}
+.towerRise .future{color:#ddd}
 .landing{padding:0 16px 14px;background:linear-gradient(#07111c,#12212d);text-align:center}
 .landing details{text-align:left;margin:6px 0}
 .landing .primary{width:100%;margin:6px 0;padding:10px}
@@ -2879,13 +2879,13 @@ dialog[data-hall]:not([data-hall="-1"]) .body:before{
   background:url(art/halls.webp) var(--hall)/306%;opacity:.48;mask-image:linear-gradient(#000,#0007 60%,transparent)
 }
 dialog[data-hall]:not([data-hall="-1"]) .body{ text-shadow:0 1px 3px #000 }
-.rise{overflow:hidden;isolation:isolate;background:#08121b}
-.rise:before{content:"";position:absolute;inset:0 0 auto;aspect-ratio:1;z-index:-1;background:var(--spire) var(--place)/203%;mask-image:linear-gradient(black 32%,transparent 69%)}
-.rise>div:before{z-index:-1}
-.rise>div{min-height:110px;align-content:center}
-.rise span{line-height:1.15}
-.rise span .icon{width:1em;height:1em}
-.rise small{font-size:13px}
+.towerRise{overflow:hidden;isolation:isolate;background:#08121b}
+.towerRise:before{content:"";position:absolute;inset:0 0 auto;aspect-ratio:1;z-index:-1;background:var(--spire) var(--place)/203%;mask-image:linear-gradient(black 32%,transparent 69%)}
+.towerRise>div:before{z-index:-1}
+.towerRise>div{min-height:110px;align-content:center}
+.towerRise span{line-height:1.15}
+.towerRise span .icon{width:1em;height:1em}
+.towerRise small{font-size:13px}
 
 
 /* All 90 cuts are transparent and carry their own silhouette. */
@@ -4247,3 +4247,52 @@ dialog.armoryRoom[data-hall] .body:before{display:none}
 .battle .effects{min-height:23px}
 .battle #combatLog{height:36px}
 .battle .guarded .photo{box-shadow:0 0 18px #65e9ff,inset 0 0 14px #65e9ff;border-color:#86eaff}
+dialog:has(.dossier){width:min(100vw,480px);max-width:100vw;max-height:100dvh;border-radius:8px}
+dialog:has(.dossier) .body{padding:0}
+dialog:has(.dossier) .modalHead{min-height:44px;padding:4px 10px}
+dialog:has(.dossier) .modalHead h2{font-size:19px}
+.dossier{background:linear-gradient(150deg,#142837,#081423 60%,#060f19)}
+.dossier .gallery{display:block;position:relative;padding:0;isolation:isolate;overflow:hidden}
+.dossier .gallery:before{display:none}
+.dossier .gallery .tiny{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:35px;height:40px;padding:4px}
+.dossier .gallery .tiny:first-child{left:5px}
+.dossier .gallery .tiny:last-child{right:5px}
+.allyHero{width:100%;display:flex;align-items:center;position:relative;isolation:isolate;min-height:clamp(150px,45vw,216px);background:radial-gradient(ellipse at 70% 20%,var(--enamel),transparent 80%),#060d18}
+.dossier .gallery .allyFace{position:absolute;left:0;top:50%;transform:translateY(-50%);width:59%;z-index:-1;mask-image:linear-gradient(90deg,black 62%,transparent);border-radius:0}
+.allyBio{margin-left:49%;width:43%;display:grid;justify-items:center;gap:4px;line-height:1.2;font-size:13px;text-shadow:0 2px 3px #000}
+.allyBio strong{font:clamp(18px,5.6vw,27px) Book;color:#ffe7b0}
+.allyBio small{color:#d7e2e8}
+.allyBio b{color:#ffe19a;font:17px Book}
+.allyBio em{font:17px Book;color:#ffda76;letter-spacing:2px}
+.allyBio svg,.starGains svg{width:15px;height:15px;vertical-align:middle}
+.dossier .cardAttrs{padding:6px 0;color:#ffe2a3}
+.dossier .cardAttrs small{font-size:11px;margin:0}
+.allyBody{padding:0 4% 12px}
+.dossier .allyBody .swap{margin:4px 0;padding:0;border:0;gap:4px}
+.dossier .swap button{flex:1;padding:4px 6px;font-size:13px;min-height:38px;color:#ffe1a3}
+.dossier .swapTarget .allyFace{width:35px;margin:0}
+.dossier .swapTarget small{font-size:10px}
+.dossier .cardLore{padding:0;border:0}
+.dossier p{font-size:13px;line-height:1.4;margin:6px 0}
+.dossier .cardLore b{color:#ffdc94}
+.ascensionBox{background:linear-gradient(110deg,#352d2455,#182132);padding:9px 10px 0;border-block:1px solid #c7a67055}
+.dossier .starPanel{grid-template-columns:1fr auto;text-align:left;margin:0 0 7px;gap:4px}
+.dossier .starPanel b{font:17px Book;margin:0 0 4px}
+.dossier .rise{display:flex;height:44px;font-size:13px;padding:4px 9px}
+.dossier .rise:enabled{color:#2e1907;background:linear-gradient(#ffebae,#d69942)}
+.starGains{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#88e7bd}
+.shardTrack,.sealTrade{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#c7d6e1}
+.shardTrack b{color:#ffe3a2}
+.ascensionBox .exp{width:100%;margin:4px 0 7px;height:7px}
+.sealTrade button{min-height:36px;font-size:12px;padding:5px 8px;color:#ffe7ba}
+.dossier details{background:none;border:0;padding:0;margin:0}
+.dossier summary{padding:8px 0;color:#bccddc;cursor:pointer}
+.allyPaths{display:flex;gap:5px;margin:8px auto 0}
+.allyPaths button{flex:1;min-width:0;gap:5px;background:none;border:0;box-shadow:none;padding:4px;color:#ffde9e;text-align:left;font:15px Book}
+.allyPaths button+button{border-left:1px solid #bca26855;border-radius:0}
+.allyPaths small{display:block;font:11px Manrope;color:#ccd8e2}
+.allyPaths :is(.sigil,.heirArt){width:clamp(31px,10vw,44px);flex:none}
+button.resetProgress{color:#ffb5a0;border-color:#cf7d6770;background:linear-gradient(#432328,#221621);width:100%;margin-top:13px}
+.restartWarning label{display:flex;align-items:center;gap:10px;font-size:14px;margin:18px 0}
+.restartWarning input{width:22px;height:22px;flex:none;accent-color:#b44d35}
+.restartWarning .resetProgress{width:auto;margin:0}

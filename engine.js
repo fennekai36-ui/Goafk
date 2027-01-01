@@ -71,16 +71,16 @@ const ranks = [
   "Чемпион",
 ];
 const saveKey = "goafk.adventure.v2";
-function newGame() {
+function newGame(fresh=false) {
   let profile;
   try {
-    profile = readPlayerSettings();
+    if(!fresh) profile = readPlayerSettings();
   } catch {}
   return {
     profile: profile || { gender: "male", nickname: "Странник", diamonds: 0 },
     star:newStar(),gifts:newGifts(),
     gearVersion: 1,
-    bag: loadInventory(),
+    bag: fresh?emptyInventory():loadInventory(),
     chase:newChase(),hunts: [0,0,0], badge: 3, trailRun: null,
     company: newCompany(), war:newWar(), capital:newCapital(),inn:newInn(),chest:newChest(),jewels:newJewels(),
     north: newNorth(),
@@ -228,6 +228,20 @@ function stats(s) {
   const power = Math.round(((attack * 8 + health) * (1 + crit * (critical - 1))) / (1 - block));
   return { attack, health, crit, critical, block, power, attributes };
 }
+// Region, health multiplier, attack multiplier. Interpolate through each chapter.
+// Keep the opening intact and cap the extra multiplier after the first cycle.
+const campaignCurve=[
+  [1,1,1],[2,1,1],[3,1.35,1.35],[5,2.1,1.8],[7,2.95,2.15],
+  [10,4,2.55],[15,4.2,2.7],[20,4.65,2.95],[26,5.5,3.35]
+];
+function campaignPressure(place){
+  const at=Math.min(26,1+place.chapter+place.index/place.length+25*place.cycle);
+  const k=campaignCurve.findIndex(row=>row[0]>=at);
+  const a=campaignCurve[Math.max(0,k-1)],b=campaignCurve[k];
+  const t=k?(at-a[0])/(b[0]-a[0]):0;
+  const boss=place.boss?Math.min(1,place.chapter/8+place.cycle):0;
+  return [(a[1]+(b[1]-a[1])*t)*(1+.4*boss),(a[2]+(b[2]-a[2])*t)*(1+.18*boss)];
+}
 function opponent(stage, arena, campaign=true) {
   const index = arena ? arena * 4 + 1 : stage;
   const encounter=arena ? {
@@ -238,8 +252,9 @@ function opponent(stage, arena, campaign=true) {
   const place=locate(stage);
   const c=arena||!campaign?0:place.chapter+25*place.cycle;
   const tier=Math.min(c,25);
-  const lifeScale=1+.12*c+.007*tier*tier;
-  const attackScale=1+.08*c+.003*tier*tier;
+  const [hpFactor,attackFactor]=arena||!campaign?[1,1]:campaignPressure(place);
+  const lifeScale=(1+.12*c+.007*tier*tier)*hpFactor;
+  const attackScale=(1+.08*c+.003*tier*tier)*attackFactor;
   const health = Math.round(
     (153 + index * 49 + index ** 2 * 1.35) * lifeScale * (boss ? 1.32 : 1),
   );

@@ -222,7 +222,7 @@ function tower(){
   const c=s.capital,e=towerEnemy(),blocked=towerBlocked(e),[law,rule]=laws[e.law];
   const next=50*(1+Math.floor(c.floor/50));
   modal("Башня испытаний",`<section class="spire">
-    <div class="rise zone${e.zone}"><small>${spires[e.zone]} · до ${next} этажа</small>
+    <div class="towerRise zone${e.zone}"><small>${spires[e.zone]} · до ${next} этажа</small>
     <div>${[2,1,0,-1,-2].map(d=>e.floor+d<1?"":`<span class="${d===0?"now":d>0?"future":"past"}">${(e.floor+d)%10===0?icon("skull"):""}${e.floor+d}${d<0?" ✓":""}</span>`).join("")}</div></div>
     <section class="landing">
     <div class="cityRow"><div class="foe" style="${portraitFor(e)}"></div><div><b>${e.boss?"Страж · ":""}${e.name}</b>${icon("heart")} ${num(e.health)} · ${icon("sword")} ${num(e.attack)}</div>${button("company",icon("users-round"),"",'aria-label="Отряд"')}</div>

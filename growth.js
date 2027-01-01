@@ -112,10 +112,10 @@ function training(){
 }
 // Cumulative XP. Each new level costs 40, 60, 80 ... without a level cap.
 const xpFloor=n=>10*n*(n+3);
-function follower(state,i){
+function follower(state,i,copies=state.company.copies[i]){
   const g=state.growth, xp=g.xp[i], earned=Math.floor((Math.sqrt(9+.4*xp)-3)/2);
   const [force,life,skill]=g.drills[i],tier=Math.floor(earned/5);
-  const star=Math.max(0,state.company.copies[i]-1);
+  const star=Math.max(0,copies-1);
   const boost=bonuses[quality[i]];
   const scaled=n=>Math.ceil(n*(100+boost)/100);
   return {level:earned+1,tier,xp:xp-xpFloor(earned),need:xpFloor(earned+1)-xpFloor(earned),
@@ -179,13 +179,19 @@ function readBook(code){
 const starPrice=rank=>5*rank*(rank+1);
 function starPanel(i){
   const c=s.company,n=c.copies[i],owned=c.shards[i],price=starPrice(n);
-  return `<div class="starPanel">
-    <strong>★ ${n}</strong>
-    <div><b>Осколки · ${owned} / ${price}</b><div class="exp"><i style="width:${Math.min(100,100*owned/price)}%"></i></div></div>
-    ${button("ascend:"+i,icon("chevrons-up")+"★"+(n+1),"rise",`aria-label="Повысить до ${n+1} звёзд" ${owned<price?"disabled":""}`)}
-    </div><small>За звезду +5 силы · +10 стойкости${n>=3?" · +5 техники":n===2?" · пробуждение":""}</small>
-    <div class="exchange"><small>Печати · ${c.seals}</small>${button("shardTrade:"+i,"1 печать → 5 осколков","",c.seals?"":"disabled")}</div>
-    <details><summary>Где взять осколки</summary><p>Повторный призыв даёт 10, поручения — 2, 6 или 18. Каждый полный час AFK даёт по одному всем троим в отряде. Начиная с четвёртой звезды растёт и техника.</p></details>`;
+  const f=follower(s,i),next=follower(s,i,n+1);
+  const gains=["force","life","skill"].map((key,j)=>next[key]>f[key]?
+    `<span>${icon(["sword","shield","zap"][j])} +${next[key]-f[key]}</span>`:"").join("");
+  return `<div class="ascensionBox">
+    <div class="starPanel">
+      <div><b>★ ${n} → ★ ${n+1}</b><div class="starGains">${gains}${n===2?" · Пробуждение":""}</div></div>
+      ${button("ascend:"+i,icon("chevrons-up")+"Повысить","rise",`aria-label="Повысить до ${n+1} звёзд" ${owned<price?"disabled":""}`)}
+    </div>
+    <div class="shardTrack">Осколки <b>${num(owned)} / ${num(price)}</b></div>
+    <div class="exp"><i style="width:${Math.min(100,100*owned/price)}%"></i></div>
+    <div class="sealTrade"><span>Печати · ${num(c.seals)}</span>${button("shardTrade:"+i,"1 печать → 5 осколков","",c.seals?"":"disabled")}</div>
+    <details><summary>Где взять осколки</summary><p>Повторный призыв даёт 10, поручения — 2, 6 или 18. Каждый полный час AFK даёт по одному всем троим в отряде. Начиная с четвёртой звезды растёт и техника.</p></details>
+  </div>`;
 }
 function shardTrade(i){
   const c=s.company;
@@ -198,7 +204,7 @@ function ascend(i){
   if(!c.copies[i]||c.shards[i]<price)return;
   c.shards[i]-=price;c.copies[i]++;
   stay(()=>inspectAlly(i));
-  $(".gallery .relicCard")?.classList.add("riseStar");
+  $(".gallery .allyHero")?.classList.add("riseStar");
   celebrate(c.copies[i]===3?"Пробуждение · "+allies[i][0]:allies[i][0]+" · ★ "+c.copies[i]);
 }
 function scribe(){
