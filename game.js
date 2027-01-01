@@ -124,7 +124,7 @@ function clock() {
   onlineTick();
   const hour=Math.floor(Date.now()/3600000);
   if(hour!==currentHour){currentHour=hour;atmosphere();header()}
-  if(dialog.open){wildClock();tickCalendar();huntClockTick();if($(".innDice")&&s.inn.day!==today())innDice()}
+  if(dialog.open){guildClockTick();wildClock();tickCalendar();huntClockTick();if($(".innDice")&&s.inn.day!==today())innDice()}
   const view=dialog.open&&$("#jobClock");
   if(rotateJobs(s.vault)){save();header();if(view)tasks()}
   else if(view)view.textContent=jobClock();
@@ -371,7 +371,7 @@ function start(n, arena = 0, trip = null, echo=false, towerEnemyData=null) {
     arena,
     e,
     a,
-    trip,isEcho:echo,tower:!!towerEnemyData&&!e.primal,
+    trip,isEcho:echo,tower:!!towerEnemyData&&!e.primal&&!e.hall,
     hp: trip ? Math.ceil((a.health * trip.vitality) / 1000) : a.health,
     enemy: e.health,
     poison: 0, regen: 0, chain: 0,
@@ -389,9 +389,9 @@ function start(n, arena = 0, trip = null, echo=false, towerEnemyData=null) {
   $(".powerRise")?.remove();
   document.body.classList.add("fighting");
   skyFor(trip ? tripRegion(trip) : arena ? -1 : locate(n).chapter);
-  if(fight.tower)$("#sky").className="towerSky zone"+e.zone;
+  if(fight.tower||e.hall)$("#sky").className="towerSky zone"+e.zone;
   stage.innerHTML = `<section class="battle">
- <div class="row">${tiny("leave", "x", "Отступить")}<strong>${e.primal?"Первозверь · "+(e.depth+1):fight.tower?"Башня · этаж "+e.floor:trip ? tripTitle(trip) : echo?"Эхо стражей":arena ? "Арена" : chapters[locate(n).chapter].name+" · "+(locate(n).index+1)+"/"+locate(n).length}</strong>${tiny("pause", "pause", "Пауза")}</div>
+ <div class="row">${tiny("leave", "x", "Отступить")}<strong>${e.hall?(e.hall===5?"Подземелье":"Охота гильдии"):e.primal?"Первозверь · "+(e.depth+1):fight.tower?"Башня · этаж "+e.floor:trip ? tripTitle(trip) : echo?"Эхо стражей":arena ? "Арена" : chapters[locate(n).chapter].name+" · "+(locate(n).index+1)+"/"+locate(n).length}</strong>${tiny("pause", "pause", "Пауза")}</div>
  <div class="duel">
    <div id="f1" class="fighter">
      <div class="photo foe" style="${portraitFor(e)}"></div>
@@ -689,6 +689,7 @@ function finish(win) {
     trackLoot(action);
     if(dialog.open)dialog.querySelector(".body")?.insertAdjacentHTML("afterbegin",battleReport(s.growth.reports[0]));
   }
+  if(f.e.hall)return resolveSideBattle(()=>finishHall(f,win));
   if(f.e.primal)return resolveSideBattle(()=>finishPrimal(f,win));
   if (win) earnBond(s.company.team,1);
   if (win && !f.arena) s.kills[f.e.id]++;
@@ -757,6 +758,7 @@ function act(k, i) {
       return;
     }
     if (k === "leave") {
+      if(fight.e.hall){const page=fight.e.hall;leave();guild(page,"Отступление · попытка потрачена");return}
       if(fight.e.primal){const m=fight.e.map;leave();lands(s.vault.active,m);return}
       if(fight.tower){leave();tower();return}
       if(fight.isEcho){leave();echoes();return}
@@ -910,16 +912,7 @@ function act(k, i) {
     ...travelActions,
     echoes,echoFight:()=>{const e=echoEnemy();if(s.stage>e.stage)start(e.stage,0,null,true)},
     claim,supplies,pets,petTrain,petEquip,petStance,attune,
-    guild: (source) => {
-      if (diamondBalance() < guildCost()) return warn("Недостаточно алмазов");
-      {
-        const reward = collectIdle(s);
-        spendDiamonds(guildCost());
-        s.guild++;
-        update(source===1?()=>venue(4):tasks);
-        if (reward.minutes) notify(receipt(reward));
-      }
-    },
+    ...hallActions,
   };
   if(lootActions.has(k))return trackLoot(()=>actions[k]?.(i));
   actions[k]?.(i);

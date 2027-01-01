@@ -12,6 +12,10 @@ function inventoryIndex(){
    out.set(String(id),{id:String(id),name,pic,n,rank,group,info,source,action});
  }
  const v=s.vault,c=s.company;
+ const member=s.hall.member;
+ put("hallSign","Знаки гильдии",hallIcon(0),member.tokens,3,6,"Валюта лавки гильдии.","Взносы и сражения","guild:4");
+ put("hallBook","Книга гильдии",hallIcon(1),member.books,3,2,"Повышает навыки гильдии.","Подземелье, активность и лавка","guild:2");
+ put("hallWood","Древесина",hallIcon(2),member.wood,2,6,"Даёт 800 опыта гильдии при вкладе в Мировое древо.","Подземелье и лавка","guild:3");
  put("wolf","Медный волк",innIcon(3),s.inn.tokens,2,6,"Жетон для покупки угощений в таверне.","Заказы таверны и игра «Пять волков»","innKitchen");
  put("gold","Золото",coin,s.gold,0,6,"Тренировка героя, кузница и усиление слотов.","Кампания, сундук AFK, онлайн","training");
  put("blue","Алмазы",gem,s.profile.diamonds,2,6,"Покупки за синие алмазы. Красные покрывают недостающую сумму.","Задания, календарь и онлайн","treasury");

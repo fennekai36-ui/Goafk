@@ -198,7 +198,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
       dialog.close()
       s.guild=5;s.profile.diamonds=100
       act('guild')
-      verify(s.guild===6 && roundtrip().guild===6,'guild')
+      verify(s.guild===5 && roundtrip().guild===5 && dialog.querySelector('.guildRoom'),'guild')
       dialog.close()
       s.company.tour=12
       enterMatch()

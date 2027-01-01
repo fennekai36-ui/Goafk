@@ -2,7 +2,6 @@ const manuals=["Полевые записи","Учебник тактики","Т
 const bookXP=[50,300,1800];
 const attrNames=["Сила","Стойкость","Техника"];
 
-const guildCost=()=>15+s.guild*3;
 function newGrowth(){
   return {
     hero:[0,0,0,0], slots:Array(9).fill(0), arts:Array(8).fill(0),equip:[0,4],

@@ -104,7 +104,7 @@ function newGame(fresh=false) {
     sound: true,
     auto: false,
     renamed: false,
-    guild: 0,
+    guild: 0,hall:newHall(),
     speed: 1,
     trip: null,
     trips: 0,
@@ -127,6 +127,7 @@ function migrate(state) {
     state.stage=convertStage(state.stage);
     if(state.trip) state.trip=extendTrip(state.trip);
   }
+  state.hall??=newHall(state.guild);
   state.star??=newStar();
   unlockFirstPay(state.star);
   state.gifts??=newGifts();
@@ -226,20 +227,22 @@ function stats(s) {
   attributes[1]+=stones[3];
   attributes[2]+=s.mastery[9]*talentData[9][2]+stones[7];
   attributes[3]+=stones[4];
+  const guildStats=hallBonus(s);
+  for(let i=0;i<4;i++)attributes[i]+=guildStats[i];
   const [str, hp, armor, dex] = attributes;
   const party=partyBoost(s), bond=packBond(s);
   const attackWith = damage => Math.round(
-    (bond.atk + 17 + str * 0.52 + s.forge * 5 + stones[0]) * (1+damage/100) *
+    (bond.atk + 17 + str * 0.52 + s.forge * 5 + stones[0] + guildStats[4]) * (1+damage/100) *
       (1 + s.skills[0] * 0.08 + s.north.ranks[1] * 0.03 + talentRatio(s,0) + trophies(s) * 0.04),
   );
   const healthWith = life => Math.round(
-    (bond.hp + 145 + hp * 3 + s.forge * 12 + stones[5]) * (1+life/100) *
+    (bond.hp + 145 + hp * 3 + s.forge * 12 + stones[5] + guildStats[5]) * (1+life/100) *
       (1 + s.skills[1] * 0.1 + s.north.ranks[0] * 0.04 + talentRatio(s,8) + trophies(s) * 0.04),
   );
   const rawCrit = (
-    0.08 + s.north.ranks[2] * 0.01 + talentRatio(s,16) + stones[1]/10000 + (dex / (dex + 500)) * 0.5
+    0.08 + s.north.ranks[2] * 0.01 + talentRatio(s,16) + stones[1]/10000 + guildStats[6]/100 + (dex / (dex + 500)) * 0.5
   );
-  const crit=Math.min(.85,rawCrit), critical=2+Math.max(0,rawCrit-.85)+talentRatio(s,18)+stones[2]/10000;
+  const crit=Math.min(.85,rawCrit), critical=2+Math.max(0,rawCrit-.85)+talentRatio(s,18)+stones[2]/10000+guildStats[7]/100;
   const block = (armor / (armor + 400)) * 0.64 + stones[6]/10000;
   const attack=attackWith(party.damage),health=healthWith(party.life);
   // Only the deployed team changes combat. Rate the complete roster once.
@@ -487,7 +490,7 @@ function parseSave(raw) {
     chapterClaims:integer(data.chapterClaims??0,2**regions.length-1),
     stage: integer(data.stage),
     arena: integer(data.arena),
-    guild: integer(data.guild),
+    guild: integer(data.guild),hall:readHall(data.hall,integer(data.guild),check,integer),
     speed: integer(data.speed, 4, 1),
     skills: data.skills.map((n) => integer(n)),
     claimed: [...new Set(data.claimed.map((n) => integer(n, 33)))],

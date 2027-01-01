@@ -45,7 +45,7 @@ function city(){
     </svg>
     ${cityPins.map(([a,name,box,[lx,ly],d],i)=>{
       const [x,y,w,h]=box;
-      const rank=i===0?c.floor:i===1?s.company.copies.filter(Boolean).length:c.districts[+a.slice(-1)];
+      const rank=a==="venue:4"?s.hall.shared.level:i===0?c.floor:i===1?s.company.copies.filter(Boolean).length:c.districts[+a.slice(-1)];
       const mark=a==="venue:0"&&innReady()?" · ✓":i===0?" · "+(rank+1):rank?" · "+rank:"";
       const style=`left:${100*x/660}%;top:${100*y/990}%;width:${100*w/660}%;height:${100*h/990}%;--lx:${100*(lx-x)/w}%;--ly:${100*(ly-y)/h}%`;
       return button(a,`<svg viewBox="${box.join(" ")}" aria-hidden="true">
@@ -79,12 +79,13 @@ function buildDistrict(i){
   const c=s.capital,[price,metal]=buildCost(c.districts[i]);
   if(s.gold<price||s.bag.metal<metal)return warn("Нужны золото и металл. Разберите лишнюю экипировку.");
   s.gold-=price;s.bag.metal-=metal;c.districts[i]++;
-  update(()=>venue(i));celebrate(venues[i]+" · Ур. "+c.districts[i]);
+  update(()=>i===4?guild(3):venue(i));celebrate(venues[i]+" · Ур. "+c.districts[i]);
 }
 function venue(i){
   if(i===0)return tavern();
+  if(i===4)return guild();
   const c=s.capital,n=c.districts[i],[gold,metal]=buildCost(n);
-  const screens=[null,workshop,()=>stall(0),academy,guildHall,()=>stall(1)];
+  const screens=[null,workshop,()=>stall(0),academy,null,()=>stall(1)];
   modal(venues[i],panorama(i,["У медного волка","Кузня мастера Эйна","Ярмарка у ворот","Зал созвездий","Дом искателей","Лавка без вывески"][i])+
     screens[i]()+`<details class="construction"><summary>${icon("hammer")} Развитие здания · Ур. ${n}</summary>
     <p>${perks[i]} · ${benefit(i,n)} → ${benefit(i,n+1)}</p>
@@ -147,11 +148,6 @@ function transcribe(code){
   if(s.gold<cost||s.talentBooks[j]<n+1)return warn("Не хватает золота или книг исходной ветки.");
   s.gold-=cost;s.talentBooks[j]-=1+n;s.talentBooks[k]+=1+n;
   update(()=>venue(3));celebrate(talentBooks[k]+" ×"+(1+n));
-}
-function guildHall(){
-  return `<h3>Гильдия · Ур. ${s.guild}</h3><p>Доход гильдии · +${s.guild*120} золота в час. Расширение здания приносит ещё ${50*s.capital.districts[4]} золота за этаж башни.</p>`+
-    button("guild:1","Повысить доход "+gem+guildCost(),"line")+button("tower","Башня испытаний","line")+
-    button("journey","Поход","line")+button("errands","Поручения","line");
 }
 // Refresh is checked at purchase time too, so an old open shop cannot buy tomorrow's stock.
 function shopOffers(type){
