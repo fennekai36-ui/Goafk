@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoAFK · Экономика первого круга</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e8e7de;background:#07101a;font:16px/1.53 system-ui,sans-serif}
+main{width:min(920px,100%);margin:auto}header{padding:64px 6% 35px;background:linear-gradient(0deg,#07101a,transparent 90%),linear-gradient(90deg,#08101bf5,#04111e77),url(../art/sunlit-city.webp) center 45%/cover}
+h1,h2,h3{font:normal clamp(27px,4.7vw,46px)/1.13 Georgia,serif;color:#ffe1a3;margin:10px 0 16px}
+h1{font-size:clamp(38px,6.6vw,63px);max-width:620px}h2{font-size:clamp(25px,4vw,36px)}h3{font-size:22px}
+header p{max-width:605px;font-size:17px}small,.hint,footer,p{color:#b6c8d3}small,.hint,footer{font-size:13px}
+.kicker{letter-spacing:.15em;text-transform:uppercase;font-size:11px;color:#edc87e;font-weight:bold}
+section,footer{margin:0 5%;border-top:1px solid #c9ab673d;padding:25px 0}
+b,strong{color:#f9ddad}a{color:#79e3cc}
+select{font:inherit;max-width:100%;width:100%;color:#fff3d4;background:#122335;border:1px solid #957a51;border-radius:8px;padding:12px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.facts b{display:block;color:#81e7cd;font:clamp(23px,3.8vw,33px) Georgia,serif}
+.facts small{display:block;margin-top:4px;line-height:1.35}
+#plot{display:flex;align-items:end;gap:2px;height:176px;margin:18px 0 4px;background:repeating-linear-gradient(0deg,#a1cbde1c 0 1px,transparent 1px 25%)}
+button{color:inherit;cursor:pointer}
+#plot button{position:relative;padding:0;flex:1;min-width:0;height:100%;display:flex;align-items:end;border:0;background:none}
+#plot i{display:block;width:100%;border-radius:3px 3px 0 0;background:linear-gradient(#79dfd4,#1c6272)}
+#plot button[aria-pressed=true] i{background:linear-gradient(#ffdf96,#bd7724)}
+#plot button:disabled{opacity:.17;cursor:default}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:#a6b6c5}
+input{width:100%;accent-color:#e9ba69;margin:15px 0}
+#chapter{background:radial-gradient(ellipse at top left,#1a3142,#0c1927);border-block:1px solid #9a7f4e60;padding:12px 5%}
+#chapter h3{margin-top:5px}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:7px 20px;font-size:14px}dt{color:#afc5d2}dd{margin:0;text-align:right;font-weight:600}
+.compare{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr minmax(63px,auto);align-items:center;gap:12px;padding:8px 0;font-size:14px}
+.compare b{text-align:right}.compare i{display:block;height:7px;border-radius:4px;background:#58b7ae}
+.compare button{border:0;background:transparent;text-align:left;padding:4px 0;font:inherit;color:#c5dbe8;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#557483}
+.compare button:hover{color:#ffdc95}.compare.base i{background:#ffcb78}
+summary{cursor:pointer;color:#f6d697}details{margin:15px 0}li{margin:10px 0}
+@media(max-width:500px){body{font-size:15px}header{padding-top:42px}dl{font-size:13px;gap:9px 5px}.compare{gap:6px;grid-template-columns:1.8fr 1fr 64px;font-size:13px}#plot{height:138px}.facts small{font-size:12px}}
+</style>
+<main>
+<header>
+<div class="kicker">GoAFK &nbsp; / &nbsp; Исследование баланса</div>
+<h1>Цена победы в 25 главах</h1>
+<p>К финалу сила экипировки растёт быстрее бонусов от тренировок и слотов. В четырёх из пяти бесплатных прохождений с 14-й главы отряд больше ни разу не проиграл.</p>
+<div class="kicker">710 этапов &nbsp; · &nbsp; 18 сценариев &nbsp; · &nbsp; 90 прогонов</div>
+</header>
+<section id="explore">
+<h2>Путь отряда</h2>
+<select id="scenario" aria-label="Сценарий прохождения"></select>
+<div id="facts" class="facts" aria-live="polite"></div>
+<label for="metric">Показатель по главам</label>
+<select id="metric">
+<option value="turns">Ходы до победы над боссом</option>
+<option value="hours">Часы с начала игры</option>
+<option value="level">Уровень героя</option>
+<option value="power">Боевой рейтинг</option>
+<option value="slotShare">Потеря БР без слотов, %</option>
+<option value="heroShare">Потеря БР без тренировок, %</option>
+<option value="slotGain5">Прирост БР за +5 во всех слотах, %</option>
+<option value="slotPrice5">Цена +5 во всех слотах, металл</option>
+</select>
+<div id="plot"></div><div class="axis"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span></div>
+<input type="range" min="1" max="25" value="10" id="pick" aria-label="Выбрать главу">
+<div id="chapter" aria-live="polite"></div>
+<a id="export" download="GoAFK.csv">Скачать данные сценария · CSV</a><p class="hint">Нажмите на столбик или переместите ползунок. Высота столбиков зависит от максимума выбранного сценария. Значения — медианы пяти прогонов. БР измерен сразу после победы, до распределения добычи босса.</p>
+</section>
+<section>
+<h2>Что меняет скорость прохождения</h2>
+<p>Без спутников все пять прохождений остановились на боссе 15-й главы. За 120 игровых суток ни один отряд без спутников не завершил кампанию. Откройте любой сценарий, чтобы посмотреть его по главам.</p>
+<div id="comparison"></div>
+<p class="hint">Каждое отключённое улучшение проверялось отдельно. Высвободившиеся ресурсы доступны другим механикам. Одинаковое время финиша может скрывать разное число поражений.</p>
+</section>
+<section>
+<h2>Куда уходят ресурсы</h2>
+<p>В базовом сценарии за победы герой получил <b>112,45 млн опыта</b>. Это примерно в пять раз больше, чем дал сундук за то же время. В ожидании нужного уровня игрок провёл всего две сессии из всей кампании.</p>
+<div id="income"></div>
+<p>Кодексы мастера копятся. В конце десятой главы у игрока обычно <b>10 кодексов и 4 книги приёмов</b>. К финалу остаётся 18 кодексов и одна книга. Стоит проверить обмен одного кодекса на несколько обычных книг.</p>
+<p><b>Металл.</b> В базовом прохождении разбор приносит в 13 раз больше металла, чем сундук. При переходе от 10-й главы к 25-й цена пяти уровней во всех слотах растёт со 159 388 до 2 937 107 металла. В то же время прибавка БР падает с 3,73% до 0,18%. Крафт и слоты конкурируют за одни и те же вещи.</p>
+<details><summary>Цены и доходы за пределами модели</summary>
+<p>Это расчёты по формулам игры, отдельно от прогонов.</p>
+<ul>
+<li>Три вещи 15-го ранга можно разобрать на 2 550 металла или перековать в случайную вещь 16-го ранга. Если результат не подошёл, его разбор вернёт 953 металла. Разница — 1 597 металла за попытку.</li>
+<li>Два часа онлайн дают 250 синих алмазов, девять печатей, свиток AFK на два часа, корм, золото и осколки. Пять дополнительных партий в кости стоят 335 алмазов. Последняя партия съедает 60% дневного дохода алмазов от онлайна.</li>
+<li>За 24 часа полностью собранный AFK даёт 12 печатей. С наградами за два часа онлайна и свитком выходит 22 призыва в сутки ещё до событий и наград глав. Если цель — редкие призывы, первым стоит пересмотреть частоту выдачи из сундука.</li>
+<li>Рудник за каждый уровень даёт 6 металла в час. В начале 25-й главы базовая добыча равна 1 620 металла в час. Десять уровней рудника добавляют всего 3,7%. Его постоянный бонус урона сохраняет ценность.</li>
+<li>VIP 20 за 320 000 условных рублей даёт +100% золота, +75% опыта и +70% металла AFK, ещё 16 часов лимита сундука. Эти бонусы затрагивают лишь часть доходов. Скидка на усиление слотов при этом достигает 15%.</li>
+</ul></details>
+<p>Слияние камня с 9-го до 10-го уровня стоит 50 000 золота. Создание одного камня 10-го уровня только из первых потребует 19 683 камня одного вида и 122 990 000 золота за все операции. На практике старшие главы дают готовые камни высоких уровней.</p>
+</section>
+<section>
+<h2>Что даёт первый платёж</h2>
+<p>Условная покупка за 99 ₽ сократила медиану на 8 часов, за 499 ₽ и 999 ₽ — на 24 часа. За 999 ₽ отряд прошёл десятую главу на одну сессию раньше, чем за 499 ₽. К финалу преимущество по времени исчезло.</p>
+<div id="payments"></div>
+<p class="hint">Сравнение учитывает приветственные дары, бонусы VIP, доступные бесплатные награды и одну сферу опыта за 100 алмазов. Оставшиеся алмазы не тратились. Реальных списаний нет.</p>
+</section>
+<section>
+<h2>Два эксперимента</h2>
+<h3>1. Усилить отдачу от экипировки и тренировок</h3>
+<p>За каждые пять общих уровней усиления добавить 1,2% к характеристикам вещей. За каждые десять тренировок добавить 0,4% к соответствующей характеристике экипировки. Начиная с 13-й главы повышать здоровье боссов на 7 процентных пунктов за главу.</p>
+<p>В этой модели пять уровней во всех слотах на финише дают <b>+1,22% БР вместо +0,18%</b>. Финальный босс держится 20 ходов вместо 10. Медиана прохождения сохраняется на уровне 168 часов. Босс 17-й главы уже занимает 36 ходов, поэтому для него стоит смягчить прибавку.</p>
+<h3>2. Уменьшить опыт за первые победы</h3>
+<p>Плавное снижение от 0% в 10-й главе до 32% в 20-й и дальше увеличило число остановок из-за уровня с 2 до 8. Прохождение заняло 184 часа. Такой вариант в основном добавляет ожидание.</p>
+<p><b>Рекомендация</b> — начать с первого варианта в отдельном тесте. Оба эксперимента работают только в симуляторе.</p>
+</section>
+<section>
+<h2>Как получены результаты</h2>
+<details><summary>Режим игры и ограничения</summary>
+<p>Отсчёт идёт от первого входа до начала сессии, в которой пройдена глава. 0 часов означает победу в первую сессию. В базе три входа с интервалом 8 часов, в сумме 30 минут в сутки. На бой отведено 0,525 секунды за ход и 11 секунд на переходы и развитие. После поражения игрок ждёт следующего входа. Призы за онлайн засчитывались в начале игрового дня. Время является оценкой.</p>
+<p>Модель использует игровой цикл боя, автобой, 5 последовательностей выпадений с номерами 42–46 и предел 120 суток. Включены сбор сундука, свитки, рейды, награды глав, обучение, звёзды, отряд из трёх первых призывов. Когда доступны Руна, Бран и Мира, игрок ставит их в отряд. Игрок кормит первого питомца, ставит лучшие доступные камни, надевает лучшие находки и разбирает лишние. Навыки развивает равномерно, в приоритете основные умения, Раскол и Защита.</p>
+<p>Условия сравнения исключают побочные режимы, ежедневный календарь, задания, тракт, закалку, зачарование, платные наборы за алмазы, ручное управление, слияние вещей и камней. Без развития спутников остаются пассивный опыт боёв и AFK. Без отряда отключены все спутники. Отсутствие слияния означает, что весь лишний лут приносит металл.</p>
+<p>Доли БР получены отдельным отключением каждой группы бонусов при неизменных остальных параметрах. Они не складываются. БР не учитывает все эффекты способностей. Пять прогонов на сценарий подходят для выявления крупных перекосов. Разницу в одну сессию следует проверять на большем числе прохождений.</p>
+</details>
+<details><summary>Воспроизвести аудит</summary><p>Игровая версия 5cd8ac0. Запуск из корня проекта через <code>tools/check.py economy</code>. Сводка создаётся командой <code>python3 tools/economy-report.py</code>. Данные игроков не использовались.</p></details>
+</section>
+<footer>GoAFK · Первый круг &nbsp; / &nbsp; <a href="../">Открыть игру</a></footer>
+</main>
+<script src="results.js"></script>
+<script>
+const labels={base:"Бесплатно · 3 входа",once:"Один вход в день",active:"120 минут в день",p99:"Покупка 99 ₽",p499:"Покупка 499 ₽",p999:"Покупка 999 ₽",slots:"Без усиления слотов",hero:"Без тренировок героя",skills:"Без улучшения умений",talents:"Без талантов",drills:"Без ручного развития спутников",party:"Без спутников",pet:"Без питомца",gems:"Без камней",raids:"Без рейдов",chest:"Без улучшения сундука",scaling:"Тест · Резонанс и боссы",proposal:"Тест · Снижение опыта"};
+const el=id=>document.getElementById(id),fmt=n=>n.toLocaleString("ru-RU",{maximumFractionDigits:3});
+const groups=audit.groups,field=k=>audit.fields.indexOf(k),select=el("scenario"),range=el("pick"),metric=el("metric");
+const details=items=>"<dl>"+items.map(([a,b])=>"<dt>"+a+"</dt><dd>"+b+"</dd>").join("")+"</dl>";
+const fact=(value,label)=>"<div><b>"+value+"</b><small>"+label+"</small></div>";
+const get=(g,i,k)=>g.rows[i][field(k)];
+for(const [id,title] of Object.entries(labels)){
+ const g=groups[id],hours=g.completed?get(g,24,"hours"):null;
+ select.add(new Option(title,id));
+ el("comparison").insertAdjacentHTML("beforeend",'<div class="compare '+id+'"><button data-sim="'+id+'">'+title+'</button><div><i style="width:'+Math.min(100,hours/2.72)+'%"></i></div><b>'+(hours?hours+" ч":"14 / 25")+'</b></div>');
+}
+function show(){
+ const g=groups[select.value],last=g.rows.length,key=metric.value;
+ range.max=last;
+ const csv=["Глава;Локация;Часы;Уровень входа;Уровень победы;Ходы босса;Остановки;Поражения;БР;Спутник;Тренировка;Слот;Клинок;Питомец;Сундук;Звёзды;БР за 5 уровней слотов (%);Цена 5 уровней;Вклад слотов (%);Вклад снаряжения (%);Вклад тренировок (%);Вклад камней (%);Вклад отряда (%);Книги;Кодексы",...g.rows.map((r,j)=>[j+1,audit.names[j],...r.map(v=>String(v).replace(".",","))].join(";"))];
+ el("export").href="data:text/csv;charset=utf-8,"+encodeURIComponent("\ufeff"+csv.join("\r\n"));
+ el("export").download="GoAFK-"+select.value+".csv";
+ const i=+range.value-1,v=k=>get(g,i,k),max=Math.max(.001,...g.rows.map(r=>r[field(key)]));
+ el("facts").innerHTML=fact(last===25?get(g,24,"hours")+" ч":last+" глав",last===25?"До финала":"За 120 суток")+fact(g.totals.loss,"Поражений")+fact(g.totals.wait,"Остановок по уровню");
+ el("plot").innerHTML=audit.names.map((name,j)=>{
+  const n=j<last?get(g,j,key):0;
+  return '<button data-n="'+(j+1)+'" aria-label="'+name+' · '+fmt(n)+'" aria-pressed="'+(i===j)+'" '+(j>=last?'disabled':'')+'><i style="height:'+Math.max(1,100*n/max)+'%"></i></button>';
+ }).join("");
+ el("chapter").innerHTML='<div class="kicker">Глава '+(i+1)+' · '+v("hours")+' ч</div><h3>'+audit.names[i]+'</h3><b>'+metric.selectedOptions[0].text+' · '+fmt(v(key))+'</b>'+details([
+ ["Уровень героя",v("entry")+" → "+v("level")],["Боевой рейтинг",fmt(v("power"))],["Босс",v("turns")+" ход."],["Сундук / питомец",v("chest")+" / "+v("pet")],["Первый спутник",v("ally")?"Ур. "+v("ally")+" · ★"+v("stars"):"Нет"],["Сила / слот / Клинок",[v("hero"),v("slot"),v("skill")].join(" / ")],["Цена +5 на все слоты",fmt(v("slotPrice5"))+" металла"],["Прирост БР","+"+fmt(v("slotGain5"))+"%"]])+
+ '<details><summary>Потеря БР при отключении бонусов</summary>'+details(["gear","party","hero","slot","gem"].map((n,j)=>[["Вещи","Отряд","Тренировки","Усиление слотов","Самоцветы"][j],fmt(v(n+"Share"))+"%"]))+'</details>';
+}
+el("comparison").onclick=e=>{if(e.target.dataset.sim){select.value=e.target.dataset.sim;show();el("explore").scrollIntoView()}};
+el("plot").onclick=e=>{const b=e.target.closest("button");if(b){range.value=b.dataset.n;show()}};
+select.onchange=metric.onchange=range.oninput=show;
+const t=groups.base.totals;
+el("income").innerHTML=details([["Опыт AFK",fmt(t.afkXP)],["Опыт рейдов",fmt(t.raidXP)],["Опыт свитков",fmt(t.scrollXP)],["Золото AFK",fmt(t.afkGold)],["Золото за победы",fmt(t.winGold)],["Металл AFK",fmt(t.afkMetal)],["Металл от разбора",fmt(t.metalLoot)],["Призывов",t.draws]]);
+el("payments").innerHTML=details(["base","p99","p499","p999"].map(k=>[labels[k],"VIP "+groups[k].totals.vip+" · "+[...new Set(groups[k].range)].join("–")+" ч"]));
+show();
+</script>
+</html>
