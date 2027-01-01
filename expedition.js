@@ -148,7 +148,7 @@ function finishJourney(f,win){
     if(t.path===3)t.food+=2;
     t.path=null;t.vitality=Math.ceil(1000*f.hp/f.a.health);s.wins++;
     countJob(s,2);
-    for(const id of s.company.team)study(s,id,combatStudy(s,30*t.tier));
+    combatPotions(s,30*t.tier);
   }
   leave();
   if(!win){

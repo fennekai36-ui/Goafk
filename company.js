@@ -199,7 +199,7 @@ function inspectAlly(i) {
       <p class="${count>=3?"lit":""}">${icon("sparkles")} <b>${count>=3?"Пробуждён":"На 3 ★"}</b> · ${upgrade}</p></div>
       ${f?starPanel(i):button("altar:"+group,icon("sparkles")+"К алтарю","line")}
       <div class="allyPaths">
-        ${f?button("schoolDesk:"+i,sigil(9)+`<span>Обучение<small>Ур. ${f.level} · ${Math.floor(f.xp*100/f.need)}%</small></span>`):""}
+        ${f?button("schoolDesk:"+i,sigil(9)+`<span>Обучение<small>Ур. ${f.level} · ${s.growth.pending[i]?"Рост":Math.floor(f.xp*100/f.need)+"%"}</small></span>`):""}
         ${button("heirloom:"+i,heirArt(i)+"<span>Артефакт<small>"+signatures[i][0]+(s.war.levels[i]?" · +"+s.war.levels[i]:"")+"</small></span>")}
       </div>
       <details class="allyNotes"><summary>Верность · ${num(bond[i])} &nbsp; / &nbsp; Турнир</summary>

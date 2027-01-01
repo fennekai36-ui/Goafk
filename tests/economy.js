@@ -54,9 +54,12 @@
    if([0,1,2].every(i=>c.copies[i]))c.team=[0,1,2];
    if(omit!=="drills")for(const i of c.team)while(c.shards[i]>=starPrice(c.copies[i]))ascend(i);
    for(let i=0;omit!=="drills"&&c.team.length&&i<3;i++)while(g.books[i]){
-     const id=c.team.reduce((a,b)=>g.xp[a]<g.xp[b]?a:b);
+     const pupils=c.team.filter(i=>!g.pending[i]);
+     if(!pupils.length)break;
+     const id=pupils.reduce((a,b)=>g.xp[a]<g.xp[b]?a:b);
      readBook(3*id+i);
    }
+   if(omit!=="drills")for(const id of c.team)drink(id,true);
    while(omit!=="pet"&&canFeed(0))petTrain(0);
    const stock=s.vault.stock;
    for(let k=0;omit!=="skills"&&k<200;k++){
@@ -85,8 +88,9 @@
      const hero=g.hero.indexOf(Math.min(...g.hero));
      const drills=c.team.flatMap(i=>g.drills[i].map((n,j)=>[drillCost(n),i*3+j])).sort((a,b)=>a[0]-b[0]);
      const [price,id]=(omit==="drills"?null:drills[0])||[Infinity,-1],cost=omit==="hero"?Infinity:priceOf("hero",hero);
-     if(Math.min(cost,price)>s.gold)break;
-     if(cost<=price)buyRank("hero",hero,noop);else drill(id);
+     if(cost<=s.gold)buyRank("hero",hero,noop);
+     else if(price<=g.potions)drill(id);
+     else break;
    }
    for(let k=0;omit!=="gems"&&k<27;k++){
      const i=Math.floor(k/3);

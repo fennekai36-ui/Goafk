@@ -38,11 +38,11 @@ function chestContents(r){
     [sigil(8),"Записи",units],[lootIcon(4),"Билеты",units],[lootIcon(3),"Печати",seals],
     [relic(9),"Приёмы",seals],[talentArt(s.studyPath),["Клинок","Бастион","Охота"][s.studyPath],seals],
     [relic(11),"Корм",3*units],[relic(12+s.vault.path),goods[3+s.vault.path],units],
-    [sigil(9),"Учебник",rare.books],[heirArt(46),"Звёздная пыль",rare.dust]
+    [sigil(9),"Учебник",rare.books],[heirArt(46),"Звёздная пыль",rare.dust],[growthArt(1),"Зелья опыта",r.potions]
   ];
   return chestTotals(r)+`<div class="afkItems">${items.map(([art,name,n],i)=>n?
-    `<div ${examineAttr(["xp0","ticket","seal","book","tal"+s.studyPath,"food","pet"+(3+s.vault.path),"xp1","dust"][i])} class="${i>=7?"rareFind":""}">${art}<b>×${n}</b><small>${name}</small></div>`:"").join("")}</div>
-    ${s.company.team.length?`<div class="afkTeam"><span>${s.company.team.map(face).join("")}</span>Каждому <b>+${num(r.lesson)} XP</b>${units?lootIcon(5)+"×"+units:""}</div>`:""}
+    `<div ${examineAttr(["xp0","ticket","seal","book","tal"+s.studyPath,"food","pet"+(3+s.vault.path),"xp1","dust","potions"][i])} class="${i>=7?"rareFind":""}">${art}<b>×${n}</b><small>${name}</small></div>`:"").join("")}</div>
+    ${units&&s.company.team.length?`<div class="afkTeam"><span>${s.company.team.map(face).join("")}</span>Каждому ${lootIcon(5)}×${units}</div>`:""}
     ${r.jewels.drops.length?`<details><summary>Самоцветы · ${r.jewels.drops.length}</summary>${jewelPile(r.jewels.drops)}</details>`:""}`;
 }
 function tickChest(){
@@ -92,7 +92,7 @@ function chestLog(){
   }
   modal("Доход за час",`<div class="afkInfo">${chestTotals(idleReward(s,s.idle+3600000))}
     ${rows?`<details open><summary>Накоплено за ${r.minutes} мин</summary><table><thead><tr><th>Время</th><th>Золото</th><th>Опыт</th><th>Металл</th></tr></thead>${rows}</table></details>`:""}
-    <p>Каждый час отряд приносит билет, полевые записи, три порции корма и камень питомца. Каждый спутник в отряде получает осколок и ${num(120*(1+Math.floor(s.stage/20)))} опыта за час.</p>
+    <p>Каждый час отряд приносит билет, полевые записи, три порции корма и камень питомца. Каждый спутник в отряде получает осколок и приносит ${num(120*(1+Math.floor(s.stage/20)))} XP в зелья за час.</p>
     <p>Раз в два часа · печать призыва, книга приёмов и ${talentBooks[s.studyPath].toLowerCase()}.</p>
     <h3>Редкие находки</h3><p>Каждый час есть шанс найти учебник тактики (3%) или звёздную пыль ×5 (10%). Неполные часы переносятся при сборе.</p>
     ${jewelIncome(r.jewels)}${button("north",dutyLabel(),"line")}</div>`,"idle");

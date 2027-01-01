@@ -142,7 +142,7 @@ function finishEcho(win){
   const n=s.growth.elite;
   if(win){
     s.growth.elite++;s.growth.books[2]++;s.bag.metal+=100+25*n;s.profile.diamonds+=5;s.wins++;
-    for(const id of s.company.team)study(s,id,combatStudy(s,100));
+    combatPotions(s,100);
   }
   save();leave();
   modal(win?"Страж повержен":"Отступление",`<p>${win?"Трактат мастера · +5 алмазов · +"+(100+25*n)+" металла":"Усилите слоты или измените сочетание приёмов."}</p>${button("echoes","К испытаниям","primary")}`,"map");

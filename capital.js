@@ -208,30 +208,45 @@ function towerEnemy(){
     return Math.floor(seed*n/4294967296);
   }
   const lord=boss?(floor/10-1)%25:null,id=boss?campaignStage(regions[lord].start+regions[lord].length-1).id:roll(18);
-  const x=c.floor*1.35;
+  const x=c.floor;
   return {floor,zone,boss,lord,id,name:boss?chapters[lord].lord:beasts[id],law:roll(laws.length),
     banned:floor%3===0||boss?roll(schools.length):-1,
-    health:Math.round((145+48*x+1.5*x*x)*(boss?1.55:1)),
-    attack:Math.round((12+2.8*x+.07*x*x)*(boss?1.3:1)),
+    health:Math.round((170+60*x+4*x*x+.26*x**3+.001*x**4)*(boss?1.55:1)),
+    attack:Math.round((15+3*x+.12*x*x+.006*x**3+.00004*x**4)*(boss?1.3:1)),
     marks:8+Math.floor(floor/10)+(boss?32:0),gold:40+floor*5+c.districts[4]*50};
 }
 function towerBlocked(e){return s.company.team.filter(i=>schoolOf(i)===e.banned)}
 function towerDaily(){return 5+Math.floor(s.capital.floor/2)}
 function canCollectTower(){return s.capital.floor>0&&s.capital.daily<today()}
+function towerPrizes(floor){
+  return {fruit:10,potions:50,blue:floor%10===0?50:0,red:floor%25===0?50:0};
+}
 function tower(){
-  const c=s.capital,e=towerEnemy(),blocked=towerBlocked(e),[law,rule]=laws[e.law];
-  const next=50*(1+Math.floor(c.floor/50));
-  modal("Башня испытаний",`<section class="spire">
-    <div class="towerRise zone${e.zone}"><small>${spires[e.zone]} · до ${next} этажа</small>
-    <div>${[2,1,0,-1,-2].map(d=>e.floor+d<1?"":`<span class="${d===0?"now":d>0?"future":"past"}">${(e.floor+d)%10===0?icon("skull"):""}${e.floor+d}${d<0?" ✓":""}</span>`).join("")}</div></div>
-    <section class="landing">
-    <div class="cityRow"><div class="foe" style="${portraitFor(e)}"></div><div><b>${e.boss?"Страж · ":""}${e.name}</b>${icon("heart")} ${num(e.health)} · ${icon("sword")} ${num(e.attack)}</div>${button("company",icon("users-round"),"",'aria-label="Отряд"')}</div>
-    ${trait(e)}<p><b>${law}</b> · ${rule}</p>
-    ${e.banned<0?"":`<p>Запрет школы «${schools[e.banned]}»${blocked.length?" · "+blocked.map(id=>allies[id][0]).join(", "):" ✓"}</p>`}
-    ${blocked.length?button("towerBench","Убрать из отряда · "+blocked.length,"line"):button("climb","На этаж "+e.floor+" "+icon("swords"),"primary")}
-    <small>Награда · ${icon("trophy")} ${e.marks} · ${coin} ${e.gold}</small>
-    <div class="actions">${button("towerShop","Лавка "+icon("trophy")+c.marks)}${button("towerClaim",!c.floor?"С первого этажа":canCollectTower()?"За день +"+towerDaily():"До 00:00 UTC","",canCollectTower()?"":"disabled")}</div>
-    <small>Страж каждые 10 этажей. Награда дня растёт с высотой.</small></section></section>`,"city");
+  const c=s.capital,e=towerEnemy(),blocked=towerBlocked(e),[law,rule]=laws[e.law],r=towerPrizes(e.floor);
+  const next=k=>Math.ceil(e.floor/k)*k;
+  const gift=(art,n,title)=>`<span title="${title}" aria-label="${title} ×${n}">${art}<b>${num(n)}</b></span>`;
+  modal("Башня испытаний",`<section class="spire ascent">
+    <div class="spireSky"><small>${spires[e.zone]}</small><h3>Этаж ${num(e.floor)}</h3>
+      <div>${icon("skull")} Страж · ${next(10)}</div>
+      <span class="spireTrack"><i style="width:${c.floor%10*10}%"></i></span>
+      ${button("towerShop",icon("trophy")+num(c.marks)+icon("chevron-right"),"spireShop",'aria-label="Лавка высоты"')}
+    </div>
+    <div class="spireBody">
+      <div class="spireEnemy"><div class="foe" style="${portraitFor(e)}"></div>
+        <div><h3>${e.name}</h3><span>${icon("heart")} ${num(e.health)}</span> <span>${icon("sword")} ${num(e.attack)}</span></div>
+        ${tiny("company","users-round","Спутники")}</div>
+      <details class="spireRule"><summary>${traits[e.id][0]} · ${law}</summary><p>${traits[e.id][1]} ${rule}</p></details>
+      ${e.banned<0?"":`<small class="banSchool">Запрет школы «${schools[e.banned]}»${blocked.length?" · "+blocked.map(id=>allies[id][0]).join(", "):" ✓"}</small>`}
+      <div class="spireCaption">Первая победа</div>
+      <div class="spirePrizes">${gift(growthArt(0),r.fruit,"Фрукты роста")}${gift(growthArt(1),r.potions,"Зелья опыта")}
+        ${r.blue?gift(gem,r.blue,"Синие алмазы"):""}${r.red?gift(redGem,r.red,"Красные алмазы"):""}
+        ${gift(coin,e.gold,"Золото")}${gift(icon("trophy"),e.marks,"Знаки высоты")}</div>
+      ${blocked.length?button("towerBench","Убрать из отряда · "+blocked.length,"line"):button("climb",icon("swords")+"На этаж "+e.floor,"primary")}
+      <div class="spireMilestones"><span>${gem} 50 · этаж ${next(10)}</span><span>${redGem} 50 · этаж ${next(25)}</span></div>
+      <div class="spireBlitz"><div><b>Блиц · ${num(c.floor)} эт.</b><div>${growthArt(0)} ${num(c.floor)} ${growthArt(1)} ${num(5*c.floor)} ${icon("trophy")} ${num(c.floor?towerDaily():0)}</div></div>
+        ${button("towerClaim",!c.floor?"С 1-го этажа":canCollectTower()?"Пройти блиц":"Получено","",canCollectTower()?"":"disabled")}</div>
+      <small>Блиц обновляется в 00:00 UTC. Этажи сохраняются.</small>
+    </div></section>`,"city");
 }
 function towerBench(){
   const banned=towerBlocked(towerEnemy());
@@ -244,18 +259,23 @@ function climb(){
 }
 function finishTower(f,win){
   const c=s.capital,e=f.e;
-  if(win&&e.floor===c.floor+1){
+  if(e.floor!==c.floor+1)return;
+  if(win){
+    const r=towerPrizes(e.floor);
+    s.growth.fruit+=r.fruit;s.growth.potions+=r.potions;
+    s.profile.diamonds+=r.blue;s.gifts.red+=r.red;
     c.floor++;c.marks+=e.marks;s.gold+=e.gold;
 
   }
   save();leave();tower();
-  if(win)celebrate("Этаж "+e.floor+" · +"+e.marks+" знаков · +"+e.gold+" зол.");
-  else warn("Поражение на этаже "+e.floor+". "+laws[e.law][1]);
+  if(!win)warn("Поражение на этаже "+e.floor+". "+laws[e.law][1]);
 }
 function towerClaim(){
   if(!canCollectTower())return;
   const n=towerDaily();s.capital.daily=today();s.capital.marks+=n;
-  update(tower);celebrate("Знаки высоты ×"+n);
+  s.growth.fruit+=s.capital.floor;
+  s.growth.potions+=5*s.capital.floor;
+  update(tower);
 }
 function towerShop(){modal("Лавка высоты",panorama(8,"За знаки высоты")+stall(2),"tower")}
 const gifts=[

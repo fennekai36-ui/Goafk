@@ -40,9 +40,9 @@ function scoreTable(team,live=false){
  const high=Math.max(1,...team.map(u=>u.dealt));
  return `<div class="scoreTable"><div><b>Боец</b>${(live?["ОЗ","Энергия","Урон","Щит"]:["Урон","Леч.","Принял","Блок","Уб.","Ульт."]).map(t=>"<small>"+t+"</small>").join("")}</div>${team.map(u=>`<div style="--share:${u.dealt*100/high}%"><b>${warName(u)}</b>${(live?[u.hp,u.energy,u.dealt,u.shield]:[u.dealt,u.aid,u.taken,u.blocks,u.kills,u.casts]).map(v=>"<span>"+num(v)+"</span>").join("")}</div>`).join("")}</div>`;
 }
-function leagueResult(b,dust,seals,xp){
+function leagueResult(b,dust,seals,potions){
  const won=!living(b.foes).length;
- update(()=>modal(won?"Победа":"Отступление",`<div class="warStock">${heirArt(46)} +${dust} · +${xp} XP</div>
+ update(()=>modal(won?"Победа":"Отступление",`<div class="warStock">${heirArt(46)} +${dust} · Зелья ×${potions}</div>
   <h3>Наш строй · ${num(warTotal(b))} урона</h3>${scoreTable(b.us)}
   <details class="scoreBook"><summary>Противник · ${b.turn} раундов</summary>${scoreTable(b.foes)}</details>
   <small>Лечение, полученный урон, поглощение щитом, добивания и особые приёмы</small>
@@ -73,7 +73,7 @@ function playLeague(b,advance){
  const auto=typeof advance==="function";
  function finish(){
    stopPlayback();
-   if(payout)return leagueResult(b,payout.dust,payout.seals,payout.xp);
+   if(payout)return leagueResult(b,payout.dust,payout.seals,payout.potions);
    if(auto)warTimer=setTimeout(advance,600/pace);
    warScreen();
  }

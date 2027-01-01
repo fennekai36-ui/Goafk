@@ -7,11 +7,12 @@ function newGrowth(){
   return {
     hero:[0,0,0,0], slots:Array(9).fill(0), arts:Array(8).fill(0),equip:[0,4],
     builds:[null,null,null], xp:blankRoster(), drills:Array.from({length:allies.length},()=>[0,0,0]),
-    books:[5,1,0], minutes:0, tickets:2, reports:[],
+    fruit:0,potions:0,essence:0,pending:blankRoster(),books:[5,1,0], minutes:0, tickets:2, reports:[],
     errand:null, huntDay:0, bosses:Array(25).fill(0), elite:0, patrols:0
   };
 }
 function expandLessons(g){
+  g.fruit??=0;g.potions??=0;g.essence??=0;g.pending??=blankRoster();
   if([18,45].includes(g.xp?.length) && g.drills?.length===g.xp.length){
     while(g.xp.length<allies.length){g.xp.push(0);g.drills.push([0,0,0])}
   }
@@ -25,6 +26,14 @@ function readGrowth(data,check,int){
   expandLessons(data);
   for(const key of ["hero","slots","arts","xp","books","bosses"]) g[key]=vector(data[key],g[key].length);
   for(const key of ["tickets","huntDay","elite","patrols"])g[key]=int(data[key]);
+  g.fruit=int(data.fruit);g.potions=int(data.potions);g.essence=int(data.essence,potionXP-1);
+  g.pending=vector(data.pending,allies.length,Math.max(...bookXP));
+  g.pending.forEach((v,i)=>{
+    if(v){
+      const earned=Math.floor((Math.sqrt(9+.4*g.xp[i])-3)/2);
+      check((earned+2)%20===0&&g.xp[i]===xpFloor(earned+1)-1);
+    }
+  });
   g.minutes=int(data.minutes,59);
   check(Array.isArray(data.drills)&&data.drills.length===allies.length);
   g.drills=data.drills.map(v=>vector(v,3));
@@ -122,12 +131,44 @@ function follower(state,i,copies=state.company.copies[i]){
     force:scaled(earned+force*3+tier*2+star*5)+quality[i],life:scaled(earned*2+life*6+tier*4+star*10)+2*quality[i],
     skill:scaled(earned+skill*3+tier*2+Math.max(0,star-2)*5)};
 }
+const fruitCosts=[50,100,200,400,800,1500,2000,3000,4000,5000,7500,10000,15000,20000,25000];
+const fruitCost=level=>fruitCosts[level/20-1]??25000+5000*(level/20-15);
+const potionXP=50;
+const growthArt=k=>`<i class="growthArt ${k?"xpFlask":"fruit"}" aria-hidden="true"></i>`;
+function bottleXP(state,amount){
+  const g=state.growth,total=g.essence+amount;
+  const made=Math.floor(total/potionXP);
+  g.essence=total%potionXP;
+  g.potions+=made;
+  return made;
+}
+function combatPotions(state,xp,count=state.company.team.length){
+  return bottleXP(state,combatStudy(state,xp)*count);
+}
+function nextBreak(f){return 20*(Math.floor(f.level/20)+1)}
 function study(state,i,amount){
-  if(!state.company.copies[i])return;
-  const old=follower(state,i);
-  state.growth.xp[i]+=amount;
+  if(!state.company.copies[i]||state.growth.pending[i])return;
+  const old=follower(state,i),g=state.growth,limit=xpFloor(nextBreak(old)-1);
+  // Keep the last point and any surplus in reserve until the fruit is spent.
+  const total=g.xp[i]+amount;
+  g.xp[i]=Math.min(total,limit-1);
+  g.pending[i]=total-g.xp[i];
   const fresh=follower(state,i);
-  if(fresh.tier>old.tier) state.growth.books[1]+=fresh.tier-old.tier;
+  if(fresh.tier>old.tier)g.books[1]+=fresh.tier-old.tier;
+}
+function growAlly(i){
+  const g=s.growth,stored=g.pending[i];
+  if(!s.company.copies[i]||!stored)return;
+  const level=nextBreak(follower(s,i)),cost=fruitCost(level);
+  if(g.fruit<cost)return;
+  g.fruit-=cost;
+  g.pending[i]=0;
+  // A large tome may carry the companion into the next rank.
+  const tier=follower(s,i).tier;
+  g.xp[i]+=stored;
+  g.books[1]+=follower(s,i).tier-tier;
+  update(()=>schoolDesk(i));
+  celebrate(allies[i][0]+" · Ур. "+follower(s,i).level);
 }
 function partyBoost(state){
   let damage=0,life=0;
@@ -139,39 +180,63 @@ function partyBoost(state){
   return {damage,life};
 }
 function rewardStudy(state,stage,arena,fresh){
-  const boss=!arena&&locate(stage).boss, amount=combatStudy(state,arena?45:boss?60:12+Math.floor(stage/10));
-  for(const i of state.company.team)study(state,i,amount);
+  const boss=!arena&&locate(stage).boss, amount=combatPotions(state,arena?45:boss?60:12+Math.floor(stage/10));
   const book=arena?1:!fresh?-1:boss?2:(stage+1)%5===0?0:-1;
   if(book>=0)state.growth.books[book]++;
   if(boss)state.growth.bosses[locate(stage).chapter]++;
   countJob(state,0);
-  return [state.company.team.length?("Отряд +"+amount+" XP"):"",manuals[book]].filter(Boolean).join(" · ");
+  return [amount?("Зелья опыта ×"+amount):"",manuals[book]].filter(Boolean).join(" · ");
 }
 function schoolDesk(i){
-  const c=s.company;
-  if(!c.copies[i])return;
-  const g=s.growth,f=follower(s,i);
-  modal(allies[i][0]+" · Обучение",`<div class="pupil">${face(i)}<div><b>Уровень ${f.level} · Ранг ${f.tier+1}</b><p>${num(f.xp)} / ${num(f.need)} XP</p><div class="exp"><i style="width:${100*f.xp/f.need}%"></i></div></div></div>
-    <p>На уровне ${(f.tier+1)*5+1} · новый ранг, рост всех характеристик и учебник тактики. Опыт дают победы, поручения и сундук AFK.</p>
-    <div class="library">${manuals.map((title,j)=>button("readBook:"+(i*3+j),sigil(8+j)+`<b>+${bookXP[j]} XP</b><small>${title} · ${g.books[j]}</small>`,"",g.books[j]?"":"disabled")).join("")}</div>
-    ${button("scribe","Переплётная мастерская","line")}
-    <h3>Характеристики</h3><small>В запасе ${coin} ${num(s.gold)}</small>
+  if(!s.company.copies[i])return;
+  const g=s.growth,f=follower(s,i),level=nextBreak(f),cost=fruitCost(level),ready=g.pending[i]>0;
+  const missing=xpFloor(level-1)-g.xp[i],count=Math.min(g.potions,Math.ceil(missing/potionXP));
+  modal(allies[i][0]+" · Обучение",`<section class="studyRoom">
+    <div class="pupil">${face(i)}<div><b>Ур. ${f.level} · Ранг ${f.tier+1}</b><p>${num(ready?f.need:f.xp)} / ${num(f.need)} XP</p><div class="exp"><i style="width:${ready?100:100*f.xp/f.need}%"></i></div></div></div>
+    <div class="breakPoint">${growthArt(0)}<div><b>Рост до ур. ${level}</b><small>${num(g.fruit)} / ${num(cost)} фруктов</small></div>
+    ${ready&&g.fruit>=cost?button("growAlly:"+i,"Открыть","primary"):button("tower","В башню "+icon("chevron-right"))}</div>
+    ${ready?`<p>Для перехода на ур. ${level} потратьте ${num(cost)} фруктов роста. ${g.pending[i]>1?"Остаток "+num(g.pending[i]-1)+" XP перенесётся.":""}</p>`:
+    `<div class="xpDose">${growthArt(1)}<div><b>Зелья ×${num(g.potions)}</b><small>+${potionXP} XP за шт.</small></div>
+      ${button("drink:"+i,"×1","",count?"":"disabled")}${count>1?button("drinkMax:"+i,"×"+num(count),"primary",'aria-label="Применить до порога роста"'):""}</div>
+    <div class="library">${manuals.map((title,j)=>button("readBook:"+(i*3+j),sigil(8+j)+`<b>+${bookXP[j]} XP</b><small>${title} · ${g.books[j]}</small>`,"",g.books[j]?"":"disabled")).join("")}</div>`}
+    <div class="studyLinks">${button("scribe","Переплёт")}${button("growthSteps","Пороги роста")}</div>
+    <details><summary>Как получать опыт</summary><p>Книги и зелья применяются вручную. За бои и сбор AFK отряд наполняет зелья. Сейчас ${g.essence} из ${potionXP} XP до следующего. В башне есть готовые зелья и фрукты. Каждые 5 уровней дают ранг и учебник тактики.</p></details>
+    <h3>Тренировки за зелья</h3><small>В запасе · ${num(g.potions)}</small>
     ${attrNames.map((name,j)=>{
       const value=[f.force,f.life,f.skill][j],price=drillCost(g.drills[i][j]);
-      return `<div class="trainRow">${sigil([13,12,15][j])}<div><b>${name} · ${value}</b><small>${["Урон героя и турнир","Здоровье героя и турнир","Удар при розыгрыше"][j]}</small></div>${button("drill:"+(i*3+j),coin+num(price))}</div>`;
+      return `<div class="trainRow">${sigil([13,12,15][j])}<div><b>${name} · ${value}</b><small>${["Урон героя и турнир","Здоровье героя и турнир","Удар при розыгрыше"][j]}</small></div>${button("drill:"+(i*3+j),growthArt(1)+num(price),"",g.potions>=price?"":"disabled")}</div>`;
     }).join("")}
     <p>В отряде · +${(f.force*.35).toFixed(1)}% урона и +${(f.life*.2).toFixed(1)}% здоровья. При розыгрыше ещё ${f.skill}% атаки героя урона.</p>
-    `,"inspectAlly:"+i);
+    </section>`,"inspectAlly:"+i);
+  dialog.querySelector(".studyRoom").dataset.ally=i;
 }
-const drillCost=n=>60*(n+1)+5*n*n;
+function growthSteps(){
+  const i=Number(dialog.querySelector(".studyRoom")?.dataset.ally);
+  if(!s.company.copies[i])return;
+  const level=follower(s,i).level;
+  modal("Пороги роста",`<div class="breakPoint">${growthArt(0)}<b>Фрукты роста · ${num(s.growth.fruit)}</b></div>
+    <div class="stepsGrid">${Array.from({length:15},(_,k)=>20*(k+1+Math.max(0,Math.floor(level/20)-14))).map(n=>`<span class="${n<=level?"passed":n===nextBreak({level})?"current":""}">Ур. ${n}<b>${n<=level?"✓ ":""}${num(fruitCost(n))}</b></span>`).join("")}</div>
+    <p>После 300-го уровня каждые 20 уровней цена растёт на 5 000 фруктов.</p>`,"schoolDesk:"+i);
+}
+function drink(i,many=false){
+  const g=s.growth;
+  if(!s.company.copies[i]||g.pending[i]||!g.potions)return;
+  const missing=xpFloor(nextBreak(follower(s,i))-1)-g.xp[i];
+  const n=many?Math.min(g.potions,Math.ceil(missing/potionXP)):1;
+  g.potions-=n;study(s,i,n*potionXP);
+  update(()=>schoolDesk(i));
+}
+const drillCost=n=>1+Math.ceil(n*.4+n*n/60);
 function drill(code){
-  const i=Math.floor(code/3),j=code%3, row=s.growth.drills[i],cost=drillCost(row[j]);
-  if(!s.company.copies[i]||s.gold<cost)return warn("Не хватает золота");
-  s.gold-=cost;row[j]++;stay(()=>schoolDesk(i));
+  const i=Math.floor(code/3),j=code%3,g=s.growth;
+  if(!s.company.copies[i])return;
+  const row=g.drills[i],cost=drillCost(row[j]);
+  if(g.potions<cost)return;
+  g.potions-=cost;row[j]++;stay(()=>schoolDesk(i));
 }
 function readBook(code){
   const i=Math.floor(code/3),j=code%3;
-  if(!s.company.copies[i]||!s.growth.books[j])return;
+  if(!s.company.copies[i]||s.growth.pending[i]||!s.growth.books[j])return;
   s.growth.books[j]--;
   study(s,i,bookXP[j]);
   stay(()=>schoolDesk(i));
@@ -282,7 +347,8 @@ function arena(){
 }
 function idleExtras(state,minutes){
   const units=Math.floor((state.growth.minutes+minutes)/60);
-  return {units,lesson:minutes*(1+Math.floor(state.stage/20))*2};
+  const lesson=minutes*(1+Math.floor(state.stage/20))*2*state.company.team.length;
+  return {units,lesson,potions:Math.floor((state.growth.essence+lesson)/potionXP)};
 }
 function settleExtras(state,r){
   const g=state.growth;
@@ -291,7 +357,8 @@ function settleExtras(state,r){
   g.books[0]+=r.units;
   const v=state.vault;
   v.stock[0]+=r.seals;v.stock[2]+=3*r.units;v.stock[3+v.path]+=r.units;
-  for(const id of state.company.team){study(state,id,r.lesson);state.company.shards[id]+=r.units}
+  bottleXP(state,r.lesson);
+  for(const id of state.company.team)state.company.shards[id]+=r.units;
   countJob(state,1,r.minutes);
 }
 function sweepOffer(n){
@@ -311,9 +378,9 @@ function sweep(code){
   for(let i=0;i<count;i++){
     s.gold+=stageGold(n,s.stage);addXP(s,battleXP(s,n));
     if(loot(s,n))items++;
-    for(const id of s.company.team)study(s,id,combatStudy(s,10));
   }
-  update(()=>modal("Рейд завершён",`<h3>${count} побед · ${coin} ${num(stageGold(n,s.stage)*count)}</h3><p>Опыт героя +${num(battleXP(s,n)*count)} · уровни +${s.level-level}. Спутники +${count*combatStudy(s,10)} XP. В рюкзаке новых вещей · ${items}. Металл +${s.bag.metal-before}.</p>${button("bag","Рюкзак","primary")}${sweepOffer(n)}`,"story"));
+  const potions=bottleXP(s,count*s.company.team.length*combatStudy(s,10));
+  update(()=>modal("Рейд завершён",`<h3>${count} побед · ${coin} ${num(stageGold(n,s.stage)*count)}</h3><p>Опыт героя +${num(battleXP(s,n)*count)} · уровни +${s.level-level}. Зелья опыта ×${potions}. В рюкзаке новых вещей · ${items}. Металл +${s.bag.metal-before}.</p>${button("bag","Рюкзак","primary")}${sweepOffer(n)}`,"story"));
 }
 const today=()=>Math.floor(Date.now()/86400000);
 function logFight(f,win){
@@ -349,13 +416,13 @@ function errands(id){
   if(e){
     const left=Math.max(0,Math.ceil((e.until-Date.now())/60000));
     return modal("Поручение",`<div class="pupil">${face(e.id)}<b>${allies[e.id][0]} · ${jobs[e.route][0]}</b></div>
-      <p>Осталось минут · ${left}. Награда · ${manuals[e.route]} и ${bookXP[e.route]} XP · Осколки ×${jobShards[e.route]}.</p>
+      <p>Осталось минут · ${left}. Награда · ${manuals[e.route]} ×2 · Осколки ×${jobShards[e.route]}.</p>
       ${button(left?"errands":"retrieve",left?"Проверить":"Забрать","primary")}`,"company");
   }
   modal("Поручения",courier<0?"<p>Сначала призовите спутника.</p>":`<p>Выберите спутника. Поручение идёт в реальном времени, карта остаётся в бою. Активно одно задание.</p>
     <div class="agentList">${allies.map(([name],i)=>c.copies[i]?button("errands:"+i,face(i)+name,courier===i?"on":""):"").join("")}</div>
     <h3>${allies[courier][0]}</h3>
-    ${jobs.map(([name,time,j])=>button("sendScout:"+(courier*3+j),sigil(8+j)+`<span>${name} · ${time} мин<small>${manuals[j]} · +${bookXP[j]} XP · Осколки ×${jobShards[j]}</small></span>`,"trooper")).join("")}`,"company");
+    ${jobs.map(([name,time,j])=>button("sendScout:"+(courier*3+j),sigil(8+j)+`<span>${name} · ${time} мин<small>${manuals[j]} ×2 · Осколки ×${jobShards[j]}</small></span>`,"trooper")).join("")}`,"company");
 }
 function sendScout(code){
   const id=Math.floor(code/3),route=code%3;
@@ -366,11 +433,17 @@ function sendScout(code){
 function retrieve(){
   const g=s.growth,e=g.errand;
   if(!e||Date.now()<e.until)return;
-  s.company.shards[e.id]+=jobShards[e.route];g.books[e.route]++;study(s,e.id,bookXP[e.route]);g.errand=null;
+  s.company.shards[e.id]+=jobShards[e.route];g.books[e.route]+=2;g.errand=null;
   update(()=>schoolDesk(e.id));
 }
+function choosePupil(){
+  const ids=s.company.copies.flatMap((n,i)=>n?[i]:[]);
+  if(!ids.length)return company();
+  modal("Выбор спутника",ids.map(i=>button("schoolDesk:"+i,face(i)+"<span>"+allies[i][0]+" · Ур. "+follower(s,i).level+(s.growth.pending[i]?" · Рост":"")+"</span>"+icon("chevron-right"),"trooper")).join(""),"supplies");
+}
 const growthActions={
-  training,skills,reports,sweep,errands,sendScout,retrieve,schoolDesk,bindBooks,scribe,readBook,drill,ascend,shardTrade,
+  choosePupil,
+  drink,drinkMax:i=>drink(i,true),growAlly,growthSteps,training,skills,reports,sweep,errands,sendScout,retrieve,schoolDesk,bindBooks,scribe,readBook,drill,ascend,shardTrade,
   bulk:code=>{batchSize=code%100;stay([training,()=>showHero(openSlot),skills][Math.floor(code/100)])},
   trainHero:i=>buyRank("hero",i,training),trainSlot:i=>i===openSlot&&buyRank("slots",i,()=>showHero(i)),
   trainArt:i=>trainBook("arts",i),learn:i=>trainBook("skills",i),

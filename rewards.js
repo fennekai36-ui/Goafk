@@ -132,7 +132,7 @@ function openGift(code){
    const before=s.level,r=grantScroll(lootHours[i-5]);
    for(let j=1;j<n;j++){
      const next=grantScroll(lootHours[i-5]);
-     for(const key of ["minutes","units","seals","gold","xp","metal","lesson"])r[key]+=next[key];
+     for(const key of ["minutes","units","seals","gold","xp","metal","lesson","potions"])r[key]+=next[key];
      r.rare.books+=next.rare.books;r.rare.dust+=next.rare.dust;
      r.jewels.drops.push(...next.jewels.drops);
    }

@@ -324,10 +324,9 @@ function settleWar(b){
  w.dust+=dust;w.cores+=cores;
  if(seals)grantSeals(s.company,seals);
  const trained=b.us.filter(u=>s.company.copies[u.i]);
- xp=combatStudy(s,xp);
- if(xp)for(const u of trained)study(s,u.i,xp);
+ const potions=combatPotions(s,xp,trained.length);
  w.battle=null;
- return {dust,cores,seals,xp:trained.length?xp:0};
+ return {dust,cores,seals,potions};
 }
 
 function warLine(){
@@ -402,7 +401,7 @@ function warHub(raid){
  }else{
    const foes=warEnemies(w.stage);
    top=`<div class="warBanner">${titanArt(7)}<div><small>ЛИГА ПЯТИ · БОЙ ${w.stage+1}</small><h3>${["Дозор","Чёрный штандарт","Армада","Сыны песка","Северный легион"][w.stage%5]}</h3>
-   <b>${4+Math.floor(w.stage/5)} пыли · ${25+5*(w.stage+1)} XP</b></div></div>
+   <b>${4+Math.floor(w.stage/5)} пыли · ${combatStudy(s,25+5*(w.stage+1))} XP в зелья за бойца</b></div></div>
    <div class="scoutLine">${foes.map((u,j)=>button("warScout:"+j,face(u.i)+"<small>"+allies[u.i][0]+"</small>")).join("")}</div>`;
  }
  modal(raid?"Разлом":"Арена",warTabs(raid)+`<section class="warPanel">${top}${warSetup(raid?id:-1)}</section>`,"realm");
@@ -482,13 +481,13 @@ function warResult(b){
  stopWar();
  if(s.war.battle!==b)return;
  const before=beforeLoot();
- const {dust,cores,seals,xp}=settleWar(b);
+ const {dust,cores,seals,potions}=settleWar(b);
  queueMicrotask(()=>receivedLoot(before));
- if(b.boss<0)return leagueResult(b,dust,seals,xp);
+ if(b.boss<0)return leagueResult(b,dust,seals,potions);
  const raid=b.boss>=0;
  update(()=>modal(raid?"Урон · "+num(warTotal(b)):living(b.foes).length?"Отступление":"Победа",
  `<div class="warStock">${heirArt(46)} +${dust} ${heirArt(47)} +${cores} ${icon("sparkles")} +${seals}</div>
- <p>${b.turn} раундов · ${xp?"Каждому призванному бойцу +"+xp+" XP":"Без опыта"}${raid?" · За день "+num(s.war.day.total):""}</p>
+ <p>${b.turn} раундов · Зелья опыта ×${potions}${raid?" · За день "+num(s.war.day.total):""}</p>
  <small>Урон · лечение · особые приёмы</small>
  ${b.us.map(u=>button("heirloom:"+u.i,face(u.i)+`<span>${warName(u)}<small>${num(u.dealt)} · ${num(u.aid)} · ${u.casts}</small></span>`+heirArt(u.i),"heirLink")).join("")}
  ${button(warBack(raid),raid?"К разлому":"К строю","primary")}`,warBack(raid)));

@@ -95,6 +95,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     check('dialog.querySelector(".gallery strong").textContent==="Руна"')
     click('schoolDesk:0')
     click('readBook:1')
+    p.evaluate('s.growth.potions=1')
     click('drill:0')
     click('inspectAlly:0')
     click('ascend:0')
@@ -110,7 +111,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     click('errands')
     click('retrieve')
     click('close')
-    check('s.growth.xp[0]===350 && s.growth.books[1]===1 && !s.growth.errand')
+    check('s.growth.xp[0]===300 && s.growth.books[1]===1 && !s.growth.errand')
     p.evaluate("""() => {
       const verify=(ok,msg)=>{if(!ok)throw Error(msg)}
       const roundtrip=()=>parseSave(JSON.stringify(s))
@@ -129,7 +130,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
       verify(trainingStats(s,0)===5+160+60,'resonance')
       s.idle=0
       const amount=collectIdle(s,180*60000)
-      verify(amount.units===3 && s.growth.tickets===5 && s.growth.xp[0]===350+amount.lesson,'idle')
+      verify(amount.units===3 && s.growth.tickets===5 && s.growth.xp[0]===300 && s.growth.potions>=amount.potions,'idle')
       verify(!collectIdle(s,180*60000).minutes,'double collection')
       const before=s.stage
       sweep(1)
@@ -808,7 +809,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
       const b=w.battle
       while(!warRound(b)){}
       warResult(b)
-      verify(w.stage===1&&s.growth.xp[45]>0,'league victory')
+      verify(w.stage===1&&s.growth.xp[45]===0 && (s.growth.potions||s.growth.essence),'league victory')
       const broken=roundtrip()
       broken.war.sets[0][0]=3
       let rejected=false

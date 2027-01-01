@@ -4297,3 +4297,71 @@ button.resetProgress{color:#ffb5a0;border-color:#cf7d6770;background:linear-grad
 .restartWarning label{display:flex;align-items:center;gap:10px;font-size:14px;margin:18px 0}
 .restartWarning input{width:22px;height:22px;flex:none;accent-color:#b44d35}
 .restartWarning .resetProgress{width:auto;margin:0}
+.growthArt{display:inline-block;width:42px;aspect-ratio:1;flex:none;vertical-align:middle;background:center/contain no-repeat}
+.growthArt.fruit{background-image:url(art/ascent-0.webp)}
+.growthArt.xpFlask{background-image:url(art/ascent-1.webp)}
+dialog:has(.ascent,.studyRoom){width:min(100vw,490px);max-width:100vw;max-height:100dvh;border-radius:8px}
+dialog:has(.ascent,.studyRoom) .modalHead{min-height:44px;padding:4px 10px}
+dialog:has(.ascent,.studyRoom) .modalHead h2{font-size:clamp(17px,5vw,22px)}
+.ascent{background:linear-gradient(#111c28,#07101c 60%,#0f2030);color:#e6d9bf}
+.spireSky{background:linear-gradient(0deg,#0b1521,transparent 28%),linear-gradient(90deg,#050d18cb,transparent 64%),url(art/ascent-hall.webp) center 30%/cover;height:clamp(180px,30dvh,310px);display:flex;flex-direction:column;justify-content:center;align-items:start;padding-left:6%;text-shadow:0 2px 6px #000}
+.spireSky small{color:#fbd193;font-size:13px}
+.spireSky h3{font:clamp(27px,8vw,39px) Book;margin:3px 0 8px;color:#fff0c9}
+.spireSky div{font-size:13px}
+.spireTrack{width:37%;height:5px;border-radius:4px;background:#061121;border:1px solid #d5ac6766;overflow:hidden;margin:6px 0 14px}
+.spireTrack i{display:block;height:100%;background:#ffcb6b}
+.spireShop{padding:5px 10px;min-height:36px;font-size:13px;gap:7px;background:#061322b8;color:#fbd48b}
+.spireBody{text-align:center;padding:0 5% 13px}
+.spireEnemy{display:flex;align-items:center;text-align:left;gap:10px}
+.spireEnemy .foe{width:clamp(60px,17vw,80px);aspect-ratio:1;border:1px solid #d7ae69;border-radius:50%;box-shadow:0 0 0 3px #162030,0 0 0 4px #b3975c70;flex:none}
+.spireEnemy h3{margin:0 0 5px;font:clamp(17px,5vw,22px) Book}
+.spireEnemy span{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-size:12px}
+.spireEnemy span:first-of-type .icon{color:#ff887a}
+.spireEnemy span+span{margin-left:5px;color:#f0d39a}
+.spireEnemy .tiny{margin-left:auto;color:#dfc587}
+.spireRule{margin:10px 0 4px;padding:4px;border:none;background:none;font-size:13px;color:#a6d9e7}
+.spireRule p{margin:5px}
+.spireRule summary{cursor:pointer}
+.spireBody small{font-size:11px;color:#b1bfcc}
+.spireBody .banSchool{display:block;color:#ffb391}
+.spireCaption{display:flex;align-items:center;gap:10px;font:17px Book;color:#efdba8;margin:10px 0 4px}
+.spireCaption:before,.spireCaption:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#ceac71)}
+.spireCaption:after{transform:rotate(180deg)}
+.spirePrizes{display:flex;justify-content:space-evenly;gap:2px;margin:6px auto 9px}
+.spirePrizes span{display:grid;justify-items:center;align-items:center;grid-template-rows:clamp(36px,11vw,49px) auto;gap:3px;font-size:12px}
+.spirePrizes .growthArt{width:clamp(37px,12vw,52px)}
+.spirePrizes :is(.gem,.coin,.icon){width:clamp(25px,8vw,35px);height:auto;aspect-ratio:1;color:#e5b263}
+.spireBody>.primary,.spireBody>.line{width:100%;min-height:48px;margin:2px auto}
+.spireMilestones,.spireBlitz,.spireBlitz div div,.spireMilestones span{display:flex;align-items:center;justify-content:space-evenly;gap:6px}
+.spireMilestones{font-size:12px;margin:9px auto 12px}
+.spireBlitz{border-top:1px solid #b98f5059;padding:10px 0 5px;text-align:left;justify-content:space-between}
+.spireBlitz b{font:17px Book;color:#fbd38b}
+.spireBlitz div div{font-size:12px;gap:4px;justify-content:start;flex-wrap:wrap}
+.spireBlitz button{color:#bdf7e4;font-size:14px;padding:9px;white-space:nowrap;background:linear-gradient(#1b5857,#0b252e);border-color:#67b8a8}
+.spireBlitz .growthArt,.studyRoom .trainRow .growthArt{width:26px}
+.spireBlitz .icon{color:#e5b263}
+.breakPoint,.xpDose,.studyLinks{display:flex;align-items:center;gap:7px;margin:9px 0}
+.breakPoint,.xpDose{padding:6px 0;font-size:14px;border-bottom:1px solid #bda6784a}
+.breakPoint div,.xpDose div,.studyLinks button{flex:1}
+.breakPoint small,.xpDose small{display:block;color:#b8d5dc;font-size:12px;margin:3px 0}
+.breakPoint b{color:#ffd78b}
+.xpDose b{color:#8ce5f0}
+dialog .body .studyRoom :is(.breakPoint,.xpDose,.studyLinks) button{min-width:0;width:auto;flex-basis:auto;white-space:nowrap;margin:0;font:600 13px Manrope;min-height:40px;padding:5px 9px}
+.studyRoom .library button{font-size:13px}
+.studyRoom .library small{line-height:1.25}
+.studyRoom p,.studyRoom details{font-size:13px}
+.studyRoom .trainRow button{gap:4px;padding:6px 9px}
+.stepsGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stepsGrid span{font-size:12px;padding:6px;color:#acbdcd}
+.stepsGrid b{display:block;color:#f9d189;font-size:15px}
+.stepsGrid .current{outline:1px solid #f3cf86;border-radius:6px;background:#a7823529}
+.stepsGrid .passed b{color:#7edbc5}
+@media(max-width:365px){
+  dialog:has(.studyRoom) .body{padding:9px 11px}
+  .spireBody{padding-inline:4%}
+  .spireEnemy{gap:7px}
+  .spireEnemy span+span{margin-left:0}
+  .spireSky{height:166px}
+  .spireBlitz button{font-size:12px}
+  .studyRoom .library .sigil{width:35px}
+}

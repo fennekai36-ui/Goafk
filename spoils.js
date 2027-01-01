@@ -15,7 +15,7 @@ function inventoryIndex(){
  put("wolf","Медный волк",innIcon(3),s.inn.tokens,2,6,"Жетон для покупки угощений в таверне.","Заказы таверны и игра «Пять волков»","innKitchen");
  put("gold","Золото",coin,s.gold,0,6,"Тренировка героя, кузница и усиление слотов.","Кампания, сундук AFK, онлайн","training");
  put("blue","Алмазы",gem,s.profile.diamonds,2,6,"Покупки за синие алмазы. Красные покрывают недостающую сумму.","Задания, календарь и онлайн","treasury");
- put("red","Красные алмазы",redGem,s.gifts.red,5,6,"Заменяют синие 1 к 1. Красную цену можно оплатить только красными.","Тестовое пополнение","treasury");
+ put("red","Красные алмазы",redGem,s.gifts.red,5,6,"Заменяют синие 1 к 1. Красную цену можно оплатить только красными.","Тестовое пополнение и каждый 25-й этаж башни","treasury");
  put("magicDust","Магическая пыль",dustArt,s.magicDust,3,6,"Три дополнительных свойства вещи и повторное зачарование.","Разбор снаряжения вручную или автоматически","enchantList");
  put("metal","Металл",treasureArt(10),s.bag.metal,1,6,"Материал для закалки и улучшения сундука.","Разбор экипировки и сундук AFK","forge");
  put("seal","Свиток призыва",campaignIcon(0),c.seals,3,6,"Один свиток даёт один призыв. Десять позволяют открыть сразу десять карт.","Главы, календарь, онлайн и сундук AFK","altar");
@@ -26,6 +26,8 @@ function inventoryIndex(){
   j<2?["Повышает уровень умений и приёмов героя.","Нужен для продвинутых уровней умений."][j]:j===2?"Развитие питомцев всех четырёх стезей.":"Ресурс питомцев стези «"+paths[j-3]+"».",
   j===1?"Все три задания смены и стражи глав":j<3?"Задания и сундук AFK":"Сундук AFK при выборе этой стези",j<2?"skills":j===2?"pets":"pets:"+(j-3)*5));
  talentBooks.forEach((name,j)=>put("tal"+j,name,talentArt(j),s.talentBooks[j],3,2,"Вместе с очками развивает таланты ветки «"+talentPaths[j]+"».","Выбранная ветка в сундуке AFK, академия и календарь","mastery:"+j*8));
+ put("potions","Зелье опыта",growthArt(1),s.growth.potions,2,4,"Даёт спутнику 50 опыта. Также расходуется на тренировки.","Башня испытаний, бои и сбор AFK","choosePupil");
+ put("fruit","Фрукт роста",growthArt(0),s.growth.fruit,4,4,"Открывает каждый 20-й уровень спутника после заполнения шкалы опыта.","Первое прохождение этажа и ежедневный блиц башни","choosePupil");
  manuals.forEach((name,j)=>put("xp"+j,name,sigil(8+j),s.growth.books[j],j+1,2,"Даёт спутнику "+num(bookXP[j])+" опыта.",["Сундук AFK и поручения","Поручения, переплёт и AFK","Переплёт, календарь и поручения"][j],"scribe"));
  denLoot().forEach(([name,n,pic,action],i)=>{
   const gear=i>=11&&!name.startsWith("Осколки");
@@ -119,7 +121,7 @@ function arrangedGear(){
  return list;
 }
 function pocketItems(){
- const rows=[...inventoryIndex().values()].filter(r=>r.n>0||["book","codex","food","gold","blue","red","seal","ticket","dust","core","metal","tal0","tal1","tal2","xp0","xp1","xp2"].includes(r.id));
+ const rows=[...inventoryIndex().values()].filter(r=>r.n>0||["book","codex","food","gold","blue","red","seal","ticket","dust","core","metal","tal0","tal1","tal2","xp0","xp1","xp2","fruit","potions"].includes(r.id));
  return rows.sort((a,b)=>[a.group-b.group,b.rank-a.rank,b.n-a.n,Number(unseenLoot.has(b.id))-Number(unseenLoot.has(a.id))][stashOrder]);
 }
 function supplies(){
