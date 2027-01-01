@@ -6,7 +6,7 @@ source=Path(__file__).with_suffix('.js').read_text()
 runs={}
 scenarios={'base':{},'once':{'visits':1},'p99':{'pack':0},'p499':{'pack':2},'p999':{'pack':3},
            'active':{'online':120},'proposal':{'proposal':True}}
-scenarios.update({part:{'omit':part} for part in ('slots','pet','skills','raids','gems','chest','talents','hero','drills','party')})
+scenarios.update({part:{'omit':part} for part in ('slots','pet','skills','raids','gems','talents','hero','drills','party')})
 scenarios['scaling']={'proposal':'scaling'}
 if os.getenv('SIM_ONLY'):
     scenarios={key:scenarios[key] for key in os.environ['SIM_ONLY'].split(',')}

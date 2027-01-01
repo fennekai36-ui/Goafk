@@ -817,7 +817,7 @@ function act(k, i) {
     skills,
     settings,resetProgress,startFresh,
     quests: tasks,
-    idle,chestLog,chestWorkshop,upgradeChest,
+    idle,chestLog,
     forge,
     help,
     node,

@@ -1,11 +1,23 @@
 function newChest(){
-  return {level:0,seed:Math.floor(Math.random()*4294967296)};
+  return {seed:Math.floor(Math.random()*4294967296)};
 }
-const chestLimit=state=>480+state.chest.level*30+afkBoost(state)[4]+(activePass(state,1)?240:0);
-const chestPrice=level=>({
-  gold:Math.ceil(5000*1.28**level),
-  metal:Math.ceil(250*1.28**level)
-});
+const chestLimit=state=>480+afkBoost(state)[4]+(activePass(state,1)?240:0);
+// Settle the old chest once, before discarding its upgrade history.
+function retireChestLevels(state,now=Date.now()){
+  const n=state.chest.level;
+  delete state.chest.level;
+  if(!Number.isSafeInteger(n)||n<=0||!Number.isSafeInteger(Math.ceil(5000*1.28**(n-1))))return;
+  const limit=chestLimit(state)+30*n;
+  const minutes=Math.min(limit,Math.floor((now-state.idle)/60000));
+  if(minutes>0){
+    applyIdleLoot(state,idleReward(state,now,minutes,n));
+    state.idle=minutes===limit?now:state.idle+minutes*60000;
+  }
+  for(let i=0;i<n;i++){
+    state.gold+=Math.ceil(5000*1.28**i);
+    state.bag.metal+=Math.ceil(250*1.28**i);
+  }
+}
 
 // Preview rolls without consuming them. Partial hours carry over with field notes.
 function chestFinds(state,minutes){
@@ -73,7 +85,6 @@ function idle(){
     <div class="afkScene">
       <i class="afkArt"></i>
       ${button("chestLog",icon("clock-3")+"Доход","afkLink")}
-      ${button("chestWorkshop","Ур. "+(s.chest.level+1)+icon("chevrons-up"),"afkLink",'aria-label="Улучшить сундук"')}
     </div>
     <div class="afkGauge"><span><strong id="afkTime"></strong> / ${chestTime(chestLimit(s)*60)}</span><b id="afkPercent"></b></div>
     <div class="afkBar"></div>
@@ -96,24 +107,4 @@ function chestLog(){
     <p>Раз в два часа · печать призыва, книга приёмов и ${talentBooks[s.studyPath].toLowerCase()}.</p>
     <h3>Редкие находки</h3><p>Каждый час есть шанс найти учебник тактики (3%) или звёздную пыль ×5 (10%). Неполные часы переносятся при сборе.</p>
     ${jewelIncome(r.jewels)}${button("north",dutyLabel(),"line")}</div>`,"idle");
-}
-function chestWorkshop(){
-  const n=s.chest.level,cost=chestPrice(n),limit=chestLimit(s)*60;
-  const funds=s.gold>=cost.gold&&s.bag.metal>=cost.metal;
-  modal("Улучшение сундука",`<div class="afkInfo">
-    <h3>Уровень ${n+1} → ${n+2}</h3>
-    <p>Вместимость · ${chestTime(limit)} → ${chestTime(limit+1800)}<br>
-    Золото и опыт героя · +${5*n}% → +${5*n+5}%</p>
-    ${Number.isSafeInteger(cost.gold)?`<p>${lootIcon(0)} ${num(s.gold)} / ${num(cost.gold)}<br>${lootIcon(2)} ${num(s.bag.metal)} / ${num(cost.metal)}</p>
-    <p>При улучшении накопленная добыча поступит в рюкзак по текущей ставке.</p>
-    ${button("upgradeChest",funds?"Улучшить":"Не хватает ресурсов","primary",funds?"":"disabled")}`:"Достигнут предел стоимости"}</div>`,"idle");
-}
-function upgradeChest(){
-  const {gold,metal}=chestPrice(s.chest.level);
-  if(!Number.isSafeInteger(gold)||s.gold<gold||s.bag.metal<metal)return;
-  const reward=collectIdle(s);
-  s.gold-=gold;s.bag.metal-=metal;
-  s.chest.level++;
-  update(idle);
-  notify(reward.minutes?receipt(reward):"Сундук улучшен");
 }

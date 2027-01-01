@@ -167,6 +167,7 @@ function migrate(state) {
   state.studyPath??=0;
   for (const it of [...state.bag.items, ...state.bag.equipped])
     if (it) discover(state, it);
+  retireChestLevels(state);
   return state;
 }
 function discover(state, it) {
@@ -295,8 +296,8 @@ function goldPerMinute(s) {
     (s.north.duty === 0 ? s.north.ranks[0] : 0);
 }
 
-function idleReward(s, now = Date.now(), scrollMinutes = 0) {
-  const minutes = scrollMinutes || Math.min(
+function idleReward(s, now = Date.now(), fixedMinutes = 0, legacyLevel = 0) {
+  const minutes = fixedMinutes || Math.min(
     chestLimit(s),
     Math.max(0, Math.floor((now - s.idle) / 60000)),
   );
@@ -308,8 +309,8 @@ function idleReward(s, now = Date.now(), scrollMinutes = 0) {
     minutes,
     seals: Math.floor((s.company.minutes+minutes)/120),
     rare: chestFinds(s,minutes),
-    gold: Math.floor(minutes * goldPerMinute(s) * 2 * (20+s.chest.level)/20*(100+boost[1])/100),
-    xp: Math.floor((minutes * (1 + s.stage * 0.17 + s.stage**2/130) + (duty === 2 ? bonus : 0)) * (20+s.chest.level)/20*(100+boost[2])/100),
+    gold: Math.floor(minutes * goldPerMinute(s) * 2 * (20+legacyLevel)/20*(100+boost[1])/100),
+    xp: Math.floor((minutes * (1 + s.stage * 0.17 + s.stage**2/130) + (duty === 2 ? bonus : 0)) * (20+legacyLevel)/20*(100+boost[2])/100),
     metal: Math.floor((Math.floor(mined / 10) + minutes*(1+Math.floor(s.stage/25)))*(100+boost[3])/100),
     ...idleExtras(s,minutes),
     jewels:jewelLoot(s,minutes),
@@ -501,8 +502,8 @@ function parseSave(raw) {
   if(data.vault!==undefined)state.vault=readVault(data.vault,check,integer);
   if(data.growth) state.growth=readGrowth(data.growth,check,integer);
   if(data.chest!==undefined){
-    const level=integer(data.chest.level);
-    check(level===0||Number.isSafeInteger(chestPrice(level-1).gold));
+    const level=integer(data.chest.level??0);
+    check(level===0||Number.isSafeInteger(Math.ceil(5000*1.28**(level-1))));
     state.chest={level,seed:integer(data.chest.seed,0xffffffff)};
   }else state.chest=newChest();
   if(data.jewels!==undefined)state.jewels=readJewels(data.jewels,state,check,integer);

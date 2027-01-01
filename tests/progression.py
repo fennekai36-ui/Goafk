@@ -884,12 +884,13 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     click('chestLog')
     check('dialog.querySelectorAll("tbody tr").length===8')
     click('idle')
-    click('chestWorkshop')
+    check('!dialog.querySelector("[data-a=chestWorkshop]")')
     p.evaluate('window.preview=idleReward(s)')
-    click('upgradeChest')
-    check('s.chest.level===1 && idleReward(s).minutes===0 && s.gold===5000+preview.gold && s.bag.metal===250+preview.metal')
+    click('collect')
+    click('idle')
+    check('idleReward(s).minutes===0 && s.gold===10000+preview.gold && s.bag.metal===500+preview.metal')
     check('s.war.dust===preview.rare.dust && s.chest.seed===preview.rare.seed && s.growth.books[1]===1+preview.rare.books')
-    check('chestLimit(parseSave(JSON.stringify(s)))===510 && idleReward(s,s.idle+600*60000).minutes===510')
+    check('chestLimit(parseSave(JSON.stringify(s)))===480 && idleReward(s,s.idle+600*60000).minutes===480')
     check('document.querySelector("[data-a=collect]").disabled')
     # Sanctuary. Exercise legacy import, families, upgrades and one-time rewards.
     p.evaluate("""() => {

@@ -149,7 +149,7 @@ function transcribe(code){
   update(()=>venue(3));celebrate(talentBooks[k]+" ×"+(1+n));
 }
 function guildHall(){
-  return `<h3>Гильдия · Ур. ${s.guild}</h3><p>Доход гильдии · +${s.guild*6*(20+s.chest.level)} золота в час. Расширение здания приносит ещё ${50*s.capital.districts[4]} золота за этаж башни.</p>`+
+  return `<h3>Гильдия · Ур. ${s.guild}</h3><p>Доход гильдии · +${s.guild*120} золота в час. Расширение здания приносит ещё ${50*s.capital.districts[4]} золота за этаж башни.</p>`+
     button("guild:1","Повысить доход "+gem+guildCost(),"line")+button("tower","Башня испытаний","line")+
     button("journey","Поход","line")+button("errands","Поручения","line");
 }

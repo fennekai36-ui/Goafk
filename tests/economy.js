@@ -74,11 +74,6 @@
      if(id===undefined)break;
      invest(id);
    }
-   while(omit!=="chest"&&s.chest.level<25){
-     const cost=chestPrice(s.chest.level);
-     if(cost.gold>s.gold*.45||cost.metal>s.bag.metal)break;
-     upgradeChest();
-   }
    while(omit!=="slots"){
      const i=g.slots.indexOf(Math.min(...g.slots));
      if(priceOf("slots",i)>s.bag.metal)break;
@@ -166,7 +161,7 @@
          return +((stats(x).power/a.power-1)*100).toFixed(3);
        };
        rows.push({chapter:loc.chapter+1,hours:session*24/visits,level:s.level,entry,waits,losses,turns:fight.turn+1,
-         chest:s.chest.level,hero:g.hero[0],slot:Math.min(...g.slots),skill:s.skills[0],rare:s.vault.stock[0],epic:s.vault.stock[1],
+         hero:g.hero[0],slot:Math.min(...g.slots),skill:s.skills[0],rare:s.vault.stock[0],epic:s.vault.stock[1],
          pet:s.vault.levels[0],ally:c.team.length?follower(s,c.team[0]).level:0,stars:c.copies[c.team[0]]||0,power:a.power,atk:a.attack,hp:a.health,
          forge:value(x=>x.forge++),strength:value(x=>x.growth.hero[0]++),
          blade:value(x=>x.skills[0]++),slotGain:value(x=>x.growth.slots[8]++),
