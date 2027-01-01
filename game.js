@@ -355,17 +355,32 @@ function start(n, arena = 0, trip = null, echo=false, towerEnemyData=null) {
     paused: document.hidden,
     done: false,
   };
+  Object.assign(fight,{initialHP:fight.hp,spentHP:0,crits:0,absorbed:0,breakdown:Array(10).fill(0)});
   command(fight);
   fight.barrier+=Math.ceil(a.health*talentRatio(s,10));
+  $(".powerRise")?.remove();
   document.body.classList.add("fighting");
   skyFor(trip ? tripRegion(trip) : arena ? -1 : locate(n).chapter);
   if(fight.tower)$("#sky").className="towerSky zone"+e.zone;
   stage.innerHTML = `<section class="battle">
  <div class="row">${tiny("leave", "x", "Отступить")}<strong>${e.primal?"Первозверь · "+(e.depth+1):fight.tower?"Башня · этаж "+e.floor:trip ? tripTitle(trip) : echo?"Эхо стражей":arena ? "Арена" : chapters[locate(n).chapter].name+" · "+(locate(n).index+1)+"/"+locate(n).length}</strong>${tiny("pause", "pause", "Пауза")}</div>
- <div class="duel">${s.inn.left?`<span class="innBattle" title="${innFood[s.inn.meal-1][1]}">${innIcon(s.inn.meal-1)}${s.inn.left}</span>`:""}
- ${[s.profile.nickname, e.name].map((name, i) => `<div class="fighter" id="f${i}"><div class="photo ${i ? "foe" : ""}" style="${i ? portraitFor(e) : "background-image:url(" + portrait() + ")"}">${!i&&s.vault.active>=0?`<span class="petBadge" title="${petNames[s.vault.active]}">${petFace(s.vault.active)}<small></small></span>`:""}</div><h3>${esc(name)}</h3><div class="meter"><i></i><b></b></div></div>`).join('<span class="vs">' + icon("swords") + "</span>")}
- </div><div class="intent"></div><div class="trait">${traits[e.id][0]} · ${traits[e.id][1]}${condition(e)}</div><div id="combatLog" role="status"></div>
- ${s.company.team.length ? `<div class="effects" role="status"></div><div class="hand">${hand()}</div>` : ""}
+ <div class="duel">
+   <div id="f1" class="fighter">
+     <div class="photo foe" style="${portraitFor(e)}"></div>
+     <div class="enemyVitals"><h3>${e.boss?icon("flame"):""}${esc(e.name)}</h3><div class="meter"><i></i><b></b></div></div>
+     <div class="afflictions"></div>
+     <div class="intent"></div>
+   </div>
+   <details class="battleInfo"><summary>${icon("circle-help")} ${traits[e.id][0]}${e.law==null?"":" · "+laws[e.law][0]}</summary>
+   <p>${traits[e.id][1]}${e.law==null?"":"<br>"+laws[e.law][1]}</p></details>
+ </div>
+ <div id="f0" class="fighter">
+   <div class="photo" style="background-image:url(${portrait()})">${s.vault.active>=0?`<span class="petBadge" title="${petNames[s.vault.active]}">${petFace(s.vault.active)}<small></small></span>`:""}</div>
+   <div class="heroVitals"><h3>${esc(s.profile.nickname)} <small>Ур. ${s.level}</small></h3><div class="meter"><i></i><b></b></div></div>
+ </div>
+ <div class="effects"></div>
+ <div id="combatLog" role="status"></div>
+ ${s.company.team.length?`<div class="hand">${hand()}</div>`:""}
  <div class="controls">${button("speed", s.speed + "×")}${button("strike", icon("sword") + "Раскол", "primary")}${button("guard", icon("shield") + "Защита")}${button("auto", "Авто")}</div></section>`;
   renderFight("Бой начался");
   schedule();
@@ -377,6 +392,7 @@ function schedule() {
 function renderFight(msg) {
   const f = fight;
   renderHand(f);
+  battleStatus(f);
   const marker=$(".petBadge small");
   if(marker)showPetStatus(marker,f);
   [f.hp, f.enemy].forEach((value, i) => {
@@ -410,51 +426,89 @@ function renderFight(msg) {
   $(".intent").classList.toggle("danger", heavy && !f.shield);
   $("#f0").classList.toggle("guarded", f.shield);
 
+  $(".battle").classList.toggle("duelPaused",f.paused);
   $("#combatLog").innerHTML = f.paused
     ? "Пауза"
-    : (f.talentLog?f.talentLog+" · ":"")+(f.petLog?f.petLog+" · ":"")+msg + (heavy ? "<strong>Следующий удар усилен!</strong>" : "");
+    : [f.cast,f.talentLog,f.petLog,msg].filter(Boolean).join(" · ");
   for (const [key, text, cd] of [
     ["strike", moveset[s.growth.equip[0]][0], f.charge],
     ["guard", moveset[s.growth.equip[1]][0], f.guard],
   ]) {
     const el = $("[data-a=" + key + "]");
     el.disabled = cd > 0 || f.paused;
-    el.innerHTML =
-      icon(key === "guard" ? "shield" : "sword") +
-      text +
-      (cd ? " · " + cd : "");
+    const id=s.growth.equip[key==="strike"?0:1],duration=moveset[id][1];
+    el.style.setProperty("--ready",Math.max(0,100-100*cd/duration)+"%");
+    el.innerHTML=sigil(id)+"<span>"+text+"<small>"+(cd?"Ходов · "+cd:"Готово")+"</small></span>";
   }
   $("[data-a=auto]").classList.toggle("on", s.auto);
   $("[data-a=pause]").innerHTML = icon(f.paused ? "play" : "pause");
   $("[data-a=speed]").textContent = s.speed + "×";
 }
-function hit(i, n, critical = false) {
-  const hpKey=i?"enemy":"hp";
-  n=Math.min(n,fight[hpKey]);
-  fight[hpKey]-=n;
-  const key=i?"dealt":"received"; fight[key]=(fight[key]||0)+n;
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const target = $("#f" + i + " .photo");
-    target.animate(
-      [
-        {
-          filter: "brightness(1.7)",
-          transform: "translateX(" + (i ? 4 : -4) + "px)",
-        },
-        { filter: "none", transform: "none" },
-      ],
-      { duration: 240 },
-    );
-    const flash = document.createElement("i");
-    flash.className = i === 0 && fight.shield ? "ward" : "slash";
-    target.append(flash);
-    setTimeout(() => flash.remove(), 400);
+function battleStatus(f){
+  const badge=(label,kind="")=>`<span class="${kind}">${label}</span>`;
+  $(".afflictions").innerHTML=[
+    f.burn&&badge("Пламя "+f.burn,"fire"),f.poison&&badge("Яд "+f.poison,"venom"),
+    f.freeze&&badge("Лёд "+f.freeze,"ice"),f.mark&&badge("Метка"),
+    f.blizzard&&badge(f.blizzard.cold===3?"Раскол готов":"Холод "+f.blizzard.cold+"/3","ice"),
+    f.fracture&&badge("Разлом "+f.fracture)
+  ].filter(Boolean).join("");
+  $(".effects").innerHTML=[
+    s.inn.left&&badge(innIcon(s.inn.meal-1)+innFood[s.inn.meal-1][1]+" · "+s.inn.left),
+    f.shield&&badge("Щит","ice"),f.barrier&&badge("Барьер "+num(f.barrier),"ice"),
+    f.reflect&&badge("Отражение"),f.parry&&badge("Парирование"),f.regen&&badge("Корни "+f.regen,"venom"),
+    f.chain&&badge("Цепь "+f.chain),f.vow&&badge("Обет"),f.ember&&badge("Возрождение")
+  ].filter(Boolean).join("");
+}
+function duelImpact(i,n,critical,source,tint,element){
+  const target=$("#f"+i), reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const color=tint||(critical?"#ffd055":i?"#fff0c8":"#ff8b76");
+  const el=document.createElement("span");
+  el.className="impactNumber"+(critical?" critical":"");
+  el.style.color=color;
+  el.textContent=(critical?"Крит! ":"")+"−"+num(n);
+  const lane=target.querySelector(".impactNumber")?Number(target.dataset.lane||0):0;
+  target.dataset.lane=String((lane+1)%6);
+  el.style.left=i?(critical?"50%":lane%2?"74%":"26%"):"73%";
+  el.style.setProperty("--lane",critical?1:Math.floor(lane/2));
+  target.append(el);
+  const ms=Math.max(235,840/s.speed);
+  setTimeout(()=>el.remove(),ms);
+  if(reduced)return;
+  el.animate([{opacity:0,translate:"0 8px"},{opacity:1,offset:.12},{opacity:1,offset:.68},{opacity:0,translate:"0 -32px"}],{duration:ms});
+  const photo=target.querySelector(".photo");
+  photo.animate([{filter:"brightness(1.6)",translate:(i?4:-4)+"px 0"},{filter:"brightness(1)",translate:"0 0"}],{duration:ms*.34});
+  const fx=document.createElement("i");
+  fx.className="impactFx";
+  fx.style.color=color;
+  target.append(fx);
+  const angle=i?(source===2?-85:source===3?75:source===4?110:lane%2?34:-34):27;
+  fx.animate([{rotate:angle+"deg",scale:"0 1"},{rotate:angle+"deg",scale:"1 1",offset:.32},{rotate:angle+"deg",scale:"1 0",opacity:0}],{duration:ms*.63}).onfinish=()=>fx.remove();
+  for(let j=0;j<8;j++){
+    const spark=document.createElement("i");
+    spark.className="impactSpark element"+element;
+    spark.style.color=color;
+    target.append(spark);
+    const a=j*Math.PI/4+source, r=(i?68:22)*(1+j%3*.45);
+    const x=Math.cos(a)*r,y=Math.sin(a)*r;
+    const path=element===2?[{translate:x+"px 45px",scale:.3},{opacity:1},{translate:x*.65+"px "+(-r)+"px",scale:1.6,opacity:0}]:
+      element===3?[{translate:x+"px "+y+"px",scale:.3},{scale:1.3},{translate:x+"px "+(y-48)+"px",opacity:0}]:
+      element===4?[{translate:x+"px "+(y-80)+"px",rotate:"25deg"},{translate:x*.4+"px "+y*.4+"px",rotate:"25deg",opacity:0}]:
+      [{opacity:1},{translate:x+"px "+(y+15)+"px",opacity:0}];
+    spark.animate(path,{duration:ms*.72,easing:"ease-out"}).onfinish=()=>spark.remove();
   }
-  const el = document.createElement("span");
-  el.className = "damage";
-  el.textContent = "−" + n + (critical ? "!" : "");
-  $("#f" + i).append(el);
-  setTimeout(() => el.remove(), 770);
+}
+// Damage buckets match the order of the saved battle breakdown.
+function hit(i,n,critical=false,source=0,tint="",element=source){
+  const f=fight,key=i?"enemy":"hp";
+  n=Math.min(n,f[key]);
+  if(!n)return;
+  f[key]-=n;
+  if(i){
+    f.dealt=(f.dealt||0)+n;
+    f.breakdown[source]+=n;
+    if(critical)f.crits++;
+  }else f.received=(f.received||0)+n;
+  duelImpact(i,n,critical,source,tint,element);
 }
 function tick() {
   const f = fight;
@@ -508,7 +562,10 @@ function tick() {
     f.barrier += Math.max(0,total-f.a.health);
     f.hp = Math.min(total,f.a.health);
   }
-  hit(1, dmg + fire + venom + shatter, crit);
+  hit(1,dmg,crit);
+  if(fire)hit(1,fire,false,2,"#ff9042");
+  if(venom)hit(1,venom,false,3,"#a4f568");
+  if(shatter)hit(1,shatter,false,4,"#83eaff");
   sound(95, 0.15, "triangle");
   if (!f.enemy) return finish(true);
   if(heavy)f.hp=Math.min(f.a.health,f.hp+Math.ceil(f.a.health*talentRatio(s,14)));
@@ -546,14 +603,14 @@ function tick() {
     taken=0;
     const riposte=Math.ceil(f.a.attack*(heavy?3:1.2));
     if(awakened(10)) f.mark=true;
-    hit(1,riposte,true);
+    hit(1,riposte,false,5);
     f.cast="Парирование · "+riposte;
     if(!f.enemy) return finish(true);
   } else if (f.reflect) {
     f.reflect = false;
     taken = 0;
     const reflected = Math.ceil(f.e.attack * multiplier);
-    hit(1,reflected,true);
+    hit(1,reflected,false,5);
     f.cast = "Отражено · " + reflected;
     if (!f.enemy) return finish(true);
   }
@@ -564,9 +621,11 @@ function tick() {
   taken=packDefend(f,taken,heavy);
   if(!f.enemy)return finish(true);
   const absorbed = Math.min(taken,f.barrier);
+  f.absorbed+=absorbed;
   f.barrier -= absorbed;
   taken -= absorbed;
   if (taken) hit(0, taken);
+  if(absorbed)f.cast=(f.cast?f.cast+" · ":"")+"Барьер −"+num(absorbed);
   if (!f.hp && f.vow) {
     f.vow = false;
     f.hp = Math.ceil(f.a.health / 4);
@@ -579,7 +638,7 @@ function tick() {
   revivePhoenix(f);
   if(!f.hp&&f.ember){f.hp=Math.ceil(f.a.health*f.ember);f.ember=0;f.cast="Возрождение феникса"}
   if(f.hp&&taken&&s.mastery[11]){
-    hit(1,Math.ceil(f.a.attack*talentRatio(s,11)));
+    hit(1,Math.ceil(f.a.attack*talentRatio(s,11)),false,5);
     if(!f.enemy)return finish(true);
   }
   f.shield = false;
@@ -588,7 +647,7 @@ function tick() {
   f.charge = Math.max(0, f.charge - 1);
   if (!f.hp) return finish(false);
   renderFight(
-    (crit ? "Критический удар! " : "Урон ") + (dmg+fire+venom) + " · Получено " + taken,
+    (crit && dmg ? "Критический удар! " : "Урон ") + (dmg+fire+venom+shatter) + " · Получено " + taken,
   );
 }
 function finish(win) {
@@ -598,13 +657,17 @@ function finish(win) {
   f.done = true;
   logFight(f,win);
   if(win)innWin();
-  if(f.e.primal)return trackLoot(()=>finishPrimal(f,win));
+  function resolveSideBattle(action){
+    trackLoot(action);
+    if(dialog.open)dialog.querySelector(".body")?.insertAdjacentHTML("afterbegin",battleReport(s.growth.reports[0]));
+  }
+  if(f.e.primal)return resolveSideBattle(()=>finishPrimal(f,win));
   if (win) earnBond(s.company.team,1);
   if (win && !f.arena) s.kills[f.e.id]++;
   if(win)recordPatron(f);
-  if(f.tower)return trackLoot(()=>finishTower(f,win));
-  if(f.isEcho)return trackLoot(()=>finishEcho(win));
-  if (f.trip) return trackLoot(()=>finishJourney(f, win));
+  if(f.tower)return resolveSideBattle(()=>finishTower(f,win));
+  if(f.isEcho)return resolveSideBattle(()=>finishEcho(win));
+  if (f.trip) return resolveSideBattle(()=>finishJourney(f, win));
   const fresh = f.n === s.stage && !f.arena;
   const unlocked = win && fresh && outposts.find(o => o.stage === s.stage + 1);
   const end = fresh && locate(f.n).boss;
@@ -632,10 +695,17 @@ function finish(win) {
  }
  ${end&&win&&s.level<nextLevel?"<p>Следующая глава откроется на уровне "+nextLevel+"</p>":""}
  ${end&&win&&pendingChapters().length?button("chapterGifts",campaignIcon(0)+"Свитки за главы","claimBanner"):""}
+ ${battleReport(s.growth.reports[0])}
  ${button(again, win ? (chain ? "Далее через 3 с" : f.arena ? "На арену" : fresh ? "Продолжить" : "К главам") : "Ещё раз", "primary")}
  <div class="actions">${button("home", "В лагерь")}${button("resultBag", "Рюкзак")}${button("report","Отчёт")}</div></section>`;
   if(win)receivedLoot(before,!chain);
-  if (chain) repeatTimer = setTimeout(() => start(s.stage), 3000);
+  if (chain){
+    repeatTimer = setTimeout(() => start(s.stage), 3000);
+    $(".battleReport").addEventListener("toggle",()=>{
+      clearTimeout(repeatTimer);
+      $('[data-a="next"]').textContent="Продолжить";
+    },{once:true});
+  }
 }
 function leave() {
   clearInterval(loop);

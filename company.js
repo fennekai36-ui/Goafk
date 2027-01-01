@@ -259,11 +259,6 @@ function renderHand(f) {
     b.disabled = f.used.has(i) || f.paused || (i===12 && f.echo==null);
     b.querySelector("small").textContent = f.used.has(i) ? "Сыграно" : allies[i][1];
   }
-  $(".effects").textContent = [f.cast, f.mark && "Метка", f.reflect && "Отражение",
-    f.blizzard && (f.blizzard.cold===3?"Раскол готов":"Холод "+f.blizzard.cold+"/3"),
-    f.barrier && "Барьер "+f.barrier, f.burn && "Огонь "+f.burn, f.freeze && "Лёд "+f.freeze,
-    f.parry && "Парирование", f.poison && "Яд "+f.poison, f.regen && "Корни "+f.regen,
-    f.chain && "Цепь "+f.chain, f.vow && "Обет"].filter(Boolean).join(" · ");
 }
 function awakened(i) { return s.company.copies[i]>=3; }
 function playAlly(i) {
@@ -305,7 +300,7 @@ function playAlly(i) {
     case 7: f.vow=true; break;
     case 8: {
       const cost=Math.floor(f.hp/2);
-      f.hp-=cost;
+      f.hp-=cost;f.spentHP+=cost;
       if(plus) f.barrier+=cost;
       damage=a*3;
       break;
@@ -356,10 +351,11 @@ function playAlly(i) {
   const flash = document.createElement("div");
   flash.className = "castFlash";
   flash.innerHTML = face(i);
+  flash.append(allies[i][0]+" · "+allies[i][1]);
   $(".duel").append(flash);
   setTimeout(()=>flash.remove(),780);
   if(damage) {
-    hit(1,damage,true);
+    hit(1,damage,false,7+[...f.played].indexOf(i),spellColor(i));
   }
   if(!f.enemy) return finish(true);
   renderFight(allies[i][1]);

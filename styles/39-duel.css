@@ -1,0 +1,100 @@
+.fighting main:has(.battle){padding:0;background:#030911b8}
+.fighting .battle{
+  width:min(100vw,610px);border:0;border-radius:0;padding:0 0 max(9px,env(safe-area-inset-bottom));
+  min-height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(165deg,#070c13,#122638 74%,#060d16);color:#fff1cf
+}
+.battle>.row{padding:4px 12px;min-height:48px;border-bottom:1px solid #977042}
+.battle .row strong{font:clamp(14px,4vw,18px) Book}
+.battle .duel,.battle:has(.hand) .duel{
+  display:block;margin:0;width:100%;flex:1;min-height:230px;overflow:hidden;background:#080e17
+}
+.battle #f1{position:absolute;inset:0;isolation:isolate;overflow:hidden}
+.battle #f1 .photo.foe{
+  position:absolute;left:50%;top:46%;transform:translate(-50%,-46%);height:auto;width:100%;
+  border:0;border-radius:0;box-shadow:none;z-index:-2
+}
+.battle .duel{container-type:size}
+@supports(width:1cqh){.battle #f1 .photo.foe{width:max(100cqw,100cqh)}}
+.battle #f1:before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(#050911ed,transparent 32%,transparent 55%,#050e18 99%),radial-gradient(ellipse,#0000 40%,#0209128a)
+}
+.battle #f1.heavy:before{box-shadow:inset 0 0 48px #fa4f217a}
+.enemyVitals{width:88%;margin:auto}
+.battle #f1 h3{margin:8px 0 5px;font:clamp(20px,5vw,26px) Book;color:#ffe4ae;text-shadow:0 2px 6px #000}
+.battle .meter{height:18px;border:1px solid #c6a06699;border-radius:10px;box-shadow:0 2px 5px #000a}
+.battle .meter b{line-height:16px;font: bold 12px/16px Manrope;text-align:center;text-shadow:0 1px 3px #000,0 1px 1px #000}
+.battle #f1 .meter i{background:linear-gradient(#ff9976,#d64129 40%,#831b24)}
+.battle #f0 .meter i{background:linear-gradient(#8df3cd,#249473 45%,#14625a)}
+.battle .intent{position:absolute;inset:auto 5% 7px;font-size:clamp(11px,3.3vw,15px);text-align:left;text-shadow:0 1px 3px black}
+.battle .tell b{height:28px;width:28px}
+.battle .tell b.current{box-shadow:0 0 10px #ffb64b66}
+.battle .battleInfo{
+  position:absolute;bottom:41px;left:0;right:0;margin:auto;padding:0 10px;background:none;border:0;
+  font-size:12px;color:#ffe3a2;text-shadow:0 1px 4px #000
+}
+.battleInfo summary{list-style:none;cursor:pointer;padding:7px}
+.battleInfo[open]{background:#07101af5;z-index:3}
+.battleInfo p{margin:0 0 8px}
+.battle #f0{width:91%;margin:7px auto;display:flex;gap:21px;align-items:center}
+.battle #f0 .photo{width:60px;height:60px;flex:none;border-radius:50%;background-position:center}
+.battle .heroVitals{flex:1;min-width:0}
+.battle #f0 h3{font:18px Book;color:var(--gold);margin:0 0 6px}
+.battle #f0 h3 small{float:right;font:12px Manrope;color:#d9c6a0}
+.battle .petBadge{right:-15px;bottom:0}
+.battle .effects,.battle .afflictions{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;min-height:0;font:600 11px Manrope}
+.battle .afflictions{margin:5px auto;width:95%}
+.battle :is(.effects,.afflictions) span{display:inline-flex;align-items:center;gap:4px;border-radius:12px;background:#050c15d9;padding:3px 8px;box-shadow:inset 0 0 0 1px #dbca9f44}
+.battle .effects .innIcon{width:18px;height:18px}
+.battle .fire{color:#ff945d}.battle .ice{color:#7eeaff}.battle .venom{color:#a7f976}
+.battle #combatLog{font-size:12px;color:#c5d6e5;line-height:18px;margin:6px 12px;min-height:20px;max-height:36px;overflow:auto}
+.battle .hand{width:95%;margin:3px auto 10px;gap:6px}
+.battle .playCard{flex-direction:column;min-width:0;gap:3px;font:14px Book;background:radial-gradient(ellipse at top,#344556,#07121e 83%);border-color:#b29358aa;padding:5px 1px}
+.battle .playCard i{width:clamp(42px,7dvh,68px);border-radius:50%;box-shadow:0 0 0 1px #dbbb78}
+.battle .playCard span{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.battle .playCard small{font:11px Manrope;overflow:hidden;text-overflow:ellipsis}
+.battle .controls{width:95%;margin:0 auto;grid-template-columns:12% 1fr 1fr 15%;gap:5px}
+.battle .controls button{order:0;position:relative;padding:3px;min-width:0;min-height:55px;gap:3px;overflow:hidden;font:600 clamp(12px,3.4vw,16px) Manrope}
+.battle .controls button[style]{background:linear-gradient(#303947,#0a1420);color:#ffe8b0;border:1px solid #cda261}
+.battle .controls button[style]:disabled{opacity:1;filter:saturate(.55);color:#c6ced7}
+.battle .controls button[style]:after{content:"";position:absolute;inset:auto 0 0;height:4px;width:var(--ready);background:#ffd482;transition:width .25s}
+.battle .controls button[data-a=guard]:after{background:#75e5ff}
+.battle .controls small{display:block;font:10px Manrope}
+.battle .controls .sigil{width:clamp(26px,8vw,40px);height:auto;aspect-ratio:1}
+.battle .impactNumber,.battle .impactFx,.battle .impactSpark{position:absolute;top:50%;left:50%;pointer-events:none}
+.battle .impactNumber{font:700 clamp(17px,5vw,24px) Book;text-shadow:0 2px 3px #000,0 0 6px #000;white-space:nowrap;top:calc(46% + var(--lane)*33px);transform:translateX(-50%);z-index:2}
+.battle .critical{font-size:clamp(20px,5vw,30px)}
+.battle #f0 .impactNumber{top:0;left:73%;font-size:20px}
+.battle .impactFx{width:62%;left:19%;height:4px;background:linear-gradient(90deg,transparent,currentColor,white,currentColor,transparent);filter:drop-shadow(0 0 7px currentColor)}
+.battle .impactSpark{width:4px;height:7px;box-shadow:0 0 6px currentColor;background:currentColor;border-radius:50%}
+.battle .castFlash{top:32%;display:flex;align-items:center;gap:7px;font:14px Book;width:max-content;padding-right:10px;background:#05111dea;border-radius:24px;border-width:1px}
+.battle .castFlash .allyFace{width:40px;border-radius:50%}
+.battleReport{margin:12px auto;padding:10px;font:13px Manrope;text-align:left;background:#06111bbd}
+.battleReport summary{cursor:pointer;color:#ffe0a2;text-align:center}
+.battleReport p{text-align:center;margin:8px auto}
+.sourceRow{display:flex;align-items:center;gap:5px;min-height:34px;padding-bottom:5px;background:linear-gradient(to right,var(--ink) var(--share),#314453 var(--share)) bottom/100% 3px no-repeat}
+.sourceRow b{margin-left:auto;color:var(--ink)}
+.sourceRow .allyFace{width:24px;border-radius:50%}
+@media(max-height:700px){
+ .battle .playCard i{width:34px}
+ .battle #f0 .photo{width:48px;height:48px}
+ .battle .tell b{width:23px;height:23px}
+ .battle .battleInfo{bottom:33px}
+ .battle #combatLog{margin:3px}
+}
+
+.battle.duelPaused #f1 .photo{filter:brightness(.5) saturate(.5)}
+.battle.duelPaused #f1:after{content:"Пауза";position:absolute;top:44%;left:0;right:0;font:28px Book;color:var(--gold);text-shadow:0 2px 6px black}
+.battle .controls button[data-a=auto].on{color:#bbffdf;border-color:#76dba8;background:linear-gradient(#21604d,#10362e)}
+.battle .controls button[data-a=strike]:enabled{background:linear-gradient(#74451e,#391c11)}
+.battle .controls button[data-a=guard]:enabled{background:linear-gradient(#1b4e66,#0a2335);border-color:#82c3dd}
+.battle .castFlash:nth-of-type(n+3){top:24%}
+.battle .castFlash:nth-of-type(n+4){top:16%}
+@media(prefers-reduced-motion:reduce){.battle *{animation:none!important;transition:none!important}}
+.battle .impactSpark.element2{height:20px;width:9px;filter:blur(1px);background:linear-gradient(transparent,#ff5922,#ffdf81);border-radius:95% 10% 70% 40%}
+.battle .impactSpark.element3{height:12px;width:12px;background:radial-gradient(circle at 30% 30%,white,transparent 30%,#94fd6144);border:1px solid currentColor}
+.battle .impactSpark.element4{width:12px;height:53px;clip-path:polygon(50% 0,100% 30%,50% 100%,0 30%);background:linear-gradient(90deg,#21a9ef,#fff,#84e9ff)}
+.battle .effects{min-height:23px}
+.battle #combatLog{height:36px}
+.battle .guarded .photo{box-shadow:0 0 18px #65e9ff,inset 0 0 14px #65e9ff;border-color:#86eaff}

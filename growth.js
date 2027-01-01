@@ -43,7 +43,7 @@ function readGrowth(data,check,int){
   check(Array.isArray(data.reports)&&data.reports.length<=10);
   g.reports=data.reports.map(r=>{
     check(typeof r.name==="string"&&r.name.length<80);
-    return {name:r.name,win:!!r.win,turn:int(r.turn),damage:int(r.damage),taken:int(r.taken),cards:vector(r.cards,r.cards.length,allies.length-1)};
+    return {detail:r.detail==null?null:vector(r.detail,13),name:r.name,win:!!r.win,turn:int(r.turn),damage:int(r.damage),taken:int(r.taken),cards:vector(r.cards,r.cards.length,allies.length-1)};
   });
   return g;
 }
@@ -245,7 +245,7 @@ function special(manual=false){
   strikeTechnique(f,i,damage);
 }
 function strikeTechnique(f,i,damage){
-  hit(1,damage,true);
+  hit(1,damage,false,1,["#ffce83","#ff783d","#a5ff7c","#85eaff"][i],[0,2,3,4][i]);
   if(!f.enemy)finish(true);
   else renderFight(moveset[i][0]+" · "+damage+" урона");
 }
@@ -311,11 +311,27 @@ function sweep(code){
 }
 const today=()=>Math.floor(Date.now()/86400000);
 function logFight(f,win){
-  s.growth.reports.unshift({name:f.e.name,turn:f.turn+Number(win),win,damage:f.dealt||0,taken:f.received||0,cards:[...f.played||[]]});
+  const healing=Math.max(0,f.hp-f.initialHP+(f.received||0)+f.spentHP);
+  s.growth.reports.unshift({name:f.e.name,turn:f.turn+Number(win),win,damage:f.dealt||0,taken:f.received||0,
+    cards:[...f.played||[]],detail:[...f.breakdown,f.crits,f.absorbed,healing]});
   s.growth.reports.length=Math.min(10,s.growth.reports.length);
 }
+function battleReport(r,journal=false){
+  const title=journal?esc(r.name)+" · "+(r.win?"Победа":"Поражение"):"Разбор боя";
+  const names=["Атаки героя","Техники","Горение","Яд","Раскол Лёлии","Ответный урон","Питомец",...r.cards.map(i=>allies[i][0])];
+  const colors=["#ffc26b","#b19afa","#ff834c","#9de665","#97ecff","#f99996","#f5b072",...r.cards.map(spellColor)];
+  const rows=r.detail?names.map((label,i)=>{
+    const value=r.detail[i];
+    if(!value&&i<7)return "";
+    const share=r.damage?100*value/r.damage:0;
+    return `<div class="sourceRow" style="--share:${share}%;--ink:${colors[i]}">${i>=7?face(r.cards[i-7]):""}<span>${label}</span>
+      <b>${value?num(value):"Поддержка"}</b>${value?" · "+Math.round(share)+"%":""}</div>`;
+  }).join("")+`<p>Критов · ${num(r.detail[10])}<br>Поглощено барьером · ${num(r.detail[11])}<br>Восстановлено здоровья · ${num(r.detail[12])}</p>`:r.cards.map(i=>allies[i][0]).join(" · ");
+  return `<details class="battleReport"><summary>${title} · Ходов ${r.turn}</summary>
+    <p>Урон <b>${num(r.damage)}</b> · Получено <b>${num(r.taken)}</b></p>${rows}</details>`;
+}
 function reports(){
-  modal("Журнал боёв",s.growth.reports.map(r=>`<div class="row"><div><b>${esc(r.name)} · ${r.win?"Победа":"Поражение"}</b><p>Урон ${num(r.damage)} · Получено ${num(r.taken)}<br>${r.cards.map(i=>allies[i][0]).join(" · ")}</p></div><small>Ход ${r.turn}</small></div>`).join("")||"<p>Здесь появятся последние десять боёв.</p>","training");
+  modal("Журнал боёв",s.growth.reports.map(r=>battleReport(r,true)).join("")||"<p>Здесь появятся последние десять боёв.</p>","training");
 }
 const jobShards=[2,6,18];
 const jobs=[["Разведка",15,0],["Сопровождение",60,1],["Поиск реликвий",240,2]];

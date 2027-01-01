@@ -313,7 +313,7 @@ function petTurn(f){
   if(sets[0]===4)dmg*=1+f.turn*.05;
   dmg=Math.ceil(dmg*(1+mods[0]/100)*(1+b.element/100+(links.includes(4)?.35:0)));
   b.life=Math.min(b.hp,b.life+Math.ceil(Math.min(dmg,f.enemy)*b.drain/100));
-  hit(1,dmg,crit);f.petLog=petNames[i]+" · "+log.join(" + ")+" −"+dmg;
+  hit(1,dmg,crit,6,"#ffbc74");f.petLog=petNames[i]+" · "+log.join(" + ")+" −"+dmg;
   if(!f.enemy)finish(true);
 }
 function packDefend(f,n,heavy){
@@ -323,7 +323,7 @@ function packDefend(f,n,heavy){
   const {t,sets}=b;
   n=Math.ceil(n*(1-Math.min(.6,b.mods[2]/100))*(sets[1]>=3?.9:1));
   if(t[8])b.life=Math.min(b.hp,b.life+Math.ceil(b.hp*.02*t[8]));
-  if(t[7])hit(1,Math.ceil(n*t[7]*.05));
+  if(t[7])hit(1,Math.ceil(n*t[7]*.05),false,6);
   if(heavy){
     const loss=Math.ceil(n*.35*100/(100+b.def));
     b.life=Math.max(0,b.life-loss);
