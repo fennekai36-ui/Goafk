@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     def shot(n):
         p.wait_for_timeout(800)
         p.screenshot(path='.tools/checks/hall'+str(n)+'.jpg')
-    run('s.gold=50000;s.profile.diamonds=3000;s.gifts.red=2000;city()')
+    run('s.gold=1050000;s.profile.diamonds=3000;s.gifts.red=2000;city()')
     click('venue:4')
     p.wait_for_selector('.guildRoom')
     shot(0)
@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     click('hallPay:1')
     click('hallPay:2')
     run('hallAction("pay",0)')
-    assert run('s.gold===30000&&s.profile.diamonds===1000&&!s.gifts.red&&s.hall.shared.xp===800&&s.hall.member.tokens===1920')
+    assert run('s.gold===1030000&&s.profile.diamonds===1000&&!s.gifts.red&&s.hall.shared.xp===800&&s.hall.member.tokens===1920')
     for n in range(3): click('hallClaim:'+str(n))
     p.reload()
     run('guild(4)')

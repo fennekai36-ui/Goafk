@@ -47,15 +47,9 @@ dialog:has(.guildRoom) .modalHead{min-height:44px;padding:5px 12px}
 .hallGift>i{width:15%;height:auto;aspect-ratio:1}
 .hallGift>div{flex:1}.hallGift small{display:block}
 .hallGift button{width:30%;white-space:nowrap;border-color:#bb935c}
-.hallGifts button,.hallFloors button,.guildMarket button{flex-direction:column;padding:7px 2px;gap:4px}
-.hallGifts button span,.hallBoss span,.hallFloors span,.guildMarket span{display:flex;align-items:center;gap:4px}
-.hallGifts button:disabled,.guildMarket button:disabled,.hallFloors button:disabled{opacity:.72}
-.guildMarket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}
-.guildMarket button{position:relative;background:radial-gradient(ellipse at top,#364258,#081521);justify-content:flex-start}
-.guildMarket button>i{width:54px;height:54px;margin-top:8px}
-.guildMarket small{line-height:1.25;color:#faf0da}
-.guildMarket span{margin-top:auto;color:#f5d399}
-.guildMarket em{position:absolute;right:0;top:0;background:#9c381f;color:white;font:12px Manrope;padding:3px}
+.hallGifts button,.hallFloors button{flex-direction:column;padding:7px 2px;gap:4px}
+.hallGifts button span,.hallBoss span,.hallFloors span{display:flex;align-items:center;gap:4px}
+.hallGifts button:disabled,.hallFloors button:disabled{opacity:.72}
 .guildCircle{position:relative;width:min(100%,36dvh,350px);aspect-ratio:1;margin:7px auto 13px;background:radial-gradient(circle,#17324b 0%,#102535 35%,#d1a24d 36%,#1c3749 37%,#846130 39%,transparent 40%),repeating-conic-gradient(from 0deg,#c6a46377 0deg 1deg,transparent 1deg 45deg);border-radius:50%}
 .guildCircle button,.hallCore{position:absolute;transform:translate(-50%,-50%);border-radius:50%}
 .guildCircle button{width:19%;aspect-ratio:1;padding:1px;border:2px solid #927441;background:#0b1721}
@@ -82,10 +76,22 @@ dialog:has(.guildRoom) .modalHead{min-height:44px;padding:5px 12px}
  .hallBoss{padding:9px}
  .guildRoom .hallWallet{gap:4px}
 }
-.guildRoom .guildMarket button>i{width:clamp(46px,15vw,65px);height:auto;aspect-ratio:1}
 .guildRoom .hallGift>i{width:clamp(36px,12vw,54px);height:auto;aspect-ratio:1}
 .guildRoom .hallFormation{padding:9px 0;margin:10px 0;border-block:1px solid #baa06144}
 .hallFormation summary{display:flex;align-items:center;justify-content:space-between;font-size:14px;cursor:pointer}
 .hallFormation summary span{display:flex;gap:3px}
 .hallFormation summary i{width:32px;aspect-ratio:1;height:auto;border:1px solid #ad8d58;border-radius:50%;display:grid;place-items:center}
 #guildClock{display:block;color:#ffda8b;text-align:center;margin:14px auto 0}
+
+.guildMarket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.guildMarket article{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 3px 4px;gap:4px;border:1px solid color-mix(in srgb,var(--tint) 45%,#142237);border-radius:8px;background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--tint) 22%,#142033),#08131f 75%)}
+.guildRoom .guildMarket article>i{width:clamp(50px,16vw,72px);height:auto;aspect-ratio:1;flex:none;filter:drop-shadow(0 3px 4px #0009)}
+.guildMarket strong{font:clamp(13px,3.8vw,17px) Book;line-height:1.13;min-height:2.26em;display:grid;align-items:center}
+.guildMarket small{color:var(--tint);line-height:1.15;font-size:clamp(10px,2.9vw,13px)}
+.guildMarket article>div{margin-top:auto;width:100%;display:grid;gap:4px;padding-top:5px}
+.guildRoom .guildMarket button,.guildMarket span{color:#ffe2ae;font-size:clamp(11px,3.1vw,14px);padding:3px 1px;min-height:38px;gap:3px;white-space:nowrap}
+.guildMarket span{display:grid;place-items:center;color:#8ce5c8}
+.guildMarket button:disabled{opacity:.7}
+.guildRoom .guildMarket button i{width:17px;height:17px}
+.guildRoom[data-page="4"] .hallWallet{margin:3px 0 10px}
+.guildRoom[data-page="4"] #guildClock{margin-top:5px}

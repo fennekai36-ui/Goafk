@@ -11,7 +11,7 @@ const guildQuests=[
 const hallSkills=["Сила","Выносливость","Защита","Ловкость","Урон","Здоровье","Шанс крита","Урон крита"];
 const hallStep=[8,8,8,8,5,50,.05,.25];
 function guildDay(day){
-  return {day,paid:0,claimed:0,stock:0,refresh:0,counts:[0,0,0,0,0]};
+  return {day,paid:0,claimed:0,shopVersion:2,stock:0,refresh:0,counts:[0,0,0,0,0]};
 }
 function newHall(legacy=0){
   const level=Math.max(1,legacy),day=today();
@@ -35,9 +35,10 @@ function readHall(raw,legacy,check,int){
     damage:vec(h.damage,[undefined,undefined,undefined]),history:h.history.map(e=>({at:int(e.at),line:text(e.line,180)}))},
     member:{id:"local",contribution:int(m.contribution),tokens:int(m.tokens),books:int(m.books),wood:int(m.wood),
       skills:vec(m.skills,Array(8).fill(level*50)),daily:{day:int(d.day),paid:int(d.paid,7),claimed:int(d.claimed,15),
-        stock:int(d.stock,63),refresh:int(d.refresh,3),counts:vec(d.counts,guildQuests.map(q=>q[1]))}}};
+        shopVersion:2,stock:d.shopVersion===2?int(d.stock,63):0,refresh:int(d.refresh),counts:vec(d.counts,guildQuests.map(q=>q[1]))}}};
 }
 function hallReset(g,day=today()){
+  if(g.member.daily.shopVersion!==2)Object.assign(g.member.daily,{shopVersion:2,stock:0});
   if(g.shared.day<day)Object.assign(g.shared,{day,huntLevel:g.shared.level,points:0,damage:[0,0,0]});
   if(g.member.daily.day<day)g.member.daily=guildDay(day);
 }
@@ -61,15 +62,35 @@ function hallBonus(state){
   return a.map((n,i)=>n*hallStep[i]+(i===2?2*r:i===4?4*r:0));
 }
 function guildActivity(d){return Math.min(120,d.counts.reduce((n,x,i)=>n+x*guildQuests[i][2],0))}
-const hallStock=[
-  ["Книги гильдии",10,2000,1,()=>hallIcon(1),()=>s.hall.member.books+=10],
-  ["Фрукты роста",30,450,1,()=>growthArt(0),()=>s.growth.fruit+=30],
-  ["Зелья опыта",50,300,1,()=>growthArt(1),()=>s.growth.potions+=50],
-  ["Древесина",1,500,1,()=>hallTimber(),()=>s.hall.member.wood++],
-  ["Свитки призыва",3,800,2,()=>campaignIcon(0),()=>s.company.seals+=3],
-  ["Ядро разлома",1,1500,4,()=>heirArt(47),()=>s.war.cores++]
+const hallResources=[
+  ["Учебник тактики",10,300,200,()=>sigil(9),n=>s.growth.books[1]+=n],
+  ["Фрукты роста",30,300,200,()=>growthArt(0),n=>s.growth.fruit+=n],
+  ["Корм питомцев",100,150,100,()=>relic(11),n=>s.vault.stock[2]+=n],
+  ["Древесина",1,150,100,()=>hallTimber(),n=>s.hall.member.wood+=n],
+  ["Зелья опыта",50,240,160,()=>growthArt(1),n=>s.growth.potions+=n],
+  ["Звёздная пыль",50,180,120,()=>heirArt(46),n=>s.war.dust+=n]
 ];
-const hallPrice=(i,d)=>hallStock[i][2]*((d.day+d.refresh)%6===i ? .8 : 1);
+const hallRefreshPrice=d=>500*(d.refresh+1);
+function hallStock(h,d){
+  // Recreate the same offers and item stats on every visit, including after reload.
+  let seed=0;
+  for(const ch of h.id+"/"+d.day+"/"+d.refresh)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const resources=hallResources.slice(),types=itemTypes.map((_,j)=>j);
+  const pick=list=>list.splice(Math.floor(random()*list.length),1)[0];
+  const offers=[];
+  for(let row=0;row<2;row++){
+    const [name,n,blue,red,pic,grant]=pick(resources);
+    const rank=Math.floor(random()*9); // Common through Epic +5 inclusive
+    const gear=makeGear(rank,pick(types),random);
+    offers.push(
+      {name:"Книги гильдии",n:10,gold:100000,pic:()=>hallIcon(1),grant:q=>s.hall.member.books+=q},
+      {name,n,blue,red,pic,grant},
+      {name:itemTypes[gear.type].name,gear,gold:25000*(rank+1),pic:()=>art(gear)}
+    );
+  }
+  return offers;
+}
 const hallBookCost=n=>3+Math.floor(n/10);
 function hallTrain(m,level,id){
   let spent=0,count=0;
@@ -116,12 +137,26 @@ function hallAction(kind,i){
   }else if(kind==="buy"){
     page=4;
     if(i===6){
-      if(d.refresh>=3||m.tokens<500)return;
-      m.tokens-=500;d.refresh++;d.stock=0;msg="Товары обновлены";
+      const cost=hallRefreshPrice(d);
+      if(!Number.isSafeInteger(cost)||m.tokens<cost)return warn("Недостаточно знаков гильдии");
+      m.tokens-=cost;d.refresh++;d.stock=0;msg="Товары обновлены";
     }else{
-      const item=hallStock[i];
-      if(!item||h.level<item[3]||d.stock&(1<<i)||m.tokens<hallPrice(i,d))return;
-      m.tokens-=hallPrice(i,d);d.stock|=1<<i;item[5]();mark(2);msg=item[0]+" ×"+item[1];
+      const red=i===11||i===14,slot=red?i-10:i;
+      if(!Number.isInteger(slot)||slot<0||slot>=6||d.stock&(1<<slot))return;
+      const item=hallStock(h,d)[slot];
+      if(item.gear&&s.bag.items.length>=capacity(s))return warn("Освободите место в рюкзаке");
+      if(item.gold){
+        if(s.gold<item.gold)return warn("Недостаточно золота");
+        s.gold-=item.gold;
+      }else if(!spendDiamonds(red?item.red:item.blue,red))return warn("Недостаточно алмазов");
+      if(item.gear){
+        s.bag.items.push(item.gear);discover(s,item.gear);
+        msg=itemName(item.gear)+" · В рюкзаке";
+      }else{
+        item.grant(item.n);
+        msg=item.name+" ×"+item.n;
+      }
+      d.stock|=1<<slot;mark(2);
     }
   }else if(kind==="edit"){
     if(m.id!==h.leader||!dialog.querySelector("#hallName"))return;
@@ -260,13 +295,22 @@ function hallTree(h,m){
     <p>Доход гильдии · +${num(s.guild*120)} золота/ч. Каждый новый уровень добавляет 120 золота/ч.</p></div>`;
 }
 function hallShop(h,m,d){
-  return `<div class="hallPad"><div class="hallLine"><b>Знаки гильдии</b><span>${hallCoin(m.tokens)}</span></div>
-    <div class="guildMarket">${hallStock.map(([name,n,price,level,pic],i)=>{
-      const sold=d.stock&(1<<i),cost=hallPrice(i,d);
-      return button("hallBuy:"+i,`${cost<price?"<em>−20%</em>":""}${pic()}<b>×${n}</b><small>${name}</small><span>${sold?"Куплено":level>h.level?"Ур. "+level:hallCoin(cost)}</span>`,"",sold||level>h.level||m.tokens<cost?"disabled":"")
+  const refresh=hallRefreshPrice(d);
+  return `<div class="hallPad">
+    <div class="hallWallet">${coin} ${num(s.gold)} ${gem} ${num(s.profile.diamonds)} ${redGem} ${num(s.gifts.red)}</div>
+    <div class="guildMarket">${hallStock(h,d).map((item,i)=>{
+      const sold=d.stock&(1<<i),set=item.gear&&itemSets[item.gear.set];
+      const price=(code,icon,cost,available)=>button("hallBuy:"+code,icon+num(cost),"",available<cost?"disabled":"");
+      return `<article style="--tint:${set?.color|| (item.gold?"#f5c379":"#88dfd8")}">
+        ${item.pic()}<strong>${item.name}</strong><small>${set?set.label:"×"+item.n}</small>
+        <div>${sold?"<span>Куплено</span>":item.gold?price(i,coin,item.gold,s.gold):
+          price(i,gem,item.blue,diamondBalance())+price(i+10,redGem,item.red,s.gifts.red)}</div>
+        </article>`
     }).join("")}</div>
-    <small>Можно обновить ещё ${3-d.refresh} раз.</small>
-    ${button("hallBuy:6","Обновить "+hallCoin(500),"line",d.refresh>=3||m.tokens<500?"disabled":"")}</div>`;
+    <small>Нехватку синих алмазов покроют красные.</small>
+    <div class="hallLine"><span>В наличии ${hallCoin(m.tokens)}</span>
+    ${button("hallBuy:6","Обновить "+hallCoin(refresh),"",m.tokens<refresh?"disabled":"")}</div>
+    <small>Шаг цены +500 знаков. В 00:00 UTC — бесплатная смена товаров и сброс цены.</small></div>`;
 }
 function hallCircle(h,m){
   const j=hallChosen,n=m.skills[j],r=Math.min(...m.skills),cost=hallBookCost(n),max=h.level*50;
