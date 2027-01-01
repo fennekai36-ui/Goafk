@@ -1376,6 +1376,10 @@ main {
 .logo span,.brandSeal span,#brandLoad span{background:linear-gradient(#fff5cf 20%,#efbb68 65%,#ffedb9);background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 3px #000);font-family:Book,serif;letter-spacing:1px}
 .logo img{width:52px}
 @media(max-width:1100px){.logo img{width:40px}.logo:before,.logo:after{width:2vw}}
+.installLink{margin:0 auto 15px;min-height:40px;border-radius:22px;padding:6px 16px;color:#ffe1a3;border-color:#96754a;gap:7px}
+.installGuide b{display:block;color:#ffdc91;margin-top:16px}
+.installGuide p{margin:5px 0 12px;font-size:14px;line-height:1.55}
+.installGuide button[hidden]{display:none}
 .intro {
   padding: 0;
 }

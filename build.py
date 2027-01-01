@@ -12,7 +12,8 @@ def embed(path):
 
 def bundle():
     page = Path('index.html').read_text()
-    page = re.sub(r'art/blackfox(?:-icon)?\.png',lambda m:embed(m[0]),page)
+    page = page.replace('<link rel="manifest" href="manifest.webmanifest" />','')
+    page = re.sub(r'art/blackfox(?:-icon|-192)?\.png',lambda m:embed(m[0]),page)
     css = re.sub(r'url\((art/[^)]+)\)',lambda m:'url('+embed(m[1])+')',stylesheet())
     page = re.sub(r'<link[^>]+game.css[^>]*>',lambda m:'<style>'+css+'</style>',page)
     def script(match):

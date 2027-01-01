@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "BlackFox",
+  "short_name": "BlackFox",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1622",
+  "theme_color": "#0c1015",
+  "icons": [
+    {"src":"art/blackfox-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"art/blackfox-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"art/blackfox-mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

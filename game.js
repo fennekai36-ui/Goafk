@@ -297,7 +297,9 @@ function forge() {
 function settings() {
   modal(
     "Настройки",
-    `<div class="brandSeal"><img src="art/blackfox.png" alt=""><span>BlackFox</span></div><form id="profileForm"><label>Имя героя<input required name="nickname" maxlength="24" value="${esc(s.profile.nickname)}"></label><label>Портрет<select name="gender"><option value="male">Странник</option><option value="female" ${s.profile.gender === "female" ? "selected" : ""}>Странница</option></select></label>
+    `<div class="brandSeal"><img src="art/blackfox.png" alt=""><span>BlackFox</span></div>
+    ${webApp&&!installedApp?button("installGuide",icon("plus")+"На главный экран","installLink"):""}
+    <form id="profileForm"><label>Имя героя<input required name="nickname" maxlength="24" value="${esc(s.profile.nickname)}"></label><label>Портрет<select name="gender"><option value="male">Странник</option><option value="female" ${s.profile.gender === "female" ? "selected" : ""}>Странница</option></select></label>
  <p>${s.renamed ? "Смена имени стоит 25 алмазов, портрета — 10." : "Первая настройка героя бесплатна."} В наличии ${s.profile.diamonds} ${gem}</p><button class="primary">Сохранить</button></form>
  <div class="row">Звуковые эффекты ${button("sound", s.sound ? "Вкл" : "Выкл")}</div>
  <p>${unsaved ? "Хранилище недоступно!" : "Игра сохраняется в этом браузере."}</p>${toolsRow([["download","Скачать прогресс",painted(4)],["upload","Загрузить файл",painted(0)],["help","Как играть",painted(2)]])}<input hidden type="file" id="loadFile" accept=".json,application/json">
@@ -815,7 +817,7 @@ function act(k, i) {
     bag,
     arena,
     skills,
-    settings,resetProgress,startFresh,
+    settings,resetProgress,startFresh,installGuide,installApp,
     quests: tasks,
     idle,chestLog,
     forge,
@@ -1000,6 +1002,8 @@ $("#sparks").innerHTML = Array.from(
 save();
 home();
 $("#brandLoad")?.remove();
+if(location.hash==="#install")installGuide();
+window.addEventListener("hashchange",()=>{if(location.hash==="#install"&&!fight)installGuide()});
 setInterval(clock, 1000);
 watchOnline();
 let incoming;
