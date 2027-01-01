@@ -183,35 +183,45 @@ function slotView(i){
 function color(it) {
   return 'style="--rarity:' + itemRarities[it.rarity].color + '"';
 }
-function bag() {
-  const list = arrangedGear();
-  modal(
-    "Рюкзак",
-    `${goodsTabs(false)}<div class="row">${orderButton(true)} ${button("forge",icon("anvil")+" "+num(s.bag.metal)+" · Закалка","metalLink")}</div>
- ${list.length ? "" : "<p>Побеждайте в боях, чтобы получить снаряжение. При полном рюкзаке новая добыча автоматически разбирается.</p>"}
- ${toolsRow([["album","Коллекция",painted(1)],["filters","Фильтр",icon("shield"),s.filter?"✓":""],["best","Лучшее",sigil(13),0,!list.length],["scrap","Разбор",sigil(3),0,!list.length],["gearForge","Крафт",icon("anvil"),mergeCount()]])}<div class="grid">${Array.from(
-   { length: Math.max(25,Math.ceil(list.length/5)*5) },
-   (_, i) => {
-     const it = list[i]?.it,
-       old = it && s.bag.equipped[it.type];
-     return it
-       ? button(
-           "item:" + list[i].index,
-           art(it) + gearStar(it) + (unseenLoot.has(gearKey(it))?'<em class="newGear">Новое</em>':"") +
-             (it.pinned
-               ? icon("lock-keyhole")
-               : !old || totalItemStats(it) > totalItemStats(old)
-                 ? icon("chevrons-up")
-                 : ""),
-           "slot",
-           color(it) + ' aria-label="' + itemName(it) + '"',
-         )
-       : '<div class="slot"></div>';
-   },
- ).join("")}</div>
-`,
-    "hero",
-  );
+let packFilter=0;
+const packPositions=new Map();
+function packWindow(loot,content){
+ const key=loot?"loot-"+pocket+"-"+stashOrder:"gear-"+packFilter+"-"+gearOrder;
+ modal("Рюкзак",goodsTabs(loot)+content,"hero");
+ dialog.classList.add("packRoom");
+ const scroll=dialog.querySelector(".packScroll");
+ scroll.scrollTop=packPositions.get(key)||0;
+ scroll.onscroll=()=>{if(scroll.isConnected)packPositions.set(key,scroll.scrollTop)};
+}
+function gearBetter(it){
+ const old=s.bag.equipped[it.type];
+ return !old||totalItemStats(it)>totalItemStats(old);
+}
+function gearView(){
+ const groups=[
+   ["Все",archiveArt(7,"relic"),()=>true],
+   ["Оружие",art({set:9,type:8}),it=>it.type===8],
+   ["Броня",art({set:9,type:1}),it=>it.type<=5],
+   ["Украшения",art({set:9,type:7}),it=>it.type===6||it.type===7],
+   ["Сильнее",icon("chevrons-up"),gearBetter],
+   ["Под замком",icon("lock-keyhole"),it=>it.pinned]
+ ];
+ const list=arrangedGear().filter(({it})=>groups[packFilter][2](it));
+ return {groups,list};
+}
+function bag(){
+ const all=s.bag.items,{groups,list}=gearView();
+ const tabs=groups.map(([label,pic],i)=>button("packType:"+i,pic+"<small>"+label+"</small>","pocketTab",`aria-pressed="${i===packFilter}"`)).join("");
+ const tiles=list.map(({it,index})=>button("item:"+index,
+   art(it)+gearStar(it)+(unseenLoot.has(gearKey(it))?'<em class="newGear">Новое</em>':"")+
+   (it.pinned?icon("lock-keyhole"):gearBetter(it)?icon("chevrons-up"):"")+
+   '<span class="packScore">'+num(totalItemStats(it))+'</span>',
+   "slot",color(it)+' aria-label="'+itemName(it)+' · '+itemSets[it.set].label+' · сумма характеристик '+totalItemStats(it)+'"')).join("");
+ const empty=all.length?["","В рюкзаке нет оружия","В рюкзаке нет брони","Нет колец и амулетов","Нет вещей сильнее надетых","Откройте вещь и нажмите «Защитить от разбора»."][packFilter]:"Снаряжение можно добыть в боях кампании или создать в кузнице.";
+ const tools=toolsRow([["album","Коллекция",painted(1)],["filters","Авторазбор",icon("shield"),s.filter?"✓":""],["best","Лучшее",sigil(13),0,!list.length],["scrap","Разбор",sigil(3),0,!list.some(({it})=>!it.pinned)],["gearForge","Крафт",icon("anvil"),mergeCount()]]);
+ packWindow(false,`<div class="pockets gearTypes">${tabs}</div>
+ <div class="stashHead">${button("forge",treasureArt(10)+num(s.bag.metal)+" · Закалка","lootSort")}${orderButton(true)}</div>
+ <div class="packScroll">${tiles?`<div class="grid">${tiles}</div><p class="packTip">Число под вещью — сумма характеристик</p>`:`<div class="packEmpty">${groups[packFilter][1]}<p>${empty}</p>${all.length?button("packType:0","Все вещи","innPlain"):button("story","К кампании","innPlain")}</div>`}</div>${tools}`);
 }
 function item(i) {
   markSeen(gearKey(s.bag.items[i]));
@@ -633,7 +643,7 @@ function act(k, i) {
     return;
   }
   const actions = {
-    ...stashActions,...innActions,
+    ...stashActions,packType:i=>{packFilter=i;bag()},...innActions,
     realm, hunts: huntBoard, track, bolt, abandon, chaseStart, chaseBrief, huntStop, scoutMove, badges, badge,
     company, altar, odds, invoke, skipRite, school, inspectAlly, swap, lead, squads, storeTeam, recall,
     tourney, enterMatch, chooseUnit, challenge, retireMatch,
@@ -726,7 +736,7 @@ function act(k, i) {
       update(()=>showHero(i));
     },
     best: () => {
-      for (const it of [...s.bag.items]) {
+      for (const {it} of gearView().list) {
         const old = s.bag.equipped[it.type];
         if (!old || totalItemStats(it) > totalItemStats(old)) equip(it);
       }
@@ -737,16 +747,18 @@ function act(k, i) {
       s.bag.metal += metalValue(s.bag.items.splice(i, 1)[0]);
       update(bag);
     },
-    scrap: () =>
-      modal(
-        "Разобрать всё?",
-        `<p>Все незащищённые предметы (${s.bag.items.filter((it) => !it.pinned).length}) превратятся в металл. Надетые вещи останутся.</p>${button("confirmScrap", "Получить " + s.bag.items.filter((it) => !it.pinned).reduce((v, it) => v + metalValue(it), 0) + " металла", "primary")}`,
-        "bag",
-      ),
+    scrap: () => {
+      const {list,groups}=gearView(),items=list.filter(({it})=>!it.pinned);
+      if(!items.length)return;
+      const metal=items.reduce((sum,{it})=>sum+metalValue(it),0);
+      modal("Разобрать вещи?",`<h3>${groups[packFilter][0]} · ${items.length} шт.</h3>
+        <p>Надетые вещи, предметы под замком и вещи вне выбранной категории останутся.</p>
+        ${button("confirmScrap","Разобрать за "+treasureArt(10)+num(metal),"primary")}`,"bag");
+    },
     confirmScrap: () => {
-      for (const it of s.bag.items)
-        if (!it.pinned) s.bag.metal += metalValue(it);
-      s.bag.items = s.bag.items.filter((it) => it.pinned);
+      const items=new Set(gearView().list.map(row=>row.it).filter(it=>!it.pinned));
+      for(const it of items)s.bag.metal+=metalValue(it);
+      s.bag.items=s.bag.items.filter(it=>!items.has(it));
       update(bag);
     },
     upgrade: () => {

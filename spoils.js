@@ -129,9 +129,9 @@ function supplies(){
   const quick=r.group===1;
   return button(quick?r.action:"stockView:"+j,r.pic+`<b>${num(r.n)}</b><small>${r.name}</small>`+(unseenLoot.has(r.id)?"<em>Новое</em>":""),"stockTile",`style="--tone:${itemRarities[Math.min(6,r.rank)].color}" data-stock="${esc(r.id)}"`);
  }).join("");
- modal("Рюкзак",goodsTabs(true)+`<div class="pockets">${tabs}</div>
+ packWindow(true,`<div class="pockets">${tabs}</div>
  <div class="stashHead"><strong>${pocketNames[pocket]}</strong>${orderButton(false)}</div>
- <div class="lootGrid">${tiles}</div>${tiles?"":"<p>"+["","Свитки и осколки можно получить за онлайн.","Книги встречаются в сундуке AFK.","Отправьте питомцев в вылазку.","Личные осколки дают за повторный призыв.","Самоцветы выпадают в AFK с главы X.","Пока пусто."][pocket]+"</p>"}`,"hero");
+ <div class="packScroll"><div class="lootGrid">${tiles}</div>${tiles?"":"<p>"+["","Свитки и осколки можно получить за онлайн.","Книги встречаются в сундуке AFK.","Отправьте питомцев в вылазку.","Личные осколки дают за повторный призыв.","Самоцветы выпадают в AFK с главы X.","Пока пусто."][pocket]+"</p>"}</div>`);
 }
 function stockView(i){
  const r=pocketItems()[i];

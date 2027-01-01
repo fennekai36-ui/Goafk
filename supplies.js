@@ -81,7 +81,7 @@ function claim(code){
   update(tasks);
 }
 function goodsTabs(isLoot){
-  return `<div class="paths">${button("bag","Вещи · "+s.bag.items.length+"/"+capacity(s),isLoot?"":"on")}${button("supplies","Добыча",isLoot?"on":"")}</div>`;
+  return `<div class="packTabs">${button("bag",painted(1)+"Вещи <small>"+s.bag.items.length+"/"+capacity(s)+"</small>",isLoot?"":"on")}${button("supplies",archiveArt(7,"relic")+"Добыча",isLoot?"on":"")}</div>`;
 }
 function bookCost(kind,i){
   const start=(kind==="skills"?s.skills:s.growth.arts)[i];
