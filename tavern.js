@@ -5,7 +5,7 @@ function readInn(raw,check,int){
  check(raw&&Array.isArray(raw.dice)&&raw.dice.length===5);
  const roll=int(raw.roll,3),held=int(raw.held,31),left=int(raw.left,6),meal=int(raw.meal,3);
  check((roll||!held)&&!!meal===!!left);
- return {tokens:int(raw.tokens),day:int(raw.day),games:int(raw.games,3),roll,held,left,meal,
+ return {tokens:int(raw.tokens),day:int(raw.day),games:int(raw.games,innPrices.length),roll,held,left,meal,
    dice:raw.dice.map(x=>int(x,roll?6:0,roll?1:0))};
 }
 const innFood=[
@@ -39,7 +39,7 @@ function tavern(page=0){
  const c=s.capital,g=s.inn,tier=c.districts[0],active=c.patron;
  const other=page===1;
  const ids=active?[active]:other?[4,5,6]:[1,2,3];
- const targets=[["innStory:"+ids[0],"Заказы"],["innKitchen","Угощения"],["innDice",g.roll?"Продолжить":("Кости · "+(3-g.games))]];
+ const targets=[["innStory:"+ids[0],"Заказы"],["innKitchen","Угощения"],["innDice",g.roll?"Продолжить":(g.games<3?"Кости · "+(3-g.games):"Кости")]];
  const scene=`<div class="innScene">${targets.map(([a,label])=>button(a,"<span>"+label+"</span>","innSpot")).join("")}</div>`;
  const cards=ids.map(id=>{
   const j=id-1,[name,task,n]=patrons[j],who=patronId(j),[key,amount]=innWages[j];
@@ -113,30 +113,74 @@ function handValue(dice){
  if(counts[0]===2)return counts[1]===2?2:1;
  return Math.max(...dice)-Math.min(...dice)===4?4:0;
 }
-function innPips(n){
- if(!n)return "?";
- const dots=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][n];
- return `<svg viewBox="0 0 42 42" aria-hidden="true">${dots.map(k=>`<circle cx="${9+k%3*12}" cy="${9+Math.floor(k/3)*12}" r="4" fill="currentColor"/>`).join("")}</svg>`;
+const innPrices=[0,0,0,10,25,50,100,150];
+const ivoryNames=["Ворон","Роза","Мечи","Олень","Корона","Волк"];
+function ivory(v){
+ return `<i class="ivory" role="img" aria-label="${ivoryNames[v-1]}" style="background-position:${(v-1)%3*50}% ${v>3?100:0}%"></i>`;
 }
 function innDice(){
  innStamp();
- const g=s.inn,[title,n]=innHands[handValue(g.dice)];
- const dice=g.dice.map((v,i)=>button("innHold:"+i,innPips(v),g.held&1<<i?"held":"",`aria-label="Кость ${i+1} · ${v}" aria-pressed="${!!(g.held&1<<i)}" ${!g.roll||g.roll===3?"disabled":""}`)).join("");
- const canRoll=g.roll?g.roll<3&&g.held!==31:g.games<3;
- modal("Пять волков",`<section class="innHall">${innWallet()}<div class="innFelt">
- <small>Осталось партий · ${3-g.games} / 3</small>
- <h3>${g.roll?title+" · "+n+" жет.":"Стол у камина"}</h3>
+ const g=s.inn,[title,n]=innHands[handValue(g.dice)],price=innPrices[g.games];
+ const canRoll=g.roll?g.roll<3&&g.held!==31:price!==undefined;
+ const dice=g.dice.map((v,i)=>{
+  const held=!!(g.held&1<<i),face=v||[1,6,3,2,5][i];
+  return button("innHold:"+i,ivory(face)+(held?icon("lock-keyhole"):""),held?"held":"",
+    `aria-label="Кость ${i+1} · ${ivoryNames[face-1]}" aria-pressed="${held}" ${!g.roll||g.roll===3?"disabled":""}`);
+ }).join("");
+ const caption=g.roll?"Бросок "+g.roll+" из 3":price===undefined?"Все партии сыграны":price?"Дополнительная партия · "+(g.games-2)+" / 5":"Бесплатных партий · "+(3-g.games)+" / 3";
+ const hint=!g.roll?price===undefined?"Новые партии в 00:00 UTC":"Соберите комбинацию за три броска":g.roll===3?"Партия завершена":g.held===31?"Снимите замок, чтобы перебросить кость":"Коснитесь кости, чтобы оставить её";
+ const rollLabel=g.roll?"Перебросить":price?"Играть "+gem+price:"Бросить кости";
+ modal("Пять волков",`<section class="wolfTable">
+ <div class="wolfBar"><span>${innIcon(3)}${num(g.tokens)}</span>${walletGems()}${tiny("innRules","circle-help","Как играть")}</div>
+ <div class="wolfTitle"><small>${caption}</small><h3>${g.roll?title:"Пять волков"}</h3>
+ ${g.roll?`<strong>${innIcon(3)} ×${n}</strong>`:"<span>У медного волка</span>"}</div>
  <div class="innDice">${dice}</div>
- <p>${g.roll===3?"Последний бросок":g.roll?"Нажмите на кости, которые хотите оставить.":"Соберите лучшую комбинацию за три броска."}</p></div>
- <div class="actions">${canRoll?button("innRoll",g.roll?"Бросить · "+(3-g.roll):"Бросить кости","innAccept"):""}${g.roll?button("innCash","Забрать "+innIcon(3)+n,"innAccept"):""}</div>
- <p>Три партии в сутки · обновление в 00:00 UTC. Начатую партию можно продолжить.</p>
- <details><summary>Комбинации и награды</summary><p>Длинный ряд — пять последовательных чисел. Фулл-хаус — пара и тройка. Каре — четыре одинаковых. Пять волков — пять одинаковых.</p>${innHands.map(([label,count])=>`<div class="innBonus">${label} ${innIcon(3)} ${count}</div>`).join("")}</details>
- ${button("innKitchen","К угощениям","innPlain")}</section>`,"venue:0");
+ <div class="wolfPanel">
+ <div class="wolfHint">${hint}</div>
+ <div class="wolfActions">${canRoll?button("innRoll",rollLabel,"wolfRoll"):""}${g.roll?button("innCash","Забрать "+innIcon(3)+n,"wolfTake"):""}${!g.roll&&!canRoll?button("innKitchen","К угощениям","wolfRoll"):""}</div>
+ <div class="wolfLinks">${button("innRules","Комбинации","innPlain")}${button("innKitchen",innIcon(0)+" Кухня","innPlain")}</div>
+ </div></section>`,"venue:0");
+ dialog.classList.add("wolfRoom");
+}
+function innRules(){
+ const examples=["12346","11236","11223","11123","12345","11222","33334","55555"];
+ modal("Комбинации",`<section class="wolfRules">
+ <p>До трёх бросков за партию. Нажмите на кость, чтобы закрепить её или снять замок. Забрать жетоны можно после любого броска.</p>
+ ${innHands.map(([name,n],i)=>`<div><b>${name}</b><span>${[...examples[i]].map(k=>ivory(+k)).join("")}</span>${innIcon(3)}${n}</div>`).join("")}
+ <h3>Порядок граней</h3>
+ <div class="ivoryLine">${ivoryNames.map((name,i)=>`<span>${ivory(i+1)}<small>${name}</small></span>`).join("")}</div>
+ <p>Длинный ряд — любые пять соседних символов в этом порядке. Расположение костей на столе не важно.</p>
+ <p>Первые три партии бесплатны. Следующие пять стоят ${innPrices.slice(3).join(", ")} алмазов. Перебросы бесплатны. Обновление в 00:00 UTC.</p>${button("innDice","К столу","primary")}</section>`,"innDice");
+}
+function innOffer(price){
+ const g=s.inn,blue=Math.min(price,s.profile.diamonds),red=price-blue,missing=price-diamondBalance();
+ const payment=missing>0?"Не хватает "+num(missing)+" алм.":(blue?gem+" "+blue:"")+(red?" "+redGem+" "+red:"");
+ modal("Ещё одна партия",`<section class="wolfOffer"><h3>Партия ${g.games-2} из 5</h3>
+ <p>До трёх бросков · ${gem} ${price}</p>
+ <p>${missing>0?"":"Спишется "}${payment}</p>
+ ${missing>0?button("treasury","Пополнить","primary"):button("innBuy:"+price,"Начать за "+gem+price,"primary")}
+ ${button("innDice","Вернуться к столу","line")}</section>`,"innDice");
+}
+function innBuy(price){
+ innStamp();
+ const g=s.inn;
+ if(g.roll||!price||innPrices[g.games]!==price||!dialog.open||!dialog.querySelector(".wolfOffer"))return innDice();
+ if(!spendDiamonds(price))return innOffer(price);
+ tossIvory();
 }
 function innRoll(){
  innStamp();
  const g=s.inn;
- if((!g.roll&&g.games>=3)||g.roll>=3||g.held===31)return;
+ if(g.roll>=3||g.held===31)return;
+ if(!g.roll){
+  const price=innPrices[g.games];
+  if(price===undefined)return innDice();
+  if(price)return innOffer(price);
+ }
+ tossIvory();
+}
+function tossIvory(){
+ const g=s.inn;
  if(!g.roll)g.games++;
  g.dice=g.dice.map((v,i)=>g.held&1<<i?v:1+Math.floor(Math.random()*6));g.roll++;
  update(innDice);$(".innDice").classList.add("rolled");
@@ -152,4 +196,4 @@ function innCash(){
  g.tokens+=innHands[handValue(g.dice)][1];g.roll=g.held=0;g.dice.fill(0);
  update(innDice);
 }
-const innActions={innPage:tavern,innStory,innKitchen,innBuild,innEat,innDice,innRoll,innHold,innCash};
+const innActions={innPage:tavern,innStory,innKitchen,innBuild,innEat,innRules,innBuy,innDice,innRoll,innHold,innCash};

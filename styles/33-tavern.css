@@ -47,15 +47,7 @@ dialog:has(.innHall){background:linear-gradient(145deg,#241912,#0c1016 62%,#1513
 .innHall>small{display:block;margin:10px auto}
 .innStory{text-align:center}
 .innStory .allyFace{width:136px;aspect-ratio:1;display:block;margin:auto;mask-image:linear-gradient(black 72%,transparent)}
-.innFelt{background:radial-gradient(ellipse,#265047,#092823 88%);border:4px double #b58b51;border-radius:25px;padding:18px 6px;margin:15px 0;box-shadow:inset 0 0 22px #000b}
-.innDice{display:flex;gap:4px;margin:24px auto 15px;justify-content:center}
-.innDice button{min-width:0;flex:1;max-width:70px;padding:0;aspect-ratio:1;background:linear-gradient(150deg,#fff8dc,#d6be97);color:#2e180f;box-shadow:0 4px 0 #856342,0 7px 9px #000a;border:2px solid #f5e1b5;font:clamp(32px,11vw,55px)/1 sans-serif;opacity:1;transition:transform .15s}
-.innDice .held{transform:translateY(-9px);background:#ffd066;border-color:#fff4ab;box-shadow:0 4px 0 #915520,0 0 14px #ffc1469c}
 .innHall .actions .innAccept{padding:7px 2px}
 .duel:has(.innBattle){position:relative}
 .innBattle{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:12px;color:#ffdca2}
-@media(prefers-reduced-motion:no-preference){.rolled button:not(.held){animation:innToss .33s ease-out}}
-@keyframes innToss{from{transform:translateY(-14px) rotate(-120deg)}70%{transform:translateY(3px) rotate(8deg)}}
 .innBrowse{display:flex;align-items:center;justify-content:space-around}
-.innDice button svg{width:100%;height:auto}
-.innDice button:first-child svg{color:#8e2918}
