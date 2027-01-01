@@ -146,6 +146,28 @@ function toolsRow(entries){
     button(key,art+"<small>"+label+"</small>"+(badge?`<em>${badge}</em>`:""),"tool",disabled?"disabled":"")).join("")}</div>`;
 }
 let openSlot=-1;
+function armoryEffects(){
+  const effects=[], party=partyBoost(s), bond=packBond(s);
+  const add=(art,name,bonus)=>effects.push({art,name,bonus});
+  const pair=(atk,hp,unit="")=>[atk&&"Урон +"+num(atk)+unit,hp&&"Здоровье +"+num(hp)+unit].filter(Boolean).join(" · ");
+  if(s.inn.left){
+    const i=s.inn.meal-1;
+    add(innIcon(i),innFood[i][0],innFood[i][1]+" в бою · Осталось побед: "+s.inn.left);
+  }
+  const resonance=Math.floor(Math.min(...s.growth.slots)/5)*30;
+  if(resonance)add(icon("anvil"),"Резонанс слотов","+"+num(resonance)+" к четырём базовым характеристикам");
+  if(s.company.team.length)add(face(s.company.team[0]),"Отряд",pair(party.damage,party.life,"%"));
+  if(s.vault.active>=0)add(petFace(s.vault.active),"Связь со стаей",pair(bond.atk,bond.hp));
+  const sets=trophies(s)*4;
+  if(sets)add(painted(1),"Коллекция",pair(sets,sets,"%"));
+  if(s.forge)add(icon("hammer"),"Кузница",pair(s.forge*5,s.forge*12));
+  const stones=jewelTypes.map((_,i)=>jewelTotal(s,i));
+  if(stones.some(Boolean))add(jewelIcon(stones.findIndex(Boolean),1,false),"Самоцветы",
+    stones.map((n,i)=>n&&jewelTypes[i][1]+" "+jewelLabel(i,n)).filter(Boolean).join(" · "));
+  if(!effects.length)return "";
+  return `<details class="armoryEffects"><summary>Усиления<span>${effects.map(e=>e.art).join("")}</span>${icon("chevron-right")}</summary>
+    ${effects.map(e=>`<div>${e.art}<span><b>${e.name}</b>${e.bonus}</span></div>`).join("")}</details>`;
+}
 function hero(){showHero(-1)}
 function showHero(index){
   openSlot=index;
@@ -153,19 +175,22 @@ function showHero(index){
   const upgrades=bestGear();
   const cells=s.bag.equipped.map((it,i)=>{
     const label=itemTypes[i].name+" · Усиление +"+g.slots[i];
-    return button("socket:"+i,art(it||{set:0,type:i})+gearStar(it)+`<small class="slotRank">+${g.slots[i]}</small>${jewelDots(i)}`,
-      "slot "+(it?"":"empty"),(it?color(it):"")+` title="${label}" aria-label="${label}" aria-pressed="${index===i}"`);
+    const better=upgrades.some(x=>x.type===i);
+    return button("socket:"+i,art(it||{set:0,type:i})+gearStar(it)+`<small class="slotRank">+${g.slots[i]}</small>${jewelDots(i)}${better?' <span class="gearArrow">'+icon("chevrons-up")+"</span>":""}`,
+      "slot "+(it?"":"empty"),(it?color(it):"")+` title="${label}" aria-label="${label}${better?" · Есть улучшение":""}" aria-pressed="${index===i}"`);
   });
   const labels=["Урон","Здоровье","Шанс крита","Поглощение","Урон крита",...itemStatNames];
   const values=[num(a.attack),num(a.health),...[a.crit,a.block,a.critical].map(x=>num(Math.round(x*10000)/100)+"%"),...a.attributes.map(x=>num(x))];
-  const statsView=`
+  const statsView=index>=0?"":`
+    ${armoryEffects()}
     ${toolsRow([["training","Тренировка",sigil(13)],["mastery","Таланты",sigil(15),unspent(s)],["album","Коллекция",painted(1)],["reports","Журнал",painted(4)]])}
     <div class="stats">${labels.map((k,i)=>`<span>${k}<b>${values[i]}</b></span>`).join("")}</div>`;
-  const title=`<span class="heroTitle"><b>${esc(s.profile.nickname)}</b><small>Ур. ${s.level} · БР ${num(a.power)}</small><span class="exp" title="${s.xp} / ${needed(s.level)} XP"><i style="width:${100*s.xp/needed(s.level)}%"></i></span><span class="heroExperience">${num(s.xp)} / ${num(needed(s.level))} XP</span></span>`;
+  const title=`<span class="heroTitle"><strong>Ур. ${s.level}</strong><b>${esc(s.profile.nickname)}</b><small>${icon("zap")} БР ${num(a.power)}</small><span class="exp" title="${s.xp} / ${needed(s.level)} XP"><i style="width:${100*s.xp/needed(s.level)}%"></i></span><span class="heroExperience">${num(s.xp)} / ${num(needed(s.level))} XP</span></span>`;
   modal(title,`<div class="character">
     <div class="doll ${s.profile.gender}"><div>${cells.slice(0,5).join("")}</div><div>${cells.slice(5).join("")}${petSlot()}</div>
     ${index<0&&upgrades.length?button("best",icon("chevrons-up")+"Надеть лучшее","wearBest",`title="Улучшений · ${upgrades.length}"`):""}</div>
     <div class="sheet">${index<0?statsView:slotView(index)}</div></div>`,index<0?"":"hero",true);
+  dialog.classList.add("armoryRoom");
 }
 function slotView(i){
   const g=s.growth,level=g.slots[i],attr=slotType[i],inc=slotBonus[attr],it=s.bag.equipped[i];
