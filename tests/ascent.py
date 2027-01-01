@@ -32,9 +32,20 @@ with sync_playwright() as pw:
         check(s.gifts.red===before[3]+(floor%25?0:50),'red')
         check(c.floor===floor,'floor')
       }
-      for(const floor of [1,10,50,100,200,300]){
+      for(const boss of [false,true]){
+        let last=null
+        for(c.floor=0;c.floor<300;c.floor++){
+          const e=towerEnemy()
+          if(e.boss!==boss)continue
+          check(!last||(e.health>last.health&&e.attack>last.attack),'scaling '+e.floor)
+          last=e
+        }
+      }
+      for(const floor of [1,10,25,50,100,200,300]){
         c.floor=floor-1;const e=towerEnemy();stats.push([floor,e.health,e.attack])
       }
+      check(stats[0][1]===170&&stats[0][2]===15,'entry')
+      check(stats[3][1]>380000&&stats[3][2]>5400,'floor 50')
       c.floor=49;tower();return stats
     }"""))
     p.set_viewport_size({'width':320,'height':640})

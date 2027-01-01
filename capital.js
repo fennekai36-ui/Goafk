@@ -211,8 +211,8 @@ function towerEnemy(){
   const x=c.floor;
   return {floor,zone,boss,lord,id,name:boss?chapters[lord].lord:beasts[id],law:roll(laws.length),
     banned:floor%3===0||boss?roll(schools.length):-1,
-    health:Math.round((170+60*x+4*x*x+.26*x**3+.001*x**4)*(boss?1.55:1)),
-    attack:Math.round((15+3*x+.12*x*x+.006*x**3+.00004*x**4)*(boss?1.3:1)),
+    health:Math.round((170+60*x+4*x*x+.26*x**3+.001*x**4)*(1+x/14)*(boss?1.85:1)),
+    attack:Math.round((15+3*x+.12*x*x+.006*x**3+.00004*x**4)*(1+x/25)*(boss?1.5:1)),
     marks:8+Math.floor(floor/10)+(boss?32:0),gold:40+floor*5+c.districts[4]*50};
 }
 function towerBlocked(e){return s.company.team.filter(i=>schoolOf(i)===e.banned)}
