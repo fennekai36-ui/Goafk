@@ -81,50 +81,133 @@ function fromGear(i){
   if(forgeable(it))gearForge(it.set,it);
 }
 function gearForge(rank,first){
-  const counts=gearGroups();
-  const ready=counts.findLastIndex(n=>n>=3);
+  const counts=gearGroups(),ready=counts.findLastIndex(n=>n>=3);
   forgeRank=Number.isInteger(rank)&&rank>=0&&rank<lastRank?rank:
     ready>=0?ready:Math.max(0,counts.findLastIndex(Boolean));
   ingredients=first?[first]:[];
-  for(const it of candidates())if(ingredients.length<3&&!ingredients.includes(it))ingredients.push(it);
-  showForge();
+  fillForge();
 }
 function candidates(){
   return s.bag.items.filter(it=>forgeable(it)&&it.set===forgeRank).sort((a,b)=>totalItemStats(a)-totalItemStats(b));
 }
+function fillForge(){
+  const pool=candidates();
+  ingredients=ingredients.filter(it=>pool.includes(it));
+  for(const it of pool)if(ingredients.length<3&&!ingredients.includes(it))ingredients.push(it);
+  showForge();
+}
 function chooseGear(i){
   const it=s.bag.items[i];
   if(!candidates().includes(it))return;
+  const scroll=$(".smithScroll")?.scrollTop||0;
   if(ingredients.includes(it))ingredients=ingredients.filter(x=>x!==it);
-  else if(ingredients.length<3)ingredients.push(it);
-  else return warn("Сначала снимите выбор с одной из трёх вещей.");
+  else{
+    if(ingredients.length===3)ingredients.pop();
+    ingredients.push(it);
+  }
   showForge();
+  $(".smithScroll").scrollTop=scroll;
 }
-function showForge(){
-  const e=itemSets[forgeRank],next=itemSets[forgeRank+1];
-  const groups=gearGroups().map((n,r)=>n||r===forgeRank?button("gearForge:"+r,
-    itemSets[r].label+" · "+n,r===forgeRank?"on":n>=3?"ready":""):"").join("");
-  const pick=it=>button("chooseGear:"+s.bag.items.indexOf(it),art(it)+itemTypes[it.type].name+
-    "<b>"+num(totalItemStats(it))+"</b>","slot"+(ingredients.includes(it)?" pickedGear":""),`aria-pressed="${ingredients.includes(it)}"`);
-  modal("Кузница",forgeTabs(3)+`<div class="forgeGroups">${groups}</div>
-    <div class="center"><small>3 × ${e.label} → случайная вещь</small><h3 style="color:${next.color}">${next.label}</h3>
-    <div class="mergeTray">${Array.from({length:3},(_,i)=>ingredients[i]?pick(ingredients[i]):'<span>+</span>').join("")}</div>
-    <p>Каждая характеристика +${next.min}…${next.max} · 9 типов с равным шансом</p></div>
-    ${button("craft","Перековать · "+ingredients.length+" / 3","primary",ingredients.length===3?"":"disabled")}
-    <p>Нажмите на вещь, чтобы изменить выбор. Число под ней — сумма характеристик. Три выбранные вещи будут потрачены.</p>
-    <div class="forgePool">${candidates().map(pick).join("")}</div>
-    <p>Надетые, защищённые и божественные ★10 недоступны для перековки.</p>${button("gearRates","Шансы выпадения","line")}`,"bag");
+function smithCard(it,mode="pool"){
+  const chosen=ingredients.indexOf(it),i=s.bag.items.indexOf(it),result=mode==="out";
+  const tag=chosen>=0&&mode==="pool"?"<em>"+(chosen+1)+"</em>":"";
+  const worth=gearBetter(it)?icon("chevrons-up"):"";
+  return button((result?"item:":"chooseGear:")+i,art(it)+tag+worth+
+    (mode==="in"?"":`<small>${itemTypes[it.type].name}</small>`)+`<b>${num(totalItemStats(it))}</b>`,
+    "smithCard "+mode+(chosen>=0?" smithChosen":""),
+    color(it)+` aria-label="${itemName(it)} · ${totalItemStats(it)}"`+(result?"":` aria-pressed="${chosen>=0}"`));
+}
+function smithRanks(){
+  const counts=gearGroups();
+  const ids=counts.map((n,r)=>r).filter(r=>counts[r]||r===forgeRank);
+  ids.sort((a,b)=>Number(counts[b]>=3)-Number(counts[a]>=3)||b-a);
+  return `<div class="smithRanks">${ids.map(r=>{
+    const e=itemSets[r],n=counts[r];
+    return button("gearForge:"+r,`<b style="color:${e.color}">${e.label}</b><small>${n} шт.${n>=3?" · "+icon("anvil")+Math.floor(n/3):""}</small>`,
+     (r===forgeRank?"current ":"")+(n>=3?"possible":""),`aria-pressed="${r===forgeRank}"`);
+  }).join("")}</div>`;
+}
+function smithHelp(){
+  modal("Правила перековки",`<div class="smithGuide">
+   <h3>Три вещи одного ранга</h3><p>Можно сочетать разные типы снаряжения. Число под вещью — сумма её характеристик. Зелёные стрелки отмечают улучшение для героя.</p>
+   <p>Автоподбор начинает с самых слабых вещей. Коснитесь выбранной вещи, чтобы убрать её. При заполненной наковальне новая вещь заменит третью.</p>
+   <p>При перековке выбранные вещи исчезнут. У каждого из девяти типов результата одинаковый шанс. Надетые, защищённые и божественные ★10 остаются у вас.</p>
+   <p>Для нескольких троек выберите количество и проверьте список перед подтверждением. Новые вещи повторно не расходуются.</p>
+   ${button("resumeForge","К наковальне","primary")}${button("gearRates","Шансы выпадения в кампании","line")}</div>`,"resumeForge");
+}
+function smithComparison(it){
+  const old=s.bag.equipped[it.type],index=s.bag.items.indexOf(it);
+  const stats=itemStatNames.map((name,i)=>{
+    const v=itemStatValue(it,it.rolls[i]),delta=old?v-itemStatValue(old,old.rolls[i]):0;
+    return `<div><small>${name}</small><b>${num(v)}</b>${delta?`<span style="color:${delta>0?"#95e8a4":"#fa9885"}">${delta>0?"+":""}${num(delta)}</span>`:""}</div>`;
+  }).join("");
+  return `<section class="smithCompare"><p>${old?"Сравнение с надетой вещью":"Слот свободен"} · ${itemTypes[it.type].name}</p>
+   <div>${stats}</div>${button("item:"+index,"Осмотреть "+icon("chevron-right"),"innPlain")}</section>`;
+}
+function showForge(results=[]){
+  const e=itemSets[forgeRank],next=itemSets[forgeRank+1],pool=candidates(),done=results.length>0;
+  const top=done?results.reduce((a,b)=>totalItemStats(a)>=totalItemStats(b)?a:b):null;
+  const display=done?button("item:"+s.bag.items.indexOf(top),art(top),"smithReveal",`aria-label="Осмотреть · ${itemName(top)}"`):
+    Array.from({length:3},(_,i)=>ingredients[i]?smithCard(ingredients[i],"in"):'<span class="smithGap">+</span>').join("");
+  const heading=done?(results.length>1?"Перековано · "+results.length:itemName(top)):next.label;
+  const note=done?(results.length>1?"Нажмите на вещь для осмотра":next.label+" · "+num(totalItemStats(top))):"Случайная вещь · каждая характеристика +"+next.min+"…"+next.max;
+  const empty=mergeCount()?"Выберите ранг, в котором есть три вещи.":"Нужны три вещи одного ранга без защиты. Снаряжение можно добыть в кампании.";
+  const more=pool.length>=3,ready=mergeCount()>0;
+  const primary=done?button(more?"gearForge:"+forgeRank:ready?"gearForge":"bag",more?"Ещё из этого ранга":ready?"Следующая тройка":"В рюкзак","smithStrike"):
+    button("craft",icon("anvil")+" Перековать · "+ingredients.length+" / 3","smithStrike",ingredients.length===3?"":"disabled");
+  modal("Перековка",`<section class="smithRoom">
+   ${forgeTabs(3)}
+   <div class="smithScene"><div class="smithTray">${display}</div>
+    <div class="smithCaption"><strong style="color:${next.color}">${heading}</strong><small>${note}</small></div>
+   </div>
+   <div class="smithBar"><b>${done?"Получено":"Материалы · "+pool.length}</b>
+    ${done?button("gearForge:"+forgeRank,"К материалам","innPlain"):button("smithFill",ingredients.length?"Снять выбор":"Автоподбор","innPlain",pool.length?"":"disabled")}
+    ${tiny("smithHelp","circle-help","Правила перековки")}</div>
+   ${done?"":smithRanks()}
+   <div class="smithScroll">${results.length===1?smithComparison(top):done||pool.length?`<div class="smithPool">${(done?results:pool).map(it=>smithCard(it,done?"out":"pool")).join("")}</div>`:`<div class="smithEmpty">${icon("anvil")}<p>${empty}</p>${button("story","К кампании","innPlain")}</div>`}</div>
+   <div class="smithBottom">${!done&&pool.length>=6?button("forgeBatch:2","Несколько","smithMulti"):""}${primary}</div>
+  </section>`,"bag");
+  dialog.classList.add("forgeRoom");
+  const rail=$(".smithRanks"),active=rail?.querySelector(".current");
+  if(active)rail.scrollLeft=active.offsetLeft-(rail.clientWidth-active.offsetWidth)/2;
+}
+function smithFill(){
+  if(!ingredients.length)return fillForge();
+  ingredients=[];showForge();
+}
+let batchPieces=[];
+function forgeBatch(n){
+  const pool=candidates(),max=Math.floor(pool.length/3);
+  if(!Number.isInteger(n)||n<2||n>max)return;
+  batchPieces=[...ingredients,...pool.filter(it=>!ingredients.includes(it))].slice(0,n*3);
+  const next=itemSets[forgeRank+1],better=batchPieces.filter(gearBetter).length;
+  modal("За один раз",`<section class="smithBatch">
+   <h3 style="color:${next.color}">${next.label} ×${n}</h3>
+   <p>Будет потрачено · ${itemSets[forgeRank].label} ×${n*3}</p>
+   <div class="smithCount">${button("forgeBatch:"+(n-1),"−","",n===2?"disabled":"")}<b>${n} / ${max}</b>${button("forgeBatch:"+(n+1),"+","",n===max?"disabled":"")}${button("forgeBatch:"+max,"Макс.")}</div>
+   <p>${better?"Сильнее надетых или для пустых слотов · "+better:"Улучшения героя не затронуты"}</p>
+   <div class="smithScroll"><div class="smithPool">${batchPieces.map(it=>`<div class="smithCard" ${color(it)}>${art(it)}${gearBetter(it)?icon("chevrons-up"):""}<small>${itemTypes[it.type].name}</small><b>${num(totalItemStats(it))}</b></div>`).join("")}</div></div>
+   <div class="smithBottom">${button("resumeForge","Назад","smithMulti")}${button("confirmForge","Перековать ×"+n,"smithStrike")}</div>
+  </section>`,"resumeForge");
+  dialog.classList.add("forgeRoom");
+}
+function confirmForge(){
+  if(!dialog.open||!$(".smithBatch")||batchPieces.length<6)return;
+  const selected=batchPieces;
+  batchPieces=[];
+  mergeGear(selected);
 }
 function craft(){
-  const pool=candidates();
-  if(ingredients.length!==3||new Set(ingredients).size!==3||!ingredients.every(it=>pool.includes(it)))return;
-  const result=makeGear(forgeRank+1,Math.floor(Math.random()*itemTypes.length));
-  s.bag.items=s.bag.items.filter(it=>!ingredients.includes(it));
-  ingredients=[];
-  s.bag.items.push(result);
-  discover(s,result);
-  const e=itemSets[result.set];
-  update(()=>modal("Перековано",`<div class="center forged">${art(result)}<h3 style="color:${e.color}">${itemName(result)}</h3>${e.label}</div>
-    <div class="stats">${result.rolls.map((v,i)=>`<span>${itemStatNames[i]}<b>+${v}</b></span>`).join("")}</div>
-    ${button("item:"+(s.bag.items.length-1),"Осмотреть","primary")}${button("gearForge","Продолжить крафт","line")}`,"bag"));
+  if(ingredients.length===3)mergeGear(ingredients);
+}
+function mergeGear(selected){
+  const pool=candidates(),used=new Set(selected);
+  if(!selected.length||selected.length%3||used.size!==selected.length||!selected.every(it=>pool.includes(it)))return;
+  const before=beforeLoot();
+  const results=Array.from({length:selected.length/3},()=>makeGear(forgeRank+1,Math.floor(Math.random()*itemTypes.length)));
+  s.bag.items=s.bag.items.filter(it=>!used.has(it));
+  for(const it of results){s.bag.items.push(it);discover(s,it)}
+  ingredients=[];batchPieces=[];
+  update(()=>showForge(results));
+  receivedLoot(before,false);
 }

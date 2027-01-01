@@ -2975,20 +2975,13 @@ body .item-art{background-size:600% 700%;background-repeat:no-repeat;filter:none
 .collection .item-art{width:min(11vh,96px,100%)}
 .drop .item-art,.trooper .item-art{width:42px}
 .gearStar{position:absolute;bottom:1px;left:2px;color:#ffe599;font:bold 12px/1.2 sans-serif;text-shadow:0 1px 3px #000,0 0 3px #000}
-.gearJumps,.mergeTray,.forgePool{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px auto}
+.gearJumps{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px auto}
 .gearJumps button{padding:2px;min-width:0}
-.mergeTray{grid-template-columns:repeat(3,1fr);max-width:290px}
-.mergeTray>span{display:grid;place-items:center;border:1px dashed #bb985985;color:#bb9859;font-size:28px;min-height:84px}
-.forgePool{grid-template-columns:repeat(4,1fr)}
-.forgePool .pickedGear,.gearJumps .on{background:radial-gradient(#67502f,#161210);border-color:#ffd783}
-.forgePool .pickedGear:before{content:"✓";position:absolute;top:2px;right:4px;color:#fff4ab;font-size:18px;text-shadow:0 1px 4px #000}
-.forgeGroups{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
-.forgeGroups button,.paths.smithTabs button{padding:5px;font-size:12px;min-width:0}
-.forgeGroups .ready{color:#8ef1ca}
-.forgeGroups .on{color:#271904}
+.gearJumps .on{background:radial-gradient(#67502f,#161210);border-color:#ffd783}
+.paths.smithTabs button{padding:5px;font-size:12px;min-width:0}
 .metalLink{padding:4px 8px;font-size:12px;color:#ffdc84}
 @media(prefers-reduced-motion:no-preference){
- .forged .item-art{animation:forgeReveal .55s ease-out}
+ .smithReveal .item-art{animation:forgeReveal .55s ease-out}
  @keyframes forgeReveal{from{transform:scale(.6);filter:brightness(3)}}
 }
 
@@ -3942,3 +3935,56 @@ dialog.packRoom[data-hall] .body:before{display:none}
 @media(max-width:370px){.packRoom .lootGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.gearTypes small{font-size:9px}}
 @media(min-width:520px){.packRoom .grid,.packRoom .lootGrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-height:500px){.packRoom .body{min-height:410px}}
+dialog.forgeRoom{width:min(100vw,610px);max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 20%,#422317,#181313 55%,#090b0f)}
+.forgeRoom[open],.forgeRoom .body,.smithRoom,.smithBatch{display:flex;flex-direction:column}
+.forgeRoom .body,.smithRoom,.smithBatch{padding:0;min-height:0;flex:1}
+.forgeRoom .modalHead{background:linear-gradient(#352017,#160f0c);padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
+.forgeRoom .modalHead h2{color:#ffdc91;font-size:23px}
+.forgeRoom .smithTabs{display:flex;margin:0;padding:0 6px;gap:0;background:#160f0c;border-bottom:1px solid #ac7135}
+.forgeRoom .smithTabs button{flex:1;background:none;box-shadow:none;border:0;border-radius:0;font:clamp(13px,3.8vw,18px) Book;color:#d4beab;padding:9px 0}
+.forgeRoom .smithTabs .on{background:linear-gradient(transparent,#f48f323d);box-shadow:inset 0 -2px #ffc166;color:#ffdc94}
+.smithScene{position:relative;height:min(60vw,31svh,310px);flex:none;background:linear-gradient(transparent 46%,#0d080633 57%,#0f0b0afc),url(art/wolf-forge.webp) center/100% 100%}
+.smithTray,.smithBar,.smithBottom,.smithCount,.smithRanks{display:flex;align-items:center;justify-content:center;gap:8px}
+.smithTray{position:absolute;inset:5% 0 43%;gap:5%}
+.smithCard,.smithGap,.smithReveal{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:0;position:relative;border:1px solid color-mix(in srgb,var(--rarity,#d4ad72) 50%,#211408);border-radius:8px;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--rarity,#d4ad72) 19%,#21160f),#0b0909 78%);padding:4px 1px;min-width:0;color:#ffdfa3;box-shadow:inset 0 0 0 2px #130a0580,0 3px 6px #0007}
+.smithTray>*{height:100%;aspect-ratio:.86}
+.smithGap{font-size:26px;border:1px dashed #e6b470;color:#efc888;background:#180d06b0}
+.smithCard .item-art{width:85%;max-width:96px;filter:drop-shadow(0 3px 4px #0008)}
+.smithCard.in .item-art{height:75%;width:auto}
+.smithCard .icon{position:absolute;top:3px;right:2px;color:#81fcbc;filter:drop-shadow(0 1px 2px black);width:18px}
+.smithCard b{font:700 13px Manrope}
+.smithCard small{color:#ddd3c5;font-size:12px}
+.smithCard.smithChosen{border-color:#f6cb74;box-shadow:inset 0 0 12px #ec962845,0 0 5px #faab4040}
+.smithCard em{position:absolute;left:2px;top:2px;background:#ffda8f;border-radius:5px 0;color:#241505;font:700 12px Manrope;padding:0 5px}
+.smithReveal{background:none;box-shadow:none;border:none;height:118%;aspect-ratio:1}
+.smithReveal .item-art{width:100%;filter:drop-shadow(0 0 9px #ffae44)}
+.smithCaption{position:absolute;bottom:3%;width:100%;text-align:center;text-shadow:0 2px 3px #000,0 0 10px #000}
+.smithCaption strong{display:block;font:clamp(18px,5.4vw,27px) Book}
+.smithCaption small{font-size:clamp(11px,3.1vw,15px)}
+.smithBar{padding:0 12px;border-block:1px solid #af794347}
+.smithBar b{margin-right:auto;font:clamp(15px,4.2vw,20px) Book;color:#ffdaa0}
+.smithRanks{justify-content:flex-start;position:relative;overflow-x:auto;flex:none;padding:8px 12px;scrollbar-width:thin;scrollbar-color:#83532d transparent}
+.smithRanks button{flex:none;padding:5px 10px;flex-direction:column;gap:0;font-size:12px;background:#0d0e12;border:1px solid #69503a;color:#c3b9ab;min-height:44px}
+.smithRanks .current{border-color:#ffc376;background:linear-gradient(#68341d,#29170e)}
+.smithRanks .possible small{color:#9eebbf}
+.smithRanks .icon{width:13px;height:13px}
+.smithScroll{overflow:auto;overscroll-behavior:contain;flex:1;padding:5px 12px 16px}
+.smithPool{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.smithBottom{padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #8e603c;background:linear-gradient(#281910,#120e0c)}
+.smithBottom button{font:clamp(16px,4.4vw,21px) Book;min-height:48px;min-width:0;padding:5px 10px}
+.smithStrike{flex:1;color:#291707;background:linear-gradient(#ffe49b,#d68c40);box-shadow:inset 0 0 0 2px #633210,inset 0 0 0 3px #ffe4a8;border:1px solid #facc79;text-shadow:0 1px #fff3}
+.smithMulti{background:linear-gradient(#4e3221,#23150e);color:#ffdfaa;border-color:#b78951}
+.smithBatch,.smithEmpty{text-align:center}
+.smithBatch p,.smithBatch h3{margin:8px 10px}
+.smithCount button{min-width:42px}
+.smithEmpty{margin:3svh auto;max-width:300px;color:#d9c8b3}
+.smithEmpty>.icon{width:46px;height:46px;color:#bf925c}
+@media(min-width:500px){.smithPool{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:350px){.smithPool{gap:4px}.smithCard small{font-size:10px}.smithBottom button{font-size:15px;padding-inline:5px}}
+@media(max-height:500px){.forgeRoom .body{min-height:500px}}
+.smithCompare{text-align:center;max-width:430px;margin:auto}
+.smithCompare p{color:#ebc98e;font:clamp(15px,4vw,20px) Book;margin:10px auto}
+.smithCompare>div{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;border-block:1px solid #9a6f434d;padding:12px 0}
+.smithCompare small{display:block;color:#d0c3b4}
+.smithCompare b{font:22px Book;color:#ffe1a3}
+.smithCompare span{font-size:13px;margin-left:6px}

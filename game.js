@@ -663,7 +663,7 @@ function act(k, i) {
     invest,
     respec, clearBranch, undoTalent, libraryOf, collectTome,
     album,
-    craft,gearForge,chooseGear,fromGear,gearRates,
+    craft,gearForge,chooseGear,fromGear,gearRates,smithFill,smithHelp,forgeBatch,confirmForge,resumeForge:()=>showForge(),
     pattern,
     pin,
     filters,
