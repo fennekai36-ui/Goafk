@@ -28,5 +28,12 @@ with sync_playwright() as pw:
     run('stockView(1)')
     click('supplies')
     assert run('$(".packScroll").scrollTop===220')
+    run("s.bag.items=[makeGear(2,8),makeGear(9,8),makeGear(4,0)];s.bag.equipped[8]=makeGear(1,8);packFilter=1;bag()")
+    assert not p.locator('.packRoom [data-a=best], .packRoom [data-a="packType:5"]').count()
+    click("hero")
+    p.wait_for_timeout(450)
+    p.screenshot(path=".tools/checks/wear.jpg")
+    click("best")
+    assert run('s.bag.equipped[8].set===9 && s.bag.equipped[0].set===4 && !$(".wearBest") && s.bag.items.some(it=>it.set===1)')
     assert not errors,errors
     browser.close()

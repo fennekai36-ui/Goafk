@@ -148,6 +148,7 @@ function hero(){showHero(-1)}
 function showHero(index){
   openSlot=index;
   const a=stats(s),g=s.growth;
+  const upgrades=bestGear();
   const cells=s.bag.equipped.map((it,i)=>{
     const label=itemTypes[i].name+" · Усиление +"+g.slots[i];
     return button("socket:"+i,art(it||{set:0,type:i})+gearStar(it)+`<small class="slotRank">+${g.slots[i]}</small>${jewelDots(i)}`,
@@ -160,7 +161,8 @@ function showHero(index){
     <div class="stats">${labels.map((k,i)=>`<span>${k}<b>${values[i]}</b></span>`).join("")}</div>`;
   const title=`<span class="heroTitle"><b>${esc(s.profile.nickname)}</b><small>Ур. ${s.level} · БР ${num(a.power)}</small><span class="exp" title="${s.xp} / ${needed(s.level)} XP"><i style="width:${100*s.xp/needed(s.level)}%"></i></span><span class="heroExperience">${num(s.xp)} / ${num(needed(s.level))} XP</span></span>`;
   modal(title,`<div class="character">
-    <div class="doll ${s.profile.gender}"><div>${cells.slice(0,5).join("")}</div><div>${cells.slice(5).join("")}${petSlot()}</div></div>
+    <div class="doll ${s.profile.gender}"><div>${cells.slice(0,5).join("")}</div><div>${cells.slice(5).join("")}${petSlot()}</div>
+    ${index<0&&upgrades.length?button("best",icon("chevrons-up")+"Надеть лучшее","wearBest",`title="Улучшений · ${upgrades.length}"`):""}</div>
     <div class="sheet">${index<0?statsView:slotView(index)}</div></div>`,index<0?"":"hero",true);
 }
 function slotView(i){
@@ -197,6 +199,14 @@ function gearBetter(it){
  const old=s.bag.equipped[it.type];
  return !old||totalItemStats(it)>totalItemStats(old);
 }
+function bestGear(){
+ const picks=new Map();
+ for(const it of s.bag.items){
+   const current=picks.get(it.type)||s.bag.equipped[it.type];
+   if(!current||totalItemStats(it)>totalItemStats(current))picks.set(it.type,it);
+ }
+ return [...picks.values()];
+}
 function gearView(){
  const groups=[
    ["Все",archiveArt(7,"relic"),()=>true],
@@ -204,7 +214,6 @@ function gearView(){
    ["Броня",art({set:9,type:1}),it=>it.type<=5],
    ["Украшения",art({set:9,type:7}),it=>it.type===6||it.type===7],
    ["Сильнее",icon("chevrons-up"),gearBetter],
-   ["Под замком",icon("lock-keyhole"),it=>it.pinned]
  ];
  const list=arrangedGear().filter(({it})=>groups[packFilter][2](it));
  return {groups,list};
@@ -217,8 +226,8 @@ function bag(){
    (it.pinned?icon("lock-keyhole"):gearBetter(it)?icon("chevrons-up"):"")+
    '<span class="packScore">'+num(totalItemStats(it))+'</span>',
    "slot",color(it)+' aria-label="'+itemName(it)+' · '+itemSets[it.set].label+' · сумма характеристик '+totalItemStats(it)+'"')).join("");
- const empty=all.length?["","В рюкзаке нет оружия","В рюкзаке нет брони","Нет колец и амулетов","Нет вещей сильнее надетых","Откройте вещь и нажмите «Защитить от разбора»."][packFilter]:"Снаряжение можно добыть в боях кампании или создать в кузнице.";
- const tools=toolsRow([["album","Коллекция",painted(1)],["filters","Авторазбор",icon("shield"),s.filter?"✓":""],["best","Лучшее",sigil(13),0,!list.length],["scrap","Разбор",sigil(3),0,!list.some(({it})=>!it.pinned)],["gearForge","Крафт",icon("anvil"),mergeCount()]]);
+ const empty=all.length?["","В рюкзаке нет оружия","В рюкзаке нет брони","Нет колец и амулетов","Нет вещей сильнее надетых"][packFilter]:"Снаряжение можно добыть в боях кампании или создать в кузнице.";
+ const tools=toolsRow([["album","Коллекция",painted(1)],["filters","Авторазбор",icon("shield"),s.filter?"✓":""],["scrap","Разбор",sigil(3),0,!list.some(({it})=>!it.pinned)],["gearForge","Крафт",icon("anvil"),mergeCount()]]);
  packWindow(false,`<div class="pockets gearTypes">${tabs}</div>
  <div class="stashHead">${button("forge",treasureArt(10)+num(s.bag.metal)+" · Закалка","lootSort")}${orderButton(true)}</div>
  <div class="packScroll">${tiles?`<div class="grid">${tiles}</div><p class="packTip">Число под вещью — сумма характеристик</p>`:`<div class="packEmpty">${groups[packFilter][1]}<p>${empty}</p>${all.length?button("packType:0","Все вещи","innPlain"):button("story","К кампании","innPlain")}</div>`}</div>${tools}`);
@@ -736,9 +745,9 @@ function act(k, i) {
       update(()=>showHero(i));
     },
     best: () => {
-      for (const {it} of gearView().list) {
-        const old = s.bag.equipped[it.type];
-        if (!old || totalItemStats(it) > totalItemStats(old)) equip(it);
+      for(const it of bestGear()){
+        markSeen(gearKey(it));
+        equip(it);
       }
       update(hero);
     },
