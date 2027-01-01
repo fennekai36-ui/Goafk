@@ -252,7 +252,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
     click('school:4')
     p.evaluate('window.normalDraw=drawCard;drawCard=()=>window.normalDraw(()=>0)')
     for _ in range(3):
-        click('altar')
+        click('altar:4')
         click('invoke:1')
         click('company')
     p.evaluate('drawCard=window.normalDraw')
@@ -722,6 +722,7 @@ with TemporaryDirectory() as offline, sync_playwright() as pw:
         leave()
       }
       company()
+      school(4)
       verify(dialog.querySelectorAll('.folio').length===10,'winter roster')
     }""")
     click('inspectAlly:45')

@@ -126,6 +126,7 @@ function cardArt(i,prize=""){
   return `<span class="relicCard q${q}${n?"":" undiscovered"}${prize?" pulled":""}">
     ${face(i)}<span class="gilt"></span>
     <span class="bannerGrade">${grades[q]}</span>
+    ${!n&&!prize&&c.shards[i]?`<span class="cardLevel">${num(c.shards[i])} оск.</span>`:""}
     ${n&&!prize?`<span class="cardLevel">Ур. ${level}</span>`:""}
     ${badge&&!prize?`<span class="crewMark">${badge}</span>`:""}
     <span class="starLine">${prize||stars||icon("lock-keyhole")}${ready&&!prize?icon("chevrons-up"):""}</span>
@@ -141,20 +142,36 @@ function allyCard(i) {
 function lineFaces(ids) {
   return Array.from({length:3},(_,k)=>ids[k]===undefined ? '<i class="emptyFace">+</i>' : face(ids[k])).join("");
 }
+let rosterFilter=null;
+function rosterOrder(group){
+  const c=s.company,g=s.growth;
+  const ids=group===null?allies.map((_,i)=>i):schoolIds(group);
+  const levels=ids.reduce((table,i)=>{
+    if(c.copies[i])table[i]=follower(s,i).level;
+    return table;
+  },{});
+  return ids.sort((a,b)=>(levels[b]||0)-(levels[a]||0)||c.copies[b]-c.copies[a]||
+    (c.copies[a]?g.xp[b]-g.xp[a]:c.shards[b]-c.shards[a])||quality[b]-quality[a]||a-b);
+}
 function company() {
   const inspected=dialog.open&&dialog.querySelector(".gallery")?.dataset.ally;
-  const c=s.company, ids=schoolIds(c.school);
+  if(!dialog.open)rosterFilter=null;
+  const c=s.company,ids=rosterOrder(rosterFilter);
   const count=ids.filter(i=>c.copies[i]).length;
   const leader=c.team[0];
-
+  const section=(title,rows)=>rows.length?`<div class="rosterHeading">${title}<small>${rows.length}</small></div>${rows.map(allyCard).join("")}`:"";
+  const tabs=["Все герои",...schools].map((name,index)=>{
+    const all=index===0,j=all?schools.length:index-1;
+    return button("school:"+j,(all?icon("users-round"):face(j*9))+"<small>"+name+"</small>","",'aria-pressed="'+(rosterFilter===(all?null:j))+'"');
+  });
   modal("Спутники",`<section class="roster">
     <div class="companyPanel">
     ${toolsRow([["squads","Мой отряд",atlas(3)],["tourney","Турнир",painted(3),c.match?"•":""],["errands","Поручения",painted(4),s.growth.errand?"•":""],["scribe","Книги",sigil(9)]])}
-    <div class="schoolTabs">${schools.map((name,j)=>button("school:"+j,face(j*9)+"<small>"+name+"</small>","",'aria-pressed="'+(j===c.school)+'"')).join("")}</div>
-    ${button("altar",icon("sparkles")+"Алтарь призыва <small>Печати · "+c.seals+"</small>"+icon("chevron-right"),"altarLink")}
-    <div class="captainNote">${schools[c.school]} · ${count}/${ids.length}${leader===undefined?"":" · Командир "+allies[leader][0]}</div>
+    <div class="schoolTabs">${tabs.join("")}</div>
+    ${button(rosterFilter===null?"altar":"altar:"+rosterFilter,icon("sparkles")+"Алтарь призыва <small>Печати · "+c.seals+"</small>"+icon("chevron-right"),"altarLink")}
+    <div class="captainNote">Собрано ${count}/${ids.length}${leader===undefined?"":" · Командир "+allies[leader][0]}</div>
     </div>
-    <div class="allyGrid">${ids.map(allyCard).join("")}</div>
+    <div class="allyGrid">${section("Полученные",ids.slice(0,count))}${section("Не получены",ids.slice(count))}</div>
     <details><summary>Призыв и печати</summary>
     <p>Призыв идёт из выбранной группы. Каждый призыв даёт 1–2 осколка или целого спутника (5%). Первые три целые карты группы разные. Шансы зависят от редкости и показаны на алтаре. Повтор целой карты даёт 10 личных осколков. Третья звезда пробуждает приём. Массовый призыв стоит по печати за карту.</p>
     <p>Собрано ${count} из ${ids.length}. Первые три разных спутника вступают в отряд. Нажмите на карту, чтобы узнать её приём или заменить бойца.</p>
@@ -163,9 +180,9 @@ function company() {
   if(inspected)dialog.querySelector(`.folio[data-a="inspectAlly:${inspected}"]`)?.scrollIntoView({block:"nearest"});
 }
 function school(i) {
-  if(!schools[i]) return;
-  s.company.school=i;
-  update(company);
+  if(i!==schools.length&&!schools[i])return;
+  rosterFilter=i===schools.length?null:i;
+  company();
 }
 function inspectAlly(i) {
   const [,skill,info,upgrade]=allies[i];
@@ -173,7 +190,9 @@ function inspectAlly(i) {
   const count=copies[i], r=roleOf(i);
   const choices=!count?"":team.includes(i)?button("swap:"+i,icon("minus")+"Из отряда")+(team[0]!==i?button("lead:"+i,icon("crown")+"В командиры"):""):
     team.length<3?button("swap:"+i,icon("plus")+"В отряд"):`<small>Заменить</small>`+team.map((j,k)=>button("swap:"+(i+allies.length*(k+1)),face(j)+"<small>"+allies[j][0]+"</small>","swapTarget",'aria-label="Вместо '+allies[j][0]+'"')).join("");
-  const q=quality[i],group=schoolOf(i),ids=schoolIds(group),pos=ids.indexOf(i);
+  const q=quality[i],group=schoolOf(i);
+  if(!dialog.open||(rosterFilter!==null&&group!==rosterFilter))rosterFilter=null;
+  const ids=rosterOrder(rosterFilter),pos=ids.indexOf(i);
   const f=count?follower(s,i):null;
   const state=team[0]===i?"Командир":team.includes(i)?"В отряде":count?"В резерве":"Не призван · Осколки "+num(s.company.shards[i]);
   modal(schools[group],

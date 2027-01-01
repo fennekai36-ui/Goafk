@@ -125,3 +125,14 @@
   .roster .altarLink {font-size:14px;gap:4px;padding-inline:8px}
   .roster .altarLink small {white-space:nowrap;font-size:11px}
 }
+.roster .schoolTabs{grid-template-columns:1.15fr repeat(5,1fr)}
+.roster .schoolTabs button{min-width:0}
+.roster .schoolTabs .icon,.roster .schoolTabs .allyFace{width:clamp(30px,9vw,44px);height:auto;aspect-ratio:1}
+.roster .schoolTabs .icon{border:1px solid currentColor;border-radius:50%;padding:5px;background:radial-gradient(#29435a,#081322)}
+.rosterHeading{grid-column:1/-1;display:flex;align-items:center;gap:8px;font:clamp(16px,4.6vw,20px) Book;color:#ffe1a3}
+.rosterHeading:before,.rosterHeading:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#b18e54)}
+.rosterHeading:after{transform:rotate(180deg)}
+.rosterHeading small{font:600 12px Manrope;color:#d0b583}
+.folio+.rosterHeading{margin-top:12px;color:#c3d0dc}
+.roster .folio{scroll-margin-top:74px}
+.roster .allyGrid{margin-bottom:16px}
