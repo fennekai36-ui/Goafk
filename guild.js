@@ -318,7 +318,6 @@ function hallHome(h,m,d){
     ${button("guild:1","Активность дня · "+guildActivity(d)+" / 120"+icon("chevron-right"),"guildActivity")}
     ${hallBar(guildActivity(d),120)}
     ${due?button("hallAll",icon("sparkles")+"Забрать награды · "+due,"primary"):""}
-    <div class="hallLinks">${button("tower","Башня")}${button("journey","Поход")}${button("errands","Поручения")}</div>
     </div>`;
 }
 function hallGifts(h,m,d){
