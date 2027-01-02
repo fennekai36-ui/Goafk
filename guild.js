@@ -89,6 +89,8 @@ function hallStock(h,d){
       {name:itemTypes[gear.type].name,gear,gold:25000*(rank+1),pic:()=>art(gear)}
     );
   }
+  // Roll after generating both rows so existing offers keep their items.
+  for(const slot of [1,4])delete offers[slot][random()<.5?"blue":"red"];
   return offers;
 }
 const hallBookCost=n=>3+Math.floor(n/10);
@@ -141,14 +143,14 @@ function hallAction(kind,i){
       if(!Number.isSafeInteger(cost)||m.tokens<cost)return warn("Недостаточно знаков гильдии");
       m.tokens-=cost;d.refresh++;d.stock=0;msg="Товары обновлены";
     }else{
-      const red=i===11||i===14,slot=red?i-10:i;
+      const slot=i;
       if(!Number.isInteger(slot)||slot<0||slot>=6||d.stock&(1<<slot))return;
       const item=hallStock(h,d)[slot];
       if(item.gear&&s.bag.items.length>=capacity(s))return warn("Освободите место в рюкзаке");
       if(item.gold){
         if(s.gold<item.gold)return warn("Недостаточно золота");
         s.gold-=item.gold;
-      }else if(!spendDiamonds(red?item.red:item.blue,red))return warn("Недостаточно алмазов");
+      }else if(!spendDiamonds(item.red??item.blue,!!item.red))return warn("Недостаточно алмазов");
       if(item.gear){
         s.bag.items.push(item.gear);discover(s,item.gear);
         msg=itemName(item.gear)+" · В рюкзаке";
@@ -304,7 +306,7 @@ function hallShop(h,m,d){
       return `<article style="--tint:${set?.color|| (item.gold?"#f5c379":"#88dfd8")}">
         ${item.pic()}<strong>${item.name}</strong><small>${set?set.label:"×"+item.n}</small>
         <div>${sold?"<span>Куплено</span>":item.gold?price(i,coin,item.gold,s.gold):
-          price(i,gem,item.blue,diamondBalance())+price(i+10,redGem,item.red,s.gifts.red)}</div>
+          item.red?price(i,redGem,item.red,s.gifts.red):price(i,gem,item.blue,diamondBalance())}</div>
         </article>`
     }).join("")}</div>
     <small>Нехватку синих алмазов покроют красные.</small>
