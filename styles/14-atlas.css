@@ -62,7 +62,7 @@ body:not(.fighting) #sky.landscape:after {
 .province .icon,.eventLink .icon {margin-left:auto;margin-right:10px;flex:none}
 .province.chosen {border-color:#e3b86e;background:#efb34f14}
 .province+.province {margin-top:0}
-.echoArt,.trainRow,.techCost,.pupil {
+.trainRow,.techCost,.pupil {
   display:flex;
   gap:12px;
   align-items:center;
@@ -124,3 +124,29 @@ body:not(.fighting) #sky.landscape:after {
 .law summary {color:#ffd18a;cursor:pointer;margin-top:3px}
 .trait .law {margin:3px 0;padding:0;border:none;text-align:center;font-size:12px}
 .trait .law p {margin:5px 0}
+dialog:has(.echoHall){width:min(100vw,470px);max-width:100vw;max-height:100dvh}
+dialog:has(.echoHall) .body{padding:0}
+.echoHall{background:radial-gradient(ellipse at top,#234655,#091422 74%)}
+.echoScene{position:relative;isolation:isolate;overflow:hidden;height:clamp(175px,30dvh,270px);display:flex;align-items:end;padding:14px;text-shadow:0 2px 6px #000}
+.echoScene:before{content:"";position:absolute;inset:0;background:var(--frontier) var(--region)/510%;z-index:-3}
+.echoScene .lordPic{position:absolute;right:-5%;top:0;width:auto;height:110%;z-index:-2;mask-image:linear-gradient(90deg,transparent,#000 38%)}
+.echoScene:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#081625,transparent 58%),linear-gradient(90deg,#061522c9,transparent 85%)}
+.echoScene small{display:block;color:#a6e9ff;font-size:12px}
+.echoScene h3{margin:5px 0;font:clamp(21px,6vw,29px) Book;text-align:left;max-width:58vw}
+.echoScene b{color:#f7d291;font-size:14px}
+.echoScene span{display:block;font-size:13px;margin-top:8px}
+.echoRail{position:relative;display:flex;gap:8px;padding:8px 13px;background:#050d16;overflow-x:auto;border-block:1px solid #aa894e73;scrollbar-width:thin}
+.echoRail button{position:relative;flex:none;padding:0;overflow:hidden;border:1px solid #596375;border-radius:6px}
+.echoRail .lordPic{width:clamp(55px,16vw,74px)}
+.echoRail small{position:absolute;inset:auto 0 0;background:#030a13d9;color:#fff4d5;font:11px Manrope}
+.echoRail button[aria-pressed=true]{border-color:#ffd982;box-shadow:0 0 8px #ffc55e77}
+.echoBody{padding:10px 15px 15px;font-size:13px}
+.echoBody p{margin:0 0 8px;color:#c5dbe5;line-height:1.55}
+.echoBody details{margin:4px 0;padding:7px 10px}
+.echoBody summary{color:#f6d799;cursor:pointer}
+.echoBody h3{text-align:center;margin:12px 0 4px;font-size:17px}
+.echoPrizes{display:flex;justify-content:space-around;align-items:center;margin-bottom:12px;font-size:14px}
+.echoPrizes span{display:flex;gap:4px;align-items:center}
+.echoPrizes span>i{width:clamp(29px,9vw,44px);height:auto;aspect-ratio:1}
+.echoBody button.primary{margin:0;width:100%}
+.echoResult{display:flex;align-items:center;gap:15px;margin:12px 0}

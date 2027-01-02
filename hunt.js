@@ -51,7 +51,7 @@ function realm() {
     ["warHall","Лига пяти",s.war.battle?.boss===-1?"Продолжить":"5 × 5 · Бой "+(s.war.stage+1),7],
     ["worldBoss","Мировой босс",titans[s.war.day.date%7][0]+" · "+(3-s.war.day.tries)+"/3",s.war.day.date%7],
     ["map","Карта глав","Глава "+roman[selected],4],
-    ["echoes","Эхо стражей","Испытание "+(s.growth.elite+1),5],
+    ["echoes","Эхо стражей","Стражи · "+echoCount()+"/25",5],
     ["north","Северный тракт",s.north.ranks.some(Boolean) ? dutyLabel() : "Построить мельницу",6],
     ["journey","Поход",s.trip ? "Продолжить" : "8 · 12 · 16 переходов",8],
     ["arena","Арена","Лига "+(1+Math.floor(s.arena/8)),7],

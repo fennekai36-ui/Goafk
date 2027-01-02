@@ -7,10 +7,12 @@ function newGrowth(){
     hero:[0,0,0,0], slots:Array(9).fill(0), arts:Array(8).fill(0),equip:[0,4],
     builds:[null,null,null], xp:blankRoster(), drills:Array.from({length:allies.length},()=>[0,0,0]),
     fruit:0,potions:0,essence:0,pending:blankRoster(),books:[5,1,0], minutes:0, tickets:2, reports:[],
-    errand:null, huntDay:0, bosses:Array(25).fill(0), elite:0, patrols:0
+    errand:null, huntDay:0, bosses:Array(25).fill(0), elite:0, echoRanks:Array(25).fill(0), patrols:0
   };
 }
 function expandLessons(g){
+  // Legacy victories cycled through the guardians in chapter order.
+  g.echoRanks??=Array.from({length:25},(_,i)=>Math.floor((g.elite+24-i)/25));
   g.fruit??=0;g.potions??=0;g.essence??=0;g.pending??=blankRoster();
   if([18,45].includes(g.xp?.length) && g.drills?.length===g.xp.length){
     while(g.xp.length<allies.length){g.xp.push(0);g.drills.push([0,0,0])}
@@ -23,8 +25,9 @@ function readGrowth(data,check,int){
     return v.map(x=>int(x,max));
   };
   expandLessons(data);
-  for(const key of ["hero","slots","arts","xp","books","bosses"]) g[key]=vector(data[key],g[key].length);
+  for(const key of ["hero","slots","arts","xp","books","bosses","echoRanks"]) g[key]=vector(data[key],g[key].length);
   for(const key of ["tickets","huntDay","elite","patrols"])g[key]=int(data[key]);
+  check(g.echoRanks.reduce((sum,n)=>sum+n,0)===g.elite);
   g.fruit=int(data.fruit);g.potions=int(data.potions);g.essence=int(data.essence,potionXP-1);
   g.pending=vector(data.pending,allies.length,Math.max(...bookXP));
   g.pending.forEach((v,i)=>{
@@ -332,6 +335,7 @@ function strikeTechnique(f,i,damage){
 function guard(){
   countJob(s,4);
   const f=fight,i=s.growth.equip[1],n=s.growth.arts[i];
+  if(f.isEcho)f.echoGuard=f.turn;
   f.guard=moveset[i][1];
   f.hp=Math.min(f.a.health,f.hp+Math.ceil(f.a.health*talentRatio(s,12)));
   f.shield=i===4||i===6;

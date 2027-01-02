@@ -124,28 +124,70 @@ function story() {
 }
 function stageGold(n,front) {return (30+n*5)*(n===front&&locate(n).boss?3:1)}
 
-function echoEnemy(){
-  const depth=s.growth.elite;
-  const region=depth%25;
-  const stage=regions[region].end-1+Math.floor(depth/25)*cycleSize;
-  const enemy=opponent(stage,0,false);
-  const factor=1.5+depth*.04;
-  return {...enemy,health:Math.round(enemy.health*factor),attack:Math.round(enemy.attack*Math.sqrt(factor)),stage};
+let echoChoice=0;
+function echoCount(){return regions.filter(r=>s.stage>=r.end).length}
+function echoEnemy(i=echoChoice){
+  const rank=s.growth.echoRanks[i]+1,stage=regions[i].end-1;
+  const enemy=opponent(stage,0);
+  const scale=1+.28*rank+.055*rank*rank;
+  return {...enemy,health:Math.ceil(enemy.health*scale),attack:Math.ceil(enemy.attack*Math.sqrt(scale)),stage,rank};
+}
+function echoPrize(e){
+  const kind=e.lord%3,bonus=e.rank%5===0?3:1;
+  return {metal:100+25*(e.lord+e.rank-1),kind,amount:[2,10,5][kind]*bonus*(1+Math.floor((e.rank-1)/5))};
 }
 function echoes(){
-  const e=echoEnemy(), available=s.stage>e.stage;
-  modal("Эхо стражей",`<div class="echoArt"><i class="lordPic" style="--region:${atlasPos(e.lord)}"></i><div><small>Испытание ${s.growth.elite+1}</small><h3>${e.name}</h3>${icon("heart")} ${num(e.health)} · ${icon("sword")} ${num(e.attack)}</div></div>
-    ${trait(e)}<p>Побеждайте усиленных стражей по порядку. Участие не меняет этап кампании. За победу — трактат мастера, 5 алмазов и ${100+25*s.growth.elite} металла.</p>
-    ${button("echoFight",available?"Вызвать стража":"Завершите главу "+roman[e.lord],"primary",available?"":"disabled")}`,"map");
+  const open=echoCount(),g=s.growth;
+  echoChoice=Math.min(echoChoice,Math.max(0,open-1));
+  const e=echoEnemy(),i=e.lord,{metal,kind,amount}=echoPrize(e);
+  const icons=[growthArt(0),growthArt(1),relic(11)];
+  const prize=(art,n,label)=>`<span aria-label="${label} ×${n}">${art}${num(n)}</span>`;
+  const strip=regions.slice(0,open+1).map((_,j)=>button("echoPick:"+j,
+    `<i class="lordPic" style="--region:${atlasPos(j)}"></i><small>${j===open?icon("lock-keyhole"):roman[j]+" · "+(g.echoRanks[j]+1)}</small>`,
+    "",`aria-label="${chapters[j].lord}" aria-pressed="${i===j}" ${j===open?"disabled":""}`)).join("");
+  modal("Эхо стражей",`<section class="echoHall" style="--region:${atlasPos(i)}">
+    <div class="echoScene"><i class="lordPic"></i>
+      <div><small>${roman[i]} · ${chapters[i].name}</small><h3>${e.name}</h3>
+      <b>Ранг ${e.rank}</b><span>${icon("heart")} ${num(e.health)}　${icon("sword")} ${num(e.attack)}</span></div>
+    </div>
+    <div class="echoRail">${strip}</div>
+    <div class="echoBody">
+    <p>Каждый 4-й ход защищайтесь или прерывайте удар. Эхо нанесёт ещё 50% урона за эти четыре хода.</p>
+    ${trait(e)}${condition(e)}
+    <h3>${e.rank%5===0?"Тройной бонус · ":""}${["Фрукты роста","Зелья опыта","Корм питомцев"][kind]}</h3>
+    <div class="echoPrizes">${prize(icons[kind],amount,["Фрукт","Зелье","Корм"][kind])}${prize(sigil(10),1,manuals[2])}${prize(gem,5,"Алмазы")}${prize(treasureArt(10),metal,"Металл")}</div>
+    ${button("echoFight",open?"Вызвать стража":"Откроется после главы I","primary",open?"":"disabled")}
+    </div></section>`,"realm");
+  const rail=dialog.querySelector(".echoRail"),active=rail.querySelector('[aria-pressed=true]');
+  rail.scrollLeft=active.offsetLeft+(active.offsetWidth-rail.clientWidth)/2;
+}
+function echoPick(i){
+  if(Number.isInteger(i)&&i>=0&&i<echoCount()){echoChoice=i;echoes()}
+}
+function echoFight(){
+  if(!fight&&echoChoice<echoCount())start(regions[echoChoice].end-1,0,null,true);
+}
+function releaseEcho(f,blocked){
+  const damage=Math.floor(((f.dealt||0)-(f.echoStart||0))/2);
+  if(blocked&&damage){
+    hit(1,damage,false,5,"#89f9ff");
+    f.talentLog="Эхо · "+num(damage);
+  }
+  f.echoStart=f.dealt||0;
 }
 function finishEcho(win){
-  const n=s.growth.elite;
+  const e=fight.e,g=s.growth,{metal,kind,amount}=echoPrize(e);
   if(win){
-    s.growth.elite++;s.growth.books[2]++;s.bag.metal+=100+25*n;s.profile.diamonds+=5;s.wins++;
+    g.echoRanks[e.lord]++;g.elite++;g.books[2]++;s.bag.metal+=metal;s.profile.diamonds+=5;s.wins++;
+    if(kind===0)g.fruit+=amount;
+    if(kind===1)g.potions+=amount;
+    if(kind===2)s.vault.stock[2]+=amount;
     combatPotions(s,100);
   }
   save();leave();
-  modal(win?"Страж повержен":"Отступление",`<p>${win?"Трактат мастера · +5 алмазов · +"+(100+25*n)+" металла":"Усилите слоты или измените сочетание приёмов."}</p>${button("echoes","К испытаниям","primary")}`,"map");
+  modal(win?"Страж повержен":"Поражение",`<div class="echoResult"><i class="lordPic" style="--region:${atlasPos(e.lord)}"></i>
+    <h3>${e.name} · Ранг ${e.rank}</h3></div>
+    ${button("echoFight",win?"К бою · Ранг "+(e.rank+1):"Повторить","primary")}${button("echoes","Выбрать стража","line")}`,"realm");
 }
 
 // Conditions start after the introductory trilogy. Interrupting the enemy cancels its trigger.

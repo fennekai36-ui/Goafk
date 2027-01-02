@@ -389,7 +389,7 @@ function start(n, arena = 0, trip = null, echo=false, towerEnemyData=null) {
   skyFor(trip ? tripRegion(trip) : arena ? -1 : locate(n).chapter);
   if(fight.tower||e.hall)$("#sky").className="towerSky zone"+e.zone;
   stage.innerHTML = `<section class="battle">
- <div class="row">${tiny("leave", "x", "Отступить")}<strong>${e.hall?(e.hall===5?"Подземелье":"Охота гильдии"):e.primal?"Первозверь · "+(e.depth+1):fight.tower?"Башня · этаж "+e.floor:trip ? tripTitle(trip) : echo?"Эхо стражей":arena ? "Арена" : chapters[locate(n).chapter].name+" · "+(locate(n).index+1)+"/"+locate(n).length}</strong>${tiny("pause", "pause", "Пауза")}</div>
+ <div class="row">${tiny("leave", "x", "Отступить")}<strong>${e.hall?(e.hall===5?"Подземелье":"Охота гильдии"):e.primal?"Первозверь · "+(e.depth+1):fight.tower?"Башня · этаж "+e.floor:trip ? tripTitle(trip) : echo?"Эхо · Ранг "+e.rank:arena ? "Арена" : chapters[locate(n).chapter].name+" · "+(locate(n).index+1)+"/"+locate(n).length}</strong>${tiny("pause", "pause", "Пауза")}</div>
  <div class="duel">
    <div id="f1" class="fighter">
      <div class="photo foe" style="${portraitFor(e)}"></div>
@@ -449,7 +449,9 @@ function renderFight(msg) {
         ? "Угроза!"
         : "До усил. · " + (3 - (f.turn % 4))) +
     "</span>";
-  $(".intent").classList.toggle("danger", heavy && !f.shield);
+  const echoReady=f.isEcho&&(f.echoGuard===f.turn||f.freeze||f.parry||f.reflect);
+  if(f.isEcho&&heavy)$(".intent").lastElementChild.textContent=echoReady?"Эхо готово":"Защититесь!";
+  $(".intent").classList.toggle("danger", heavy && !f.shield&&!echoReady);
   $("#f0").classList.toggle("guarded", f.shield);
 
   $(".battle").classList.toggle("duelPaused",f.paused);
@@ -476,6 +478,7 @@ function battleStatus(f){
     f.burn&&badge("Пламя "+f.burn,"fire"),f.poison&&badge("Яд "+f.poison,"venom"),
     f.freeze&&badge("Лёд "+f.freeze,"ice"),f.mark&&badge("Метка"),
     f.blizzard&&badge(f.blizzard.cold===3?"Раскол готов":"Холод "+f.blizzard.cold+"/3","ice"),
+    f.isEcho&&badge("Эхо · "+num(Math.floor(((f.dealt||0)-(f.echoStart||0))/2)),"ice"),
     f.fracture&&badge("Разлом "+f.fracture)
   ].filter(Boolean).join("");
   $(".effects").innerHTML=[
@@ -559,7 +562,7 @@ function tick() {
     }else if(++f.blizzard.cold===3)f.freeze++;
   }
   const cancelled = f.freeze > 0 || f.reflect || f.parry;
-  if (s.auto && !f.guard && (s.growth.equip[1]===5?f.hp<=f.a.health*.7:heavy&&!cancelled)) guard();
+  if (s.auto && !f.guard && (!f.isEcho&&s.growth.equip[1]===5?f.hp<=f.a.health*.7:heavy&&!cancelled)) guard();
   if(f.done)return;
   if(heavy&&s.mastery[23]){f.mark=true;f.talentLog="Дух чащи"}
   const crit = f.e.id !== 17 && (f.mark || Math.random() < f.a.crit),
@@ -594,6 +597,10 @@ function tick() {
   if(shatter)hit(1,shatter,false,4,"#83eaff");
   sound(95, 0.15, "triangle");
   if (!f.enemy) return finish(true);
+  if(f.isEcho&&heavy){
+    releaseEcho(f,cancelled||f.echoGuard===f.turn);
+    if(!f.enemy)return finish(true);
+  }
   if(heavy)f.hp=Math.min(f.a.health,f.hp+Math.ceil(f.a.health*talentRatio(s,14)));
   let multiplier = heavy ? 2.3 : 1;
   let armor = f.a.block;
@@ -908,7 +915,7 @@ function act(k, i) {
     ...capitalActions,...giftActions,...starActions,firstPay,firstTake,previewFirst,
     ...growthActions,
     ...travelActions,
-    echoes,echoFight:()=>{const e=echoEnemy();if(s.stage>e.stage)start(e.stage,0,null,true)},
+    echoes,echoFight,echoPick,
     claim,supplies,pets,petTrain,petEquip,petStance,attune,
     ...hallActions,
   };
