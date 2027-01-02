@@ -142,8 +142,8 @@ function openGift(code){
   <div class="scrollReceipt">${result}</div>${button("supplies","В рюкзак","primary")}`,"supplies"));
 }
 
-function walletGems(){
- return `<span>${gem}${num(s.profile.diamonds)}</span><span>${redGem}${num(s.gifts.red)}</span>`;
+function walletGems(format=num){
+ return `<span>${gem}${format(s.profile.diamonds)}</span><span>${redGem}${format(s.gifts.red)}</span>`;
 }
 function diamondBalance(){return s.profile.diamonds+s.gifts.red}
 function spendDiamonds(cost,redOnly=false){

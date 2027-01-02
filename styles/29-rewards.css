@@ -48,8 +48,6 @@ i.mysteryShard>b,i.lootScroll>b,.onlinePanel .scrollRow i>b{position:absolute;bo
  @keyframes giftRise{from{opacity:0;transform:translateY(12px) scale(.85);filter:brightness(2)}}
 }
 
-.shortcuts:has(.orbArt){grid-template-columns:repeat(6,minmax(0,1fr));width:min(100%,480px)}
-.shortcuts:has(.orbArt) .quickAction{font-size:clamp(9px,2.6vw,13px);min-width:0}
 .orbArt{display:block;width:clamp(34px,min(11vw,6.6svh),54px);aspect-ratio:1;border-radius:50%;background:url(art/experience.webp) 49% 31%/161%;box-shadow:0 0 7px #41ffda77,inset 0 0 0 1px #ffdc79}
 .orbLink{margin:12px auto;width:100%;background:linear-gradient(110deg,#133e40,#061c29);color:#abffe1;border-color:#50947c}
 .orbLink .orbArt{width:34px}

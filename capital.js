@@ -356,7 +356,7 @@ function shortcuts(){
     ["mailbox","Почта",c.floor>=10*c.mail],
     ["calendar","Календарь",c.stamp<today()],
     ["hunts","Охота",s.trailRun||s.growth.huntDay<today()]
-  ].map(([a,label,ready],i)=>button(a,campaignIcon(i)+"<span>"+label+"</span>",
+  ].map(([a,label,ready],i)=>button(a,campaignIcon(i)+"<span>"+(a==="calendar"?"7 дней":label)+"</span>",
     "quickAction"+(ready?" dot":""),`aria-label="${label}${ready?" · доступно":""}"`)).join("")+sphereShortcut()+firstPayIcon();
 }
 function celebrate(text){

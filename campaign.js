@@ -100,7 +100,7 @@ function home() {
       <i style="--cleared:${100*done/length}%"></i>
     </button>
     ${gated?button("chapterLock:"+selected,icon("lock-keyhole")+"Ур. "+need,"battleBanner"):button(locked?"return":"battle",locked?"К текущей главе":campaignIcon(5)+(done===length?"Повторить":"В бой"),"battleBanner")}
-    ${gated?`<div class="previewLoot">Уровень ${s.level} · ${num(s.xp)} / ${num(needed(s.level))} XP</div>`:locked?"":`<div class="previewLoot"><b>+${num(battleXP(s,n))} XP</b> ${coin} ${num(stageGold(n,s.stage))} ${icon("sparkles")} Предмет</div>`}
+    ${gated?`<div class="previewLoot">Ур. ${s.level} · ${hudAmount(s.xp)} / ${hudAmount(needed(s.level))} XP</div>`:locked?"":`<div class="previewLoot"><b>+${hudAmount(battleXP(s,n))} XP</b> ${coin} ${hudAmount(stageGold(n,s.stage))} ${icon("sparkles")} Предмет</div>`}
     </section>
     ${button("idle",'<i class="afkArt"></i>Сундук AFK<small id="idleTime"></small>',"chest")}`;
   clock();

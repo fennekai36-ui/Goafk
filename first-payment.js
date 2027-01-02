@@ -29,7 +29,7 @@ function firstReadyTab(){
 }
 function firstPayIcon(){
  if(s.star.welcomeTaken===511)return "";
- return button("firstPay","<i></i><span>Первый платёж</span>","firstOrb"+(firstReadyTab()>=0?" dot":""),'aria-label="Первый платёж"');
+ return button("firstPay","<i></i><span>Платёж</span>","quickAction firstOrb"+(firstReadyTab()>=0?" dot":""),'aria-label="Первый платёж"');
 }
 function firstItem(r){
  return itemSets.find(it=>it.rarity===r.rarity&&it.star===r.stars);

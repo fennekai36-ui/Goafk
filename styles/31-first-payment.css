@@ -1,16 +1,9 @@
 /* Three-day first payment gifts */
-.shortcuts .firstOrb{
- position:absolute;top:calc(100% + 10px);left:6px;flex-direction:column;gap:3px;
- background:none;border:0;box-shadow:none;padding:0;width:78px;color:#ffe4a8;font:11px Book;
- text-shadow:0 1px 3px #000,0 1px 6px black
-}
 .firstOrb i{
  display:block;width:clamp(42px,7svh,58px);aspect-ratio:1;border:2px solid #e6bf78;border-radius:50%;
  background:#101f2d url(art/first-payment.webp) 94% center/280% auto no-repeat;
  box-shadow:0 0 0 2px #241912,0 3px 8px #000a,inset 0 0 7px #281911
 }
-.firstOrb span{background:radial-gradient(ellipse,#09131eee,transparent);white-space:nowrap;line-height:1.55}
-.firstOrb.dot:after{top:0;right:13px}
 dialog:has(.firstPay) .body{padding:0}
 dialog:has(.firstPay){background:#060f20;border-color:#ad8d50;width:min(94vw,465px);box-shadow:0 12px 70px #000b}
 dialog:has(.firstPay) .modalHead{background:linear-gradient(#172139,#0b1425);border:0;padding:7px 12px;min-height:0}

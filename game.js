@@ -95,12 +95,18 @@ function save(clockOnly=false) {
     notify("Не удалось сохранить игру. Проверьте доступ к хранилищу.");
   }
 }
+// Keep exact amounts in shops and in the accessible label.
+function hudAmount(n){
+  if(n<100000)return num(n);
+  const k=Math.min(5,Math.floor(Math.log10(n)/3));
+  return num(Math.floor(n/1000**k*10)/10)+["","К","М"," млрд","Т","Кв"][k];
+}
 function header() {
   const currentStats=stats(s);powerChange(currentStats);
   $("#bar").innerHTML = `
- ${button("hero", `<span class="avatar">${s.badge<3 ? atlas(s.badge) : `<img src="${portrait()}" alt="">`}<b>${s.level}</b></span><span class="player"><strong><em>${esc(s.profile.nickname)}</em>${rankInHeader()}</strong><span class="exp"><i style="width:${(s.xp * 100) / needed(s.level)}%"></i></span><small>${icon("zap")}${num(currentStats.power)} <span class="headXP">${s.xp} / ${needed(s.level)} XP</span></small></span>`, "profile")}
+ ${button("hero", `<span class="avatar">${s.badge<3 ? atlas(s.badge) : `<img src="${portrait()}" alt="">`}<b>${s.level}</b></span><span class="player"><strong><em>${esc(s.profile.nickname)}</em>${rankInHeader()}</strong><span class="exp"><i style="width:${(s.xp * 100) / needed(s.level)}%"></i></span><small>${icon("zap")}${hudAmount(currentStats.power)} <span class="headXP">${s.xp} / ${needed(s.level)} XP</span></small></span>`, "profile")}
  <div class="logo"><img src="art/blackfox.png" alt=""><span>BlackFox</span></div>
- <div class="wallet">${button("bag", coin + num(s.gold), "currency", 'aria-label="Золото и рюкзак"')}${button("treasury",walletGems(),"currency diamondPair",'aria-label="Алмазная лавка"')}
+ <div class="wallet">${button("bag", coin + hudAmount(s.gold), "currency", 'aria-label="Золото · '+num(s.gold)+' · Рюкзак"')}${button("treasury",walletGems(hudAmount),"currency diamondPair",'aria-label="Алмазная лавка · Синие '+num(s.profile.diamonds)+' · Красные '+num(s.gifts.red)+'"')}
  ${tiny("sound", s.sound ? "volume-2" : "volume-x", "Звук")}${tiny("settings", "settings", "Настройки")}</div>`;
   rotateJobs(s.vault);
   if($(".shortcuts"))$(".shortcuts").innerHTML=shortcuts();
