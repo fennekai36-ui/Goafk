@@ -92,6 +92,7 @@ function home() {
   skyFor(selected);atmosphere();
   stage.innerHTML=`
     <div class="shortcuts">${shortcuts()}</div>
+    ${foxChat.launcher()}
     <section class="intro" data-level="${s.level}" data-xp="${s.xp}">
     <button data-a="map" class="eyebrow"><span></span>Глава ${roman[selected]}${cycle?" · Круг "+(cycle+1):""}${icon("chevron-right")}</button>
     <h1>${chapters[selected].name.replace(" ","<br>")}</h1>

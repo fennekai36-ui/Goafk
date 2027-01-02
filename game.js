@@ -794,7 +794,7 @@ function act(k, i) {
     realm, hunts: huntBoard, track, bolt, abandon, chaseStart, chaseBrief, huntStop, scoutMove, badges, badge,
     company, altar, odds, invoke, skipRite, school, inspectAlly, swap, lead, squads, pickCrew, crewEdit, storeTeam, recall,
     tourney, enterMatch, chooseUnit, challenge, retireMatch,
-    north, rebuild, assign, loadWagon, roadRoute, roadLoad, sendWagon, takeWagon,
+    chat:foxChat.open, north, rebuild, assign, loadWagon, roadRoute, roadLoad, sendWagon, takeWagon,
     map: worldMap,chapterLock,chapterGifts,claimChapter,
     journal,
     mastery,

@@ -1,0 +1,48 @@
+main .foxBell{position:absolute;top:clamp(86px,13svh,122px);left:0;width:44px;height:44px;padding:9px;background:radial-gradient(circle,#213947 12%,#061221ed 59%,#bd9057 62%,#21180b 65%,transparent 68%);color:#ffe0a2;filter:drop-shadow(0 3px 4px #0009);border:0;border-radius:50%;box-shadow:none}
+.foxBell svg,.foxRoom svg{width:22px;height:22px;flex:none}
+.foxBell.dot:after{top:3px;right:2px}
+dialog:has(.foxRoom){position:fixed;inset:var(--chatTop,0) 0 auto;margin:0 auto;width:min(100vw,470px);max-width:100vw;height:min(800px,var(--chatHeight,100dvh));max-height:var(--chatHeight,100dvh);border-radius:8px;overflow:hidden;background:#08121f}
+dialog[open]:has(.foxRoom){display:flex;flex-direction:column}
+dialog:has(.foxRoom) .modalHead{min-height:48px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;flex:none}
+dialog:has(.foxRoom) .body{display:flex;min-height:0;flex:1;padding:0}
+.foxRoom{width:100%;display:flex;flex-direction:column;position:relative;background:linear-gradient(#07101dbd,#081522f5 60%),url(art/north-road.webp) center/cover;font:14px Man;color:#e5e9ec}
+.foxRoom [hidden]{display:none}
+.foxRoom button{min-width:0;background:none;box-shadow:none;border:0;padding:6px;color:#edce95}
+.foxBar,.foxWrite,.foxContext,.foxRoom article,.foxRoom header,.foxRoom footer,.foxTeam,.foxTeam span{display:flex;align-items:center;gap:7px}
+.foxBar{justify-content:space-between;padding:1px 12px 1px 18px;font-size:12px;color:#b9d1da;background:#071523bd}
+.foxBar button,.foxWrite button,.foxContext button{width:40px;height:40px;flex:none}
+.foxTools{padding:7px 12px;background:#0a1a28}
+.foxTools input,.foxText{font:16px/1.35 Man;outline-color:#deb576;color:#fff4dc;background:#06111c;width:100%;border:1px solid #afa07759;border-radius:12px;padding:9px 11px;min-width:0}
+.foxOptions{max-height:80px;overflow:auto}
+.foxOptions button{font-size:12px}
+.foxLog{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 11px 12px;scrollbar-width:thin}
+.foxLog h4{margin:10px auto;text-align:center;font:12px Man;color:#cad3dd;text-shadow:0 1px 4px #000}
+.foxEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin:auto;max-width:245px;min-height:100%;color:#c1ceda;gap:11px;line-height:1.55}
+.foxEmpty svg{width:42px;height:42px;color:#d9b685}
+.foxEmpty b{font:21px Book;color:#ffe1a0}
+.foxRoom article{align-items:flex-start;margin:11px 0}
+.foxRoom article.mine{flex-direction:row-reverse}
+.foxFace{border:1px solid #cca86e;border-radius:50%;overflow:hidden;width:36px;height:36px;flex:none}
+.foxFace img,.foxFace .wildArt{display:block;width:100%;height:100%;object-fit:cover}
+.foxRoom article>div{min-width:0;max-width:84%;padding:8px 11px;background:#132738f5;border:1px solid #819ab538;border-radius:2px 14px 14px}
+.foxRoom .mine>div{background:#123539f2;border-color:#8ad3ba4a;border-radius:14px 2px 14px 14px}
+.foxRoom article header{height:auto;position:static;background:none;border:0;padding:0;font:12px Man;color:#fdcf80;margin:0 0 4px}
+.foxRoom header b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foxRoom header small,.foxRoom time{font:11px Man;white-space:nowrap;color:#c0ccd6}
+.foxRoom time{margin-left:auto}
+.foxRoom .mine header b{color:#93ebd7}
+.foxLog button[data-talk^="pick"]{display:block;text-align:left;width:100%;font:15px/1.4 Man;color:#f1f3f5;white-space:pre-wrap;overflow-wrap:anywhere;padding:0;user-select:text}
+.foxRoom footer{height:auto;position:static;padding:0;margin:6px 0 0;border-top:1px solid #749bad47;background:none}
+.foxRoom footer button{font:12px Man;min-height:32px}
+.foxLog button[data-talk^="quote"]{display:block;text-align:left;width:100%;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-left:2px solid #dcaf70;background:#050e1980;border-radius:2px;margin:6px 0}
+.foxTeam{margin:4px 0;align-items:start;gap:5px}
+.foxTeam span{flex-direction:column;font-size:11px;min-width:0;flex:1;gap:3px}
+.foxTeam .allyFace{width:clamp(35px,12vw,50px);border-radius:7px;border:1px solid #c69b58}
+.foxContext:not(:empty),.foxNotice:not(:empty){padding:6px 12px;color:#f2d198;background:#152838;justify-content:space-between;font-size:12px;overflow-wrap:anywhere}
+.foxContext>div{flex:1;min-width:0}
+.foxWrite{padding:9px 9px calc(9px + env(safe-area-inset-bottom));background:#0b1925;border-top:1px solid #a48b614d;gap:3px}
+.foxText{resize:none;min-height:42px;max-height:92px}
+.foxWrite .foxSend{border-radius:50%;background:linear-gradient(#ffe49e,#c18842);color:#351f0d}
+.foxWrite .foxCount{font-size:11px}
+.foxRoom .foxJump{position:absolute;bottom:72px;right:12px;background:#102433;border:1px solid #ceab6d;border-radius:50%;width:36px;height:36px}
+@media(min-height:820px) and (min-width:600px){dialog:has(.foxRoom){top:calc((var(--chatHeight,100dvh) - 800px)/2)}}
