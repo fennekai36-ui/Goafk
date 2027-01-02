@@ -14,7 +14,6 @@ dialog.packRoom[data-hall] .body:before{display:none}
 .packRoom .pocketTab[aria-pressed=true]{color:#ffde85}
 .packRoom .pocketTab>i,.packRoom .pocketTab>img,.packRoom .pocketTab>svg{width:clamp(31px,9vw,48px);height:auto;aspect-ratio:1;object-fit:contain}
 .packRoom .gearTypes .icon{width:clamp(23px,7vw,32px);margin:4px 0}
-.gearTypes .icon.chevrons-up{color:#83eba6}
 .packRoom .stashHead{padding:1px 3px}
 .packRoom .stashHead strong{font-size:16px}
 .packRoom .lootSort{min-height:38px;color:#ffde9e}
@@ -24,8 +23,7 @@ dialog.packRoom[data-hall] .body:before{display:none}
 .packRoom .grid .slot{aspect-ratio:auto;gap:0}
 .packRoom .grid .slot img{width:90%;height:auto;aspect-ratio:1;object-fit:contain}
 .packRoom .grid .icon{width:18px;height:18px}
-.packScore{font:700 12px Manrope;color:#fce5b5}
-.packRoom .gearStar{bottom:22px;background:#120a06ce;padding:1px 3px;border-radius:3px}
+.packRoom .gearStar{bottom:3px;background:#120a06ce;padding:1px 3px;border-radius:3px}
 .packRoom .stockTile>i,.packRoom .stockTile>svg{width:clamp(50px,15.8vw,78px)}
 .packRoom .stockTile>b{font-size:14px}
 .packRoom .stockTile>small{font-size:clamp(11px,3vw,14px);color:#e7d8c6;overflow-wrap:normal;hyphens:auto}
@@ -34,7 +32,15 @@ dialog.packRoom[data-hall] .body:before{display:none}
 .packRoom .tool .icon{width:32px;height:32px}
 .packEmpty{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;min-height:100%;margin:auto;width:80%}
 .packEmpty>i,.packEmpty>img,.packEmpty>svg{width:min(35vw,22svh,155px);height:auto;aspect-ratio:1;filter:drop-shadow(0 6px 7px #0008)}
-.packTip{text-align:center;color:#e3c9a5;font-size:12px}
 @media(max-width:370px){.packRoom .lootGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.gearTypes small{font-size:9px}}
 @media(min-width:520px){.packRoom .grid,.packRoom .lootGrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-height:500px){.packRoom .body{min-height:410px}}
+.packRoom .gearTypes .autoGear{flex:1.2;color:var(--tone,#f3d09a);box-shadow:inset 1px 0 #ac835944;background:radial-gradient(ellipse at 50% 25%,#ac783739,transparent 70%)}
+.packRoom .autoGear[style]{border-bottom:2px solid var(--tone)}
+.packRoom .gearTypes .autoGear .icon{position:absolute;top:3px;right:13%;width:14px;height:14px;filter:drop-shadow(0 1px 2px #000)}
+.autoRules>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.autoRules div button{position:relative;flex-direction:column;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--tone) 22%,#091424),#091424);border:1px solid color-mix(in srgb,var(--tone) 50%,transparent);color:var(--tone);font-size:13px;padding:8px 0}
+.autoRules button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--tone)}
+.autoRules .item-art{width:46px;height:46px}
+.autoRules div svg{position:absolute;right:6px;top:6px}
+.autoRules small{display:block;color:#b8cbd3;line-height:1.5}

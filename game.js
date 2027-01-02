@@ -241,7 +241,6 @@ function gearView(){
    ["Оружие",art({set:9,type:8}),it=>it.type===8],
    ["Броня",art({set:9,type:1}),it=>it.type<=5],
    ["Украшения",art({set:9,type:7}),it=>it.type===6||it.type===7],
-   ["Сильнее",icon("chevrons-up"),gearBetter],
  ];
  const list=arrangedGear().filter(({it})=>groups[packFilter][2](it));
  return {groups,list};
@@ -251,14 +250,13 @@ function bag(){
  const tabs=groups.map(([label,pic],i)=>button("packType:"+i,pic+"<small>"+label+"</small>","pocketTab",`aria-pressed="${i===packFilter}"`)).join("");
  const tiles=list.map(({it,index})=>button("item:"+index,
    art(it)+gearStar(it)+(unseenLoot.has(gearKey(it))?'<em class="newGear">Новое</em>':"")+
-   (it.pinned?icon("lock-keyhole"):gearBetter(it)?icon("chevrons-up"):"")+
-   '<span class="packScore">'+num(totalItemStats(it))+'</span>',
-   "slot",color(it)+' aria-label="'+itemName(it)+' · '+itemSets[it.set].label+' · сумма характеристик '+totalItemStats(it)+'"')).join("");
- const empty=all.length?["","В рюкзаке нет оружия","В рюкзаке нет брони","Нет колец и амулетов","Нет вещей сильнее надетых"][packFilter]:"Снаряжение можно добыть в боях кампании или создать в кузнице.";
- const tools=toolsRow([["album","Коллекция",painted(1)],["filters","Авторазбор",icon("shield"),s.filter?"✓":""],["scrap","Разбор",sigil(3),0,!list.some(({it})=>!it.pinned)],["gearForge","Крафт",icon("anvil"),mergeCount()]]);
- packWindow(false,`<div class="pockets gearTypes">${tabs}</div>
+   (it.pinned?icon("lock-keyhole"):gearBetter(it)?icon("chevrons-up"):""),
+   "slot",color(it)+' aria-label="'+itemName(it)+' · '+itemSets[it.set].label+'"')).join("");
+ const empty=all.length?["","В рюкзаке нет оружия","В рюкзаке нет брони","Нет колец и амулетов"][packFilter]:"Снаряжение можно добыть в боях кампании или создать в кузнице.";
+ const tools=toolsRow([["album","Коллекция",painted(1)],["scrap","Разбор",sigil(3),0,!list.some(({it})=>!it.pinned)],["gearForge","Крафт",icon("anvil"),mergeCount()]]);
+ packWindow(false,`<div class="pockets gearTypes">${tabs}${button("filters",treasureArt(10)+icon("sparkles")+"<small>Авторазбор</small>","pocketTab autoGear",s.filter?'style="--tone:'+itemRarities[s.filter-1].color+'"':"")}</div>
  <div class="stashHead">${button("forge",treasureArt(10)+num(s.bag.metal)+" · Закалка","lootSort")}${orderButton(true)}</div>
- <div class="packScroll">${tiles?`<div class="grid">${tiles}</div><p class="packTip">Число под вещью — сумма характеристик</p>`:`<div class="packEmpty">${groups[packFilter][1]}<p>${empty}</p>${all.length?button("packType:0","Все вещи","innPlain"):button("story","К кампании","innPlain")}</div>`}</div>${tools}`);
+ <div class="packScroll">${tiles?`<div class="grid">${tiles}</div>`:`<div class="packEmpty">${groups[packFilter][1]}<p>${empty}</p>${all.length?button("packType:0","Все вещи","innPlain"):button("story","К кампании","innPlain")}</div>`}</div>${tools}`);
 }
 function item(i) {
   markSeen(gearKey(s.bag.items[i]));
@@ -366,7 +364,6 @@ function start(n, arena = 0, trip = null, echo=false, towerEnemyData=null) {
   const e = towerEnemyData || (trip ? encounter(trip, trip.path) : echo?echoEnemy():opponent(n, arena)),
     a = trip ? journeyStats(trip) : stats(s);
   innBuff(a);
-  if(e.hall)hallBattleStats(a,s.hall.member.stance);
   fight = {
     n,
     arena,
@@ -780,9 +777,9 @@ function act(k, i) {
     return;
   }
   const actions = {
-    ...stashActions,packType:i=>{packFilter=i;bag()},...innActions,
+    ...stashActions,packType:i=>{if(i>=0&&i<4){packFilter=i;bag()}},...innActions,
     realm, hunts: huntBoard, track, bolt, abandon, chaseStart, chaseBrief, huntStop, scoutMove, badges, badge,
-    company, altar, odds, invoke, skipRite, school, inspectAlly, swap, lead, squads, storeTeam, recall,
+    company, altar, odds, invoke, skipRite, school, inspectAlly, swap, lead, squads, pickCrew, crewEdit, storeTeam, recall,
     tourney, enterMatch, chooseUnit, challenge, retireMatch,
     north, rebuild, assign,
     map: worldMap,chapterLock,chapterGifts,claimChapter,

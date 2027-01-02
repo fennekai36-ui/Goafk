@@ -13,27 +13,19 @@ const hallStep=[8,8,8,8,5,50,.05,.25];
 function guildDay(day){
   return {day,paid:0,claimed:0,shopVersion:2,stock:0,refresh:0,counts:[0,0,0,0,0]};
 }
-// Monday at 00:00 UTC. Count each quarter of each boss only once per day.
+// Monday at 00:00 UTC. Count each quarter of each boss once per boss life.
 const hallWeek=day=>Math.floor((day+3)/7);
 const huntPrizes=[
   [4,5,0,0],[12,10,1,0],[24,15,2,1],[48,25,3,2],[72,40,5,4]
 ];
-const hallStances=[["Баланс",100,100],["Натиск",125,80],["Оборона",85,130]];
-function hallBattleStats(a,stance){
-  const [,attack,hp]=hallStances[stance];
-  a.attack=Math.round(a.attack*attack/100);
-  a.health=Math.round(a.health*hp/100);
-  return a;
-}
 function hallProgress(member,day){
-  member.stance??=0;
   member.cleared??=[];
   if(!member.season||member.season.week<hallWeek(day))member.season={week:hallWeek(day),score:0};
 }
 function hallTrophies(h,m,index,damage){
   const hp=hallEnemy(6,index,h.huntLevel).health;
   const before=h.damage[index],after=Math.min(hp,before+damage);
-  h.damage[index]=after;
+  h.damage[index]=after===hp?0:after;
   const points=Math.floor(4*after/hp)-Math.floor(4*before/hp);
   const old=m.season.score;
   m.season.score+=points;
@@ -48,7 +40,7 @@ function newHall(legacy=0){
   const level=Math.max(1,legacy),day=today();
   return {shared:{id:crypto.randomUUID?.()??String(Date.now()),level,xp:0,name:"Чёрные лисы",notice:"Вместе у огня, вместе в бою.",tree:0,
     day,huntLevel:level,points:0,damage:[0,0,0],history:[],leader:"local",members:["local"]},
-    member:{id:"local",stance:0,cleared:[],season:{week:hallWeek(day),score:0},contribution:0,tokens:0,books:0,wood:0,skills:Array(8).fill(0),daily:guildDay(day)}};
+    member:{id:"local",cleared:[],season:{week:hallWeek(day),score:0},contribution:0,tokens:0,books:0,wood:0,skills:Array(8).fill(0),daily:guildDay(day)}};
 }
 function readHall(raw,legacy,check,int){
   if(!raw)return newHall(legacy);
@@ -66,14 +58,17 @@ function readHall(raw,legacy,check,int){
   return {shared:{id:text(h.id,64),name:text(h.name,24),notice:text(h.notice,120),leader:"local",members:["local"],
     level,xp:int(h.xp,hallCost(level)-1),tree:int(h.tree),huntLevel:int(h.huntLevel,level,1),day:int(h.day),points:int(h.points),
     damage:vec(h.damage,[undefined,undefined,undefined]),history:h.history.map(e=>({at:int(e.at),line:text(e.line,180)}))},
-    member:{id:"local",stance:int(m.stance??0,2),cleared:cleared.map(i=>int(i,level-1)),
-      season:{week:int(m.season?.week??hallWeek(d.day)),score:int(m.season?.score??0,84)},
+    member:{id:"local",cleared:cleared.map(i=>int(i,level-1)),
+      season:{week:int(m.season?.week??hallWeek(d.day)),score:int(m.season?.score??0,280)},
       contribution:int(m.contribution),tokens:int(m.tokens),books:int(m.books),wood:int(m.wood),
       skills:vec(m.skills,Array(8).fill(level*50)),daily:{day:int(d.day),paid:int(d.paid,7),claimed:int(d.claimed,15),
         shopVersion:2,stock:d.shopVersion===2?int(d.stock,63):0,refresh:int(d.refresh),counts:vec(d.counts,guildQuests.map(q=>q[1]))}}};
 }
 function hallReset(g,day=today()){
   hallProgress(g.member,day);
+  // Older saves kept defeated bosses at zero health for the rest of the day.
+  const h=g.shared;
+  h.damage.forEach((lost,i)=>{if(lost>=hallEnemy(6,i,h.huntLevel).health)h.damage[i]=0;});
   if(g.member.daily.shopVersion!==2)Object.assign(g.member.daily,{shopVersion:2,stock:0});
   if(g.shared.day<day)Object.assign(g.shared,{day,huntLevel:g.shared.level,points:0,damage:[0,0,0]});
   if(g.member.daily.day<day)g.member.daily=guildDay(day);
@@ -315,12 +310,11 @@ function hallBanner(h){
 }
 function hallHome(h,m,d){
   const due=hallDue(h,d).filter(Boolean).length;
-  const defeated=h.damage.filter((n,i)=>n>=hallEnemy(6,i,h.huntLevel).health).length;
   return hallBanner(h)+`<div class="hallPad">
     ${button("guild:8",`<span><small>Объявление гильдии</small>${esc(h.notice||"Написать объявление")}</span>`+icon("chevron-right"),"guildNotice")}
     ${toolsRow([["guild:7","Участники",atlas(3)],["guild:4","Лавка",hallIcon(0)],["guild:3","Стройка",hallTimber()],["guild:9","Летопись",painted(4)]])}
     <div class="guildTrips">${button("guild:5","<b>Подземелье</b><small>Вызовы · "+(5-d.counts[1])+"/5</small>","hallPic2")}
-    ${button("guild:6","<b>Охота</b><small>Побеждено · "+defeated+"/3</small>","hallPic3")}</div>
+    ${button("guild:6","<b>Охота</b><small>Вызовы · "+(10-d.counts[4])+"/10</small>","hallPic3")}</div>
     ${button("guild:1","Активность дня · "+guildActivity(d)+" / 120"+icon("chevron-right"),"guildActivity")}
     ${hallBar(guildActivity(d),120)}
     ${due?button("hallAll",icon("sparkles")+"Забрать награды · "+due,"primary"):""}
@@ -397,15 +391,6 @@ function hallCircle(h,m){
     <div class="hallSummary">${hallSkills.map((name,i)=>`<span>${name} <b>+${label(i)}</b></span>`).join("")}</div>
     <small>Бонус созвездия уже включён в итоговые значения.</small></div>`;
 }
-function hallStrategy(page,m){
-  const a=stats(s);innBuff(a);hallBattleStats(a,m.stance);
-  const [,atk,hp]=hallStances[m.stance];
-  const change=n=>n===100?"":(n>100?" +":" ")+(n-100)+"%";
-  return `<div class="hallStrategy">
-    <div>${hallStances.map(([name],i)=>button("hallStance:"+(10*page+i),name,"",'aria-pressed="'+(m.stance===i)+'"')).join("")}</div>
-    <small>${icon("sword")} ${num(a.attack)}${change(atk)} &nbsp; ${icon("heart")} ${num(a.health)}${change(hp)}</small>
-    </div>`;
-}
 function hallFormation(page){
   const c=s.company;
   return `<details class="hallFormation"><summary>Боевой строй <span>${lineFaces(c.team)}</span>${icon("chevron-right")}</summary>
@@ -426,7 +411,6 @@ function hallCaves(h,m,d){
     <h3>За победу</h3><div class="hallWallet">${hallCoin(50+10*j)} ${hallBook(j+1)} +${100+j*25} XP</div>
     <p>${hallTimber()} Древесина · шанс ${j>=3?100:25}%</p>
     <small>${traits[e.id][0]} · ${traits[e.id][1]}</small>
-    ${hallStrategy(5,m)}
     <div class="hallLinks">${button("hallFight:"+j,icon("swords")+"В бой","primary",d.counts[1]>=5?"disabled":"")}
     ${m.cleared.includes(j)?button("hallSweep:"+j,"Блиц ×"+(5-d.counts[1]),"",d.counts[1]>=5?"disabled":""):""}</div>
     <small>${m.cleared.includes(j)?"Блиц тратит все оставшиеся вызовы. Верность даёт только бой.":"Победите в этом зале, чтобы открыть блиц."}</small>
@@ -443,17 +427,17 @@ function hallSeason(m){
 }
 function hallHunt(h,m,d){
   return `<div class="hallPad"><div class="hallLine">Вызовы · ${10-d.counts[4]}/10 <small>Смена в 00:00 UTC</small></div>
-    ${hallSeason(m)}${hallStrategy(6,m)}
+    ${hallSeason(m)}
     ${h.damage.map((lost,i)=>{
       const e=hallEnemy(6,i,h.huntLevel),hp=Math.max(0,e.health-lost);
       return `<article class="hallBoss" style="--bossRow:${i*50}%">
         <details><summary><b>${e.name}</b></summary><small>${traits[e.id][1]}</small></details><span>${traits[e.id][0]} · ${icon("heart")} ${num(hp)} / ${num(e.health)} · ${icon("sword")} ${num(e.attack)}</span>
         ${hallBar(hp,e.health)}
         <div class="hallLine"><span>${hallCoin(100*(i+1))} ${hallBook(2*(i+1))} ${gem}${10*(i+1)}</span>
-        ${button("hallFight:"+(-i-1),hp?"В бой":"Побеждён","",!hp||d.counts[4]>=10?"disabled":"")}</div>
+        ${button("hallFight:"+(-i-1),"В бой","",d.counts[4]>=10?"disabled":"")}</div>
         <small>Урон · ${num(lost)} · За победу +${250*(i+1)} XP</small></article>`
     }).join("")}
-    ${hallFormation(6)}<small>При поражении урон сохраняется. Отступление расходует попытку без зачёта урона. Каждый босс приносит награду один раз в день.</small></div>`;
+    ${hallFormation(6)}<small>При поражении урон сохраняется. Отступление расходует попытку без зачёта урона. После победы босс сразу возрождается. Награда выдаётся за каждую победу.</small></div>`;
 }
 function hallEdit(h){
   return `<div class="hallPad"><label>Название<input id="hallName" maxlength="24" value="${esc(h.name)}"></label>
@@ -472,11 +456,6 @@ function hallHistory(h){
     <details><summary>Опыт до следующего уровня</summary>${guildCosts.map((n,i)=>`<div class="hallLine">Ур. ${i+2}<b>${num(n)} XP</b></div>`).join("")}<small>После 10-го уровня цена каждого перехода увеличивается на 25 000 XP.</small></details></div>`;
 }
 const hallActions={guild,hallSweep,hallAll:()=>hallAction("claim",4),
-  hallStance:code=>{
-    const page=Math.floor(code/10),i=code%10;
-    if(![5,6].includes(page)||!hallStances[i])return;
-    s.hall.member.stance=i;stay(()=>guild(page));
-  },
   hallPay:i=>hallAction("pay",i),hallClaim:i=>hallAction("claim",i),
   hallBuild:()=>hallAction("wood"),hallBuy:i=>hallAction("buy",i),hallTrain:i=>hallAction("train",i),
   hallEdit:()=>hallAction("edit"),hallFight,hallSkill:i=>{if(hallSkills[i]){hallChosen=i;guild(2)}},

@@ -46,7 +46,7 @@ function altar(){
     <div class="rarities">${pools(c).map((row,k)=>`<span>${grade(k)} ${+row.percent.toFixed(2)}%</span>`).join("")}</div>
     <p>Печати · ${c.seals} · 1 за призыв</p>
     <div class="rites">${cost(1)}${cost(10)}</div>
-    <small>Спутник · ${wholeChance*100}% &nbsp; ◆ &nbsp; 1–2 осколка · ${100-wholeChance*100}%</small></div>
+    </div>
   </section>`,"company");
 }
 function odds(){

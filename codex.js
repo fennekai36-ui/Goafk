@@ -3,13 +3,17 @@ function xpBar() {
   return `<div class="xpRow"><b>Уровень ${s.level}</b><span>${num(s.xp)} / ${num(target)} опыта</span></div><div class="exp"><i style="width:${(100 * s.xp) / target}%"></i></div>`;
 }
 function filters() {
-  modal(
-    "Фильтр добычи",
-    `<p>Разбирать новые предметы до выбранной редкости включительно. Улучшения по сумме характеристик сохраняются, пока есть место.</p>
- ${itemRarities.map((r, i) => button("filter:" + i, (i ? "До «" + itemRarities[i - 1].name + "»" : "Выключен") + (i === s.filter ? icon("check") : ""), i === s.filter ? "line on" : "line")).join("")}
- <p>Если рюкзак полон, любая новая добыча идёт на металл. Найденные предметы всегда попадают в коллекцию.</p>`,
-    "bag",
-  );
+  const ranks=itemRarities.slice(0,-1).map(({color,name},j)=>{
+    const set=itemSets.find(it=>it.rarity===j).rank;
+    return button("filter:"+(j+1),art({set,type:8})+name+(s.filter===j+1?icon("check"):""),"",
+      `style="--tone:${color}" aria-pressed="${s.filter===j+1}"`);
+  });
+  modal("Авторазбор",`<section class="autoRules">
+    <p>Разбирать новую добычу до выбранной редкости включительно.</p>
+    <div>${ranks.join("")}</div>
+    ${button("filter:0",s.filter?"Выключить":icon("check")+"Выключен","line")}
+    <small>Пока есть место, вещи сильнее надетых сохраняются. В полном рюкзаке любая новая вещь идёт на металл.</small>
+    </section>`,"bag");
 }
 function pin(i) {
   const it = s.bag.items[i];

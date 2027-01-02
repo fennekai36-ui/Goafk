@@ -57,7 +57,7 @@ with sync_playwright() as pw:
       check(h.damage[0]===120,'hunt damage')
       hallFight(-1);clearInterval(loop);check(fight.enemy===2080,'hp')
       fight.enemy=1;tick()
-      hallFight(-1);check(!fight&&m.daily.counts[4]===2&&h.damage[0]===2200,'duplicate hunt')
+      check(!fight&&m.daily.counts[4]===2&&!h.damage[0],'boss respawn')
       for(let j=0;j<4;j++){hallFight(0);act('leave')}
       hallFight(0);check(!fight&&m.daily.counts[1]===5,'dungeon attempts')
       m.wood=1;h.xp=4800;hallAction('wood')

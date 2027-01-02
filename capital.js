@@ -334,11 +334,15 @@ function takeLetter(){
   c.mail++;update(mailbox);celebrate(c.mail===1?"Печати призыва ×2":"Печать и кодекс мастера");
 }
 function events(){
-  modal("События",onlineInvite()+chapterInvite()+
-    button("hunts",s.trailRun?"Продолжить охоту":"Охота · "+hunts[today()%3][0],"line")+
-    button("tower","Башня · этаж "+(s.capital.floor+1),"line")+
-    button("venue:0",s.capital.patron?"Заказ · "+patrons[s.capital.patron-1][0]:"Заказы таверны","line")+
-    button("calendar","Подарки за вход","line"));
+  const c=s.capital,ready=c.stamp<today(),day=today()%3;
+  const tile=(key,title,sub,cls)=>button(key,`<b>${title}</b><small>${sub}</small>`,"eventTile "+cls);
+  modal("События",`<section class="eventBoard" style="--huntY:${day*50}%">
+    ${onlineInvite()}${chapterInvite()}
+    ${tile("hunts","Охота",s.trailRun?"Продолжить":hunts[day][0],"eventHunt")}
+    ${tile("tower","Башня","Этаж "+num(c.floor+1),"eventTower")}
+    ${tile("venue:0","Таверна",c.patron?patrons[c.patron-1][0]:"Заказы","eventInn")}
+    ${tile("calendar","Календарь",ready?"Забрать подарок":"Подарок получен","eventDay")}
+    </section>`);
 }
 function campaignIcon(i){
   if(i===0)return treasureArt(8,"campaignIcon");

@@ -172,10 +172,6 @@ function company() {
     <div class="captainNote">Собрано ${count}/${ids.length}${leader===undefined?"":" · Командир "+allies[leader][0]}</div>
     </div>
     <div class="allyGrid">${section("Полученные",ids.slice(0,count))}${section("Не получены",ids.slice(count))}</div>
-    <details><summary>Призыв и печати</summary>
-    <p>Алтарь призывает спутников всех рас независимо от фильтра. Каждый призыв даёт 1–2 осколка или целого спутника (5%). Первые три целые карты разные. Шансы зависят от редкости и показаны на алтаре. Повтор целой карты даёт 10 личных осколков. Третья звезда пробуждает приём. Массовый призыв стоит по печати за карту.</p>
-    <p>Собрано ${count} из ${ids.length}. Первые три разных спутника вступают в отряд. Нажмите на карту, чтобы узнать её приём или заменить бойца.</p>
-    <p>Печати дают в событиях «Онлайн», «Путь призыва» и за каждые 2 часа AFK. До следующей · ${120-c.minutes} мин. На карточке можно обменять печать на 5 личных осколков.</p></details>
     </section>`,"",true);
   if(inspected)dialog.querySelector(`.folio[data-a="inspectAlly:${inspected}"]`)?.scrollIntoView({block:"nearest"});
 }
@@ -192,12 +188,13 @@ function inspectAlly(i) {
     team.length<3?button("swap:"+i,icon("plus")+"В отряд"):`<small>Заменить</small>`+team.map((j,k)=>button("swap:"+(i+allies.length*(k+1)),face(j)+"<small>"+allies[j][0]+"</small>","swapTarget",'aria-label="Вместо '+allies[j][0]+'"')).join("");
   const q=quality[i],group=schoolOf(i);
   if(!dialog.open||(rosterFilter!==null&&group!==rosterFilter))rosterFilter=null;
-  const ids=rosterOrder(rosterFilter),pos=ids.indexOf(i);
+  const fromSquad=dialog.open&&team.includes(i)&&dialog.querySelector(".squads,.gallery[data-crew]");
+  const ids=fromSquad?team:rosterOrder(rosterFilter),pos=ids.indexOf(i);
   const f=count?follower(s,i):null;
   const state=team[0]===i?"Командир":team.includes(i)?"В отряде":count?"В резерве":"Не призван · Осколки "+num(s.company.shards[i]);
   modal(schools[group],
     `<div class="allyDetail dossier q${q}">
-    <div class="gallery" data-ally="${i}">
+    <div class="gallery" data-ally="${i}" ${fromSquad?"data-crew":""}>
       ${tiny("inspectAlly:"+ids.at(pos-1),"chevron-left","Предыдущий спутник")}
       <div class="allyHero q${q}">
         ${face(i)}
@@ -225,7 +222,7 @@ function inspectAlly(i) {
       <p class="${bond[i]>=5?"lit":""}"><b>Командир.</b> С 5 очками верности действует эффект. ${r[2]}</p>
       <p><b>Турнир.</b> ${r[1]}</p><p>Рост характеристик от редкости · +${bonuses[q]}%</p></details>
     </section>
-    </div>`,"company");
+    </div>`,fromSquad?"squads":"company");
   bindGallery(dialog.querySelector(".gallery"));
 }
 function bindGallery(gallery){
@@ -248,7 +245,7 @@ function swap(code) {
   if(c.team.includes(i)) c.team.splice(c.team.indexOf(i),1);
   else if(c.team.length<3) c.team.push(i);
   else if(slot>=0 && slot<3) c.team[slot]=i;
-  update(company);
+  update(dialog.querySelector(".gallery[data-crew]")?squads:company);
 }
 function lead(i) {
   const t=s.company.team;
@@ -256,17 +253,44 @@ function lead(i) {
   t.unshift(t.splice(t.indexOf(i),1)[0]);
   update(squads);
 }
-function squads() {
-  const c=s.company;
-  modal("Мой отряд",`<div class="squads">
-    ${c.team.map((i,j)=>button("inspectAlly:"+i,face(i)+`<span><b>${allies[i][0]}</b> · ${j?"Боец":"Командир"}<small>${roleOf(i)[0]} · Верность ${c.bond[i]}</small></span>`+icon("chevron-right"),"trooper")).join("")}
-    ${c.team.length<3?button("company","+ Выбрать спутника","line"):""}
-    ${c.team.length?`<p>Командир · ${c.bond[c.team[0]]>=5?"Активно":"Откроется при верности 5"}. ${roleOf(c.team[0])[2]}</p>`:""}
-    ${button("warHall","Боевые составы · 5 × 5","line")}
-    <h3>Сохранённые составы</h3>
-    ${c.squads.map((ids,j)=>`<div class="squadRow"><span>${lineFaces(ids)}</span>${button("recall:"+j,"Взять","",ids.length?"":"disabled")}${button("storeTeam:"+j,ids.length?"Заменить":"Записать","",c.team.length?"":"disabled")}</div>`).join("")}
-    <p>Первая позиция командует в боях героя. Победа вместе даёт каждому 1 очко верности, на турнире — 2. На турнире каждая повторная копия, а также каждые 10 очков верности начиная с 5 дают по 1 здоровью.</p>
-    ${button("tourney","Турнир · 3 × 3","primary")}</div>`,"company");
+function squads(){
+  const c=s.company,leader=c.team[0];
+  const cards=Array.from({length:3},(_,j)=>{
+    const i=c.team[j];
+    if(i===undefined)return button("pickCrew:"+c.team.length,icon("plus")+"Выбрать","crewEmpty");
+    return `<div>${allyCard(i)}<small>Верность ${c.bond[i]}</small>
+      <div class="crewActions">${j?tiny("lead:"+i,"crown","Назначить командиром · "+allies[i][0]):""}
+      ${button("pickCrew:"+j,j?icon("users-round"):"Заменить","",'aria-label="Заменить · '+allies[i][0]+'"')}</div></div>`;
+  });
+  const slots=c.squads.map((ids,j)=>{
+    const active=ids.length&&ids.join()===c.team.join();
+    const saveBtn=button("storeTeam:"+j,ids.length?"Обновить":"Сохранить","",c.team.length?"":"disabled");
+    return `<div class="crewSlot"><b>${j+1}</b><span>${ids.length?lineFaces(ids):"Пусто"}</span>
+      ${active?'<strong>Выбран</strong>':(ids.length?button("recall:"+j,"Взять"):"")+saveBtn}</div>`;
+  });
+  modal("Мой отряд",`<section class="squads">
+    <div class="crewCards">${cards.join("")}</div>
+    ${leader===undefined?button("altar","Алтарь призыва","line"):`<div class="crewAura"><b>${icon("crown")}${allies[leader][0]} · ${c.bond[leader]>=5?"Командир":"Нужна верность 5"}</b>${roleOf(leader)[2]}</div>`}
+    <div class="crewSaved">${slots.join("")}</div>
+    <div class="crewModes">${button("warHall",atlas(3)+"Составы 5 × 5")}${button("tourney",painted(3)+"Турнир 3 × 3")}</div>
+    </section>`,"company");
+}
+function pickCrew(j){
+  const c=s.company,i=c.team[j];
+  if(j<0||j>2||j>c.team.length)return;
+  const reserve=rosterOrder(null).filter(k=>c.copies[k]&&!c.team.includes(k));
+  modal(i===undefined?"Пополнение":"Вместо · "+allies[i][0],`
+    ${i===undefined?"":button("crewEdit:"+j,icon("minus")+"Убрать из отряда","line")}
+    ${reserve.length?`<div class="allyGrid">${reserve.map(k=>button("crewEdit:"+(3*(k+1)+j),cardArt(k),"folio")).join("")}</div>`:
+    "<p>В резерве нет спутников</p>"+button("altar","Алтарь призыва","line")}`,"squads");
+}
+function crewEdit(code){
+  const c=s.company,j=code%3,i=Math.floor(code/3)-1;
+  if(j>c.team.length||j<0)return;
+  if(i===-1)c.team.splice(j,1);
+  else if(c.copies[i]&&!c.team.includes(i))c.team[j]=i;
+  else return;
+  update(squads);
 }
 function storeTeam(i) {
   const c=s.company;

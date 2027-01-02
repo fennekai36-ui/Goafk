@@ -31,7 +31,7 @@ with sync_playwright() as pw:
       c.seals=11;
       altar();
     }""")
-    assert run('dialog.textContent.includes("95%")')
+    assert not run('dialog.textContent.includes("95%")')
     run("""()=>{
       const original=drawCard;
       let j=0;

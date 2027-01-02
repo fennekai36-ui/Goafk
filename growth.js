@@ -209,8 +209,6 @@ function schoolDesk(i){
     `<div class="xpDose">${growthArt(1)}<div><b>Зелья ×${num(g.potions)}</b><small>+${potionXP} XP за шт.</small></div>
       ${button("drink:"+i,"×1","",count?"":"disabled")}${count>1?button("drinkMax:"+i,"×"+num(count),"primary",'aria-label="Применить до порога роста"'):""}</div>
     <div class="library">${manuals.map((title,j)=>button("readBook:"+(i*3+j),sigil(8+j)+`<b>+${bookXP[j]} XP</b><small>${title} · ${g.books[j]}</small>`,"",g.books[j]?"":"disabled")).join("")}</div>`}
-    <div class="studyLinks">${button("scribe","Переплёт")}${button("growthSteps","Пороги роста")}</div>
-    <details><summary>Как получать опыт</summary><p>Книги и зелья применяются вручную. За бои и сбор AFK отряд наполняет зелья. Сейчас ${g.essence} из ${potionXP} XP до следующего. В башне есть готовые зелья и фрукты. Каждые 5 уровней дают ранг и учебник тактики.</p></details>
     <h3>Тренировки за зелья</h3><small>В запасе · ${num(g.potions)}</small>
     ${attrNames.map((name,j)=>{
       const value=[f.force,f.life,f.skill][j],price=drillCost(g.drills[i][j]);
