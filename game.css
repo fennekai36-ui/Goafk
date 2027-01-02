@@ -4485,3 +4485,21 @@ dialog:has(.guildRoom) .modalHead{min-height:44px;padding:5px 12px}
 .guildRoom .guildMarket button i{width:17px;height:17px}
 .guildRoom[data-page="4"] .hallWallet{margin:3px 0 10px}
 .guildRoom[data-page="4"] #guildClock{margin-top:5px}
+.hallBoss:before{background:url(art/guild-hunt.webp) center var(--bossRow)/100% 303% no-repeat}
+.hallBoss:after{background:linear-gradient(90deg,#030a14ed,transparent 83%),linear-gradient(transparent 25%,#030912ea)}
+.guildRoom .hallBoss{gap:4px;padding:12px}
+.hallBoss summary{cursor:pointer;color:#f5d399}
+.hallBoss details small{display:block;background:#071321d9;padding:7px;border-radius:4px}
+.hallBoss summary b{font-size:clamp(17px,4.7vw,21px)}
+.hallBoss>span{display:block;font-size:12px}
+.hallBoss .hallGauge{width:63%;position:relative}
+.hallBoss .hallGauge:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#151d25 calc(25% - 1px) 25%)}
+.hallBoss .hallLine{margin:2px 0}
+.hallStrategy{text-align:center;margin:10px 0}
+.hallStrategy>div{display:flex;gap:4px;border-block:1px solid #d6a86a52;margin-bottom:6px}
+.hallStrategy button{flex:1;background:none;box-shadow:none;border:0;border-radius:0;color:#beccda;font:15px Book;min-height:40px;padding:4px}
+.hallStrategy button[aria-pressed=true]{color:#ffdc94;box-shadow:inset 0 -2px #eac178;background:linear-gradient(transparent,#c8953e30)}
+.huntWeek summary{display:flex;align-items:center;gap:7px;cursor:pointer;padding:7px 0}
+.huntWeek summary svg:last-child{margin-left:auto}
+.huntWeek[open] summary svg:last-child{transform:rotate(90deg)}
+.huntWeek .hallLine span{display:flex;gap:7px;align-items:center}

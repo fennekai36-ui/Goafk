@@ -366,6 +366,7 @@ function start(n, arena = 0, trip = null, echo=false, towerEnemyData=null) {
   const e = towerEnemyData || (trip ? encounter(trip, trip.path) : echo?echoEnemy():opponent(n, arena)),
     a = trip ? journeyStats(trip) : stats(s);
   innBuff(a);
+  if(e.hall)hallBattleStats(a,s.hall.member.stance);
   fight = {
     n,
     arena,
