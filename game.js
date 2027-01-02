@@ -124,7 +124,7 @@ function clock() {
   onlineTick();
   const hour=Math.floor(Date.now()/3600000);
   if(hour!==currentHour){currentHour=hour;atmosphere();header()}
-  if(dialog.open){guildClockTick();wildClock();tickCalendar();huntClockTick();if($(".innDice")&&s.inn.day!==today())innDice()}
+  if(dialog.open){guildClockTick();roadClock();wildClock();tickCalendar();huntClockTick();if($(".innDice")&&s.inn.day!==today())innDice()}
   const view=dialog.open&&$("#jobClock");
   if(rotateJobs(s.vault)){save();header();if(view)tasks()}
   else if(view)view.textContent=jobClock();
@@ -788,7 +788,7 @@ function act(k, i) {
     realm, hunts: huntBoard, track, bolt, abandon, chaseStart, chaseBrief, huntStop, scoutMove, badges, badge,
     company, altar, odds, invoke, skipRite, school, inspectAlly, swap, lead, squads, pickCrew, crewEdit, storeTeam, recall,
     tourney, enterMatch, chooseUnit, challenge, retireMatch,
-    north, rebuild, assign,
+    north, rebuild, assign, loadWagon, roadRoute, roadLoad, sendWagon, takeWagon,
     map: worldMap,chapterLock,chapterGifts,claimChapter,
     journal,
     mastery,

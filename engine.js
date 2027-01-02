@@ -147,6 +147,7 @@ function migrate(state) {
   state.trailRun ??= null;
   state.company = expandCompany(state.company ?? newCompany());
   state.north ??= newNorth();
+  state.north.convoy??=null;
   state.kills ??= Array(18).fill(0);
   if (!state.progression) {
     state.mastery = [0, 0, 0];
@@ -353,7 +354,7 @@ function applyIdleLoot(s,reward,scroll=false){
 }
 
 function newNorth() {
-  return { ranks: [0, 0, 0], duty: 0, ore: 0 };
+  return { ranks: [0, 0, 0], duty: 0, ore: 0, convoy:null };
 }
 function metalValue(it) {
   return itemSets[it.set].metal;
@@ -544,7 +545,7 @@ function parseSave(raw) {
     const ranks = n.ranks.map(value => integer(value));
     const duty = integer(n.duty, 2);
     check(ranks[duty] > 0 || ranks.every(rank => !rank));
-    state.north = { ranks, duty, ore: integer(n.ore, 9) };
+    state.north = { ranks, duty, ore: integer(n.ore, 9), convoy:readConvoy(n.convoy,ranks,check,integer) };
   }
   state.trips = integer(data.trips ?? 0);
   state.trip = null;

@@ -175,7 +175,7 @@ function trackLoot(action){
  action();
  receivedLoot(before);
 }
-const lootActions=new Set("hallSweep hallAll destroy confirmScrap innCash patron bank fuseJewel collect onlineTake firstTake claimChapter takeGift takeLetter rankClaim takeRoyal passClaim trackTake vipPick openGift useSphere claim collectTome retrieve sweep towerClaim bolt buyCity trialPack buyTest redBuy bindBooks transcribe".split(" "));
+const lootActions=new Set("takeWagon hallSweep hallAll destroy confirmScrap innCash patron bank fuseJewel collect onlineTake firstTake claimChapter takeGift takeLetter rankClaim takeRoyal passClaim trackTake vipPick openGift useSphere claim collectTome retrieve sweep towerClaim bolt buyCity trialPack buyTest redBuy bindBooks transcribe".split(" "));
 function displayLoot(rows){
  $(".lootCurtain")?.remove();
  const layer=document.createElement("section");

@@ -52,7 +52,7 @@ function realm() {
     ["worldBoss","Мировой босс",titans[s.war.day.date%7][0]+" · "+(3-s.war.day.tries)+"/3",s.war.day.date%7],
     ["map","Карта глав","Глава "+roman[selected],4],
     ["echoes","Эхо стражей","Стражи · "+echoCount()+"/25",5],
-    ["north","Северный тракт",s.north.ranks.some(Boolean) ? dutyLabel() : "Построить мельницу",6],
+    ["north","Северный тракт",roadLabel(),6],
     ["journey","Поход",s.trip ? "Продолжить" : "8 · 12 · 16 переходов",8],
     ["arena","Арена","Лига "+(1+Math.floor(s.arena/8)),7],
     ["journal:"+selected,"Бестиарий","Изучено · "+s.kills.filter(Boolean).length+"/18",null],

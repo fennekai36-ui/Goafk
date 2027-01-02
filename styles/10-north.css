@@ -1,61 +1,41 @@
-
-.northTabs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-}
-.northTabs button {
-  display: grid;
-  gap: 3px;
-  padding: 8px 0;
-  border-radius: 0;
-  border-color: #9c814d55;
-}
-.northTabs [aria-pressed=true] {
-  color: #ffe0a2;
-  background: #44351f;
-  border-bottom: 2px solid #e6b868;
-}
-.northView {
-  aspect-ratio: 3.04;
-  background: linear-gradient(transparent 46%, #07131be8), url(art/north.webp) center var(--pos) / 100% 303%;
-  display: flex;
-  align-items: flex-end;
-  padding: 0 14px;
-}
-.northView h3 {
-  color: #fff2d6;
-  text-shadow: 0 2px 6px black;
-}
-.northStats {
-  color: #9ed5bc;
-  padding: 9px 0;
-  border-block: 1px solid #9c814d55;
-}
-.north .row {
-  padding: 0;
-  border: none;
-  margin: 12px 0;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.north .row span {
-  color: #ffda92;
-}
-.north > button {
-  width: 100%;
-  margin-bottom: 8px;
-}
-.north > small {
-  display: block;
-  line-height: 1.55;
-  color: #b6c8cf;
-  margin-bottom: 10px;
-}
-.north > button:not(.primary):disabled {
-  opacity: 1;
-  color: #9ed5bc;
-}
-@media (max-width: 700px), (max-height: 650px) {
-  .north, .northTabs button { font-size: 13px }
-  .northView h3 { font-size: 16px }
-}
+dialog:has(.roadMap,.roadPost,.wagon){width:min(100vw,475px);max-width:100vw;max-height:100dvh;background:#0b1521}
+dialog:has(.roadMap,.roadPost,.wagon) .body{padding:0}
+.roadMap{height:clamp(395px,min(145vw,100dvh - 68px),705px);position:relative;background:url(art/north-road.webp) center/100% 100%}
+.roadMap .roadPin{width:100%;position:absolute;justify-content:start;padding:0 4%;left:0;border:0;border-radius:0;background:none;box-shadow:none;text-shadow:0 2px 3px #000}
+.roadPin.pin2{top:0;height:28%}
+.roadPin.pin1{top:28%;height:28%;justify-content:end}
+.roadPin.pin0{top:57%;height:29%}
+.roadPin span{display:block;color:#ffdc95;font:clamp(15px,4.2vw,20px) Book;padding:8px 10px;background:linear-gradient(115deg,#112a39ed,#040e1cdf);border:1px solid #dcb87c99;border-radius:6px;box-shadow:0 4px 15px #0009}
+.roadPin small{display:block;font:12px Manrope;color:#d4e5e9;margin-top:3px}
+.roadPin:is(:active,:focus-visible) span{border-color:#ffdf91;box-shadow:0 0 16px #f7bd5977}
+.roadMap .roadGate{position:absolute;bottom:3%;left:6%;width:88%;min-height:48px;color:#ffe4ad;border:1px solid #ebc782;background:linear-gradient(#193040f5,#061020);font:clamp(16px,4.6vw,20px) Book;gap:7px;box-shadow:0 3px 12px #020814}
+.roadGate small{font:13px Manrope}
+.roadScape{height:clamp(133px,41vw,193px);display:flex;flex-direction:column;justify-content:end;padding:14px;background:linear-gradient(transparent 25%,#07111ef7),url(art/north.webp) center var(--pos)/100% 303%;text-shadow:0 2px 4px #000}
+.wagon .roadScape{background:linear-gradient(transparent 30%,#061422eb),url(art/north-road.webp) 20% 65%/165% auto}
+.roadScape b{font:22px Book;color:#ffe3a3}
+.roadBody{padding:0 14px 14px;background:linear-gradient(#07111e,#182e3b 52%,#091423);font-size:14px}
+.roadBody small{display:block;font-size:12px;color:#c7d8df}
+.roadProduct,.roadCost,.roadCost span,.roadRow,.roadRoutes,.roadCapacity,.roadDuty,.roadFill{display:flex;align-items:center;gap:9px}
+.roadProduct,.roadRow,.roadDuty{min-height:64px;border-bottom:1px solid #e6bf7d40}
+.roadDuty,.roadCapacity{justify-content:space-between}
+.roadDuty button{font-size:13px;padding:8px}
+.roadDuty button:disabled{opacity:1;background:none;border:0;box-shadow:none;color:#f6cb80}
+.roadCost{justify-content:space-evenly;flex-wrap:wrap;margin:15px 0;font-size:13px}
+.roadCost span{gap:4px}
+.roadCost .short{color:#ffa59a}
+.roadCost i{width:24px;height:24px}
+.roadBody .primary{margin:12px 0 0;width:100%;min-height:48px}
+.roadBody>small{text-align:center;margin-top:10px}
+.roadBody>p{margin:0;padding:16px 0;text-align:center}
+.roadRoutes{padding:9px 0}
+.roadRoutes button{flex:1;background:none;border:0;border-radius:0;box-shadow:none;padding:9px 0}
+.roadRoutes [aria-pressed=true]{color:#ffdc94;box-shadow:inset 0 -2px #eac178;background:linear-gradient(transparent,#c8953e30)}
+.roadCapacity{padding:7px 0;color:#ffda90;font-size:13px}
+.roadCapacity small{font-size:11px;text-align:right}
+.roadRow .roadFill{flex:1;justify-content:start;padding:0;text-align:left;background:none;border:none;box-shadow:none;font-size:14px;min-height:54px}
+.roadRow .tiny{width:39px;height:39px;border:1px solid #af956373;background:#0614247a;border-radius:50%}
+.roadRow b{min-width:16px;text-align:center;color:#ffde9a}
+.roadRow i,.roadProduct i{width:39px;height:39px;flex:none}
+.roadRow small,.roadProduct small{margin-top:3px}
+.wagon progress{width:100%;accent-color:#65d5ba;height:9px}
+.wagon .roadTimer{text-align:center;font:23px Book;color:#ffdf9a;margin-top:12px}
